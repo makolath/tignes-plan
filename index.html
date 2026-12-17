@@ -496,6 +496,47 @@
       text-transform: capitalize;
       flex-shrink: 0;
     }
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 18px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #dc2626;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .yt-btn:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+    .popup-yt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: #dc2626;
+      color: #fff !important;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .popup-yt-link:hover {
+      background: #b91c1c;
+    }
+    .popup-yt-title {
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: #64748b;
+      line-height: 1.3;
+    }
     .type-green { background: #dcfce7; color: #166534; }
     .type-blue { background: #dbeafe; color: #1e40af; }
     .type-red { background: #fee2e2; color: #991b1b; }
@@ -1087,6 +1128,24 @@
         return { activeSegments, inactiveSegments, steps, stats: { lifts, totalPistes, counts } };
       }
 
+      function formatYtTime(url) {
+        if (!url) return '';
+        const m = url.match(/[?&]t=(\d+)/);
+        if (!m) return '';
+        const s = parseInt(m[1], 10);
+        const mins = Math.floor(s / 60);
+        const secs = String(s % 60).padStart(2, '0');
+        return ` (${mins}:${secs})`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
       function getBoundsForNodes(nodeIds) {
         const pts = [];
         nodeIds.forEach((nid) => {
@@ -1223,15 +1282,23 @@
               lineJoin: 'round',
             }).addTo(routeLayer);
 
-            const videoLine = st.info.video ? `<div style="margin-top:4px;font-size:11px;color:#475569">🎥 ${st.info.video}</div>` : '';
+            const ytUrl = st.info.videoUrl || (st.info.video && st.info.video.startsWith('http') ? st.info.video : '');
+            const ytTitle = st.info.videoTitle || '';
+            const ytTime = formatYtTime(ytUrl);
+            const videoLine = ytUrl
+              ? `<div>
+                  <a class="popup-yt-link" href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch Video${ytTime}</a>
+                  ${ytTitle ? `<div class="popup-yt-title">${escapeHtml(ytTitle)}</div>` : ''}
+                </div>`
+              : '';
             pl.bindPopup(
-              `<div style="min-width:190px">
-                <div style="font-weight:800;font-size:13.5px">${st.info.name}</div>
+              `<div style="min-width:200px;max-width:260px">
+                <div style="font-weight:800;font-size:13.5px">${escapeHtml(st.info.name)}</div>
                 <div style="margin-top:3px;font-size:11.5px;color:#475569">
-                  <strong>Type:</strong> ${t} · <strong>Area:</strong> ${st.info.area}
+                  <strong>Type:</strong> ${escapeHtml(t)} · <strong>Area:</strong> ${escapeHtml(st.info.area)}
                 </div>
                 <div style="margin-top:2px;font-size:11.5px;color:#2563eb;font-weight:700">
-                  Step #${nums} · ${st.segmentLabel}
+                  Step #${nums} · ${escapeHtml(st.segmentLabel)}
                 </div>
                 ${videoLine}
               </div>`
@@ -1624,11 +1691,18 @@
             const row = document.createElement('div');
             row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
             row.dataset.stepIdx = st.index;
+            const ytUrl = st.info.videoUrl || (st.info.video && st.info.video.startsWith('http') ? st.info.video : '');
+            const ytBadge = ytUrl
+              ? `<a class="yt-btn" href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${formatYtTime(ytUrl)}: ${escapeHtml(st.info.videoTitle || st.info.name)}">▶</a>`
+              : '';
             row.innerHTML = `
               <span class="step-num">${st.index + 1}</span>
-              <span class="step-name">${st.info.name}</span>
+              <span class="step-name">${escapeHtml(st.info.name)}</span>
+              ${ytBadge}
               <span class="step-type type-${st.info.type}">${st.info.type}</span>
             `;
+            const ytEl = row.querySelector('.yt-btn');
+            if (ytEl) ytEl.addEventListener('click', (e) => e.stopPropagation());
             row.onmouseenter = () => highlightNodeOnMap(st.id, false);
             row.onmouseleave = () => highlightCurrentStep(false);
             row.onclick = () => {
