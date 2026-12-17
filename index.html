@@ -44,15 +44,22 @@
     }
 
     .panel-left {
-      width: 320px;
-      min-width: 290px;
+      width: 310px;
+      min-width: 280px;
       border-right: 1px solid var(--border);
       box-shadow: 2px 0 16px rgba(15, 23, 42, 0.08);
     }
 
+    .panel-left.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
     .panel-right {
-      width: 300px;
-      min-width: 270px;
+      width: 310px;
+      min-width: 280px;
       border-left: 1px solid var(--border);
       box-shadow: -2px 0 16px rgba(15, 23, 42, 0.08);
     }
@@ -62,6 +69,45 @@
       min-width: 0;
       overflow: hidden;
       border-left: none;
+    }
+
+    /* Sidebar Edge Arrow Toggles */
+    .edge-toggle {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1050;
+      width: 24px;
+      height: 54px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      transition: background 0.15s ease, color 0.15s ease, width 0.15s ease;
+      padding: 0;
+    }
+    .edge-toggle:hover {
+      background: #0f172a;
+      color: #fff;
+      width: 28px;
+    }
+    .edge-toggle-left {
+      left: 0;
+      border-left: none;
+      border-radius: 0 9px 9px 0;
+    }
+    .edge-toggle-right {
+      right: 0;
+      border-right: none;
+      border-radius: 9px 0 0 9px;
     }
 
     /* Left Header */
@@ -441,18 +487,21 @@
       height: 100%;
     }
 
-    /* Floating Map Controls */
+    /* Floating Map Controls — pinned to viewport center so they never shift when toggling sidebars */
     .map-toolbar {
-      position: absolute;
+      position: fixed;
       top: 10px;
-      right: 10px;
-      z-index: 900;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1060;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      align-items: flex-end;
+      align-items: center;
+      pointer-events: none;
     }
     .toolbar-card {
+      pointer-events: auto;
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(15, 23, 42, 0.12);
@@ -463,7 +512,9 @@
       display: flex;
       gap: 5px;
       align-items: center;
-      flex-wrap: wrap;
+      justify-content: center;
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
     .tool-btn {
       border: 1px solid var(--border);
@@ -586,16 +637,18 @@
         flex-direction: column;
         height: 100dvh;
       }
-      .panel-left, .panel-right {
+      .panel-left, .panel-right,
+      .panel-left.collapsed, .panel-right.collapsed {
         width: 100%;
         min-width: 0;
-        height: calc(100dvh - 48px);
+        height: calc(100dvh - 54px - env(safe-area-inset-bottom, 0px));
         border: none;
         box-shadow: none;
+        overflow: visible;
       }
       .map-wrap {
         width: 100%;
-        height: calc(100dvh - 48px);
+        height: calc(100dvh - 54px - env(safe-area-inset-bottom, 0px));
       }
       .panel-left, .panel-right, .map-wrap {
         display: none;
@@ -603,13 +656,43 @@
       .app[data-mobile-tab="map"] .map-wrap { display: block; }
       .app[data-mobile-tab="options"] .panel-left { display: flex; }
       .app[data-mobile-tab="route"] .panel-right { display: flex; width: 100%; }
-      .legend-card { display: none; }
-      #btnToggleRight { display: none; }
+      .app:not([data-mobile-tab="map"]) .map-toolbar { display: none; }
+      .legend-card, .edge-toggle { display: none; }
+
+      .map-toolbar {
+        top: 8px;
+        max-width: calc(100vw - 16px);
+      }
+      .toolbar-card {
+        padding: 5px 6px;
+        gap: 4px;
+      }
+      .tool-btn {
+        font-size: 11.5px;
+        padding: 6px 9px;
+      }
+      .leaflet-top.leaflet-left {
+        top: 86px;
+      }
+      .day-tab {
+        padding: 9px 2px;
+        font-size: 13px;
+      }
+      .choice-opt, .step-item {
+        min-height: 40px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+      .pb-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
 
       .mobile-nav {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        height: 48px;
+        height: calc(54px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
         background: #0f172a;
         border-top: 1px solid #334155;
         z-index: 1200;
@@ -618,7 +701,7 @@
         border: none;
         background: transparent;
         color: #94a3b8;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
         cursor: pointer;
       }
@@ -633,7 +716,7 @@
 <body>
   <div class="app" id="appRoot" data-mobile-tab="map">
     <!-- LEFT PANEL: Days & Route Alternatives -->
-    <aside class="panel panel-left">
+    <aside class="panel panel-left" id="leftPanel">
       <div class="header">
         <div class="header-top">
           <h1>Tignes &amp; Val d'Isère</h1>
@@ -646,23 +729,26 @@
       <div class="panel-body" id="leftBody"></div>
     </aside>
 
+    <!-- CENTERED TOP TOOLBAR (pinned to viewport center — never shifts when toggling sidebars) -->
+    <div class="map-toolbar">
+      <div class="toolbar-card">
+        <button class="tool-btn active" data-basemap="ign" title="Official French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
+        <button class="tool-btn" data-basemap="topo" title="OpenTopoMap with bold relief &amp; contour elevations">OpenTopo</button>
+        <button class="tool-btn" data-basemap="sat" title="Esri World Satellite Imagery">Satellite</button>
+      </div>
+      <div class="toolbar-card">
+        <button class="tool-btn active" id="btnResortBg">Full Resort</button>
+        <button class="tool-btn active" id="btnGhosts">Inactive Alts</button>
+        <button class="tool-btn" id="btnFitDay">Fit Route</button>
+      </div>
+    </div>
+
     <!-- CENTER: Interactive Real Map -->
     <main class="map-wrap">
       <div id="map"></div>
 
-      <div class="map-toolbar">
-        <div class="toolbar-card">
-          <button class="tool-btn active" data-basemap="ign" title="Official French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
-          <button class="tool-btn" data-basemap="topo" title="OpenTopoMap with bold relief &amp; contour elevations">OpenTopo</button>
-          <button class="tool-btn" data-basemap="sat" title="Esri World Satellite Imagery">Satellite</button>
-        </div>
-        <div class="toolbar-card">
-          <button class="tool-btn active" id="btnResortBg">Full Resort</button>
-          <button class="tool-btn active" id="btnGhosts">Inactive Alts</button>
-          <button class="tool-btn" id="btnFitDay">Fit Route</button>
-          <button class="tool-btn active" id="btnToggleRight" title="Show or hide the right-side route list">Route List</button>
-        </div>
-      </div>
+      <button class="edge-toggle edge-toggle-left" id="btnToggleLeft" title="Hide Days &amp; Alternatives sidebar" aria-label="Toggle left sidebar">&#9664;</button>
+      <button class="edge-toggle edge-toggle-right" id="btnToggleRight" title="Hide Route List sidebar" aria-label="Toggle right sidebar">&#9654;</button>
 
       <div class="playback-bar" id="playbackBar">
         <button class="pb-btn" id="pbPrev">◀ Prev</button>
@@ -732,6 +818,7 @@
         toggles: {},
         showBg: true,
         showGhosts: true,
+        showLeftPanel: true,
         showRightPanel: true,
         stepIndex: -1,
         playTimer: null,
@@ -1368,10 +1455,19 @@
 
       document.getElementById('btnFitDay').onclick = () => renderMap(true);
 
+      document.getElementById('btnToggleLeft').onclick = (e) => {
+        state.showLeftPanel = !state.showLeftPanel;
+        document.getElementById('leftPanel').classList.toggle('collapsed', !state.showLeftPanel);
+        e.currentTarget.innerHTML = state.showLeftPanel ? '&#9664;' : '&#9654;';
+        e.currentTarget.title = state.showLeftPanel ? 'Hide Days & Alternatives sidebar' : 'Show Days & Alternatives sidebar';
+        setTimeout(() => map.invalidateSize(), 220);
+      };
+
       document.getElementById('btnToggleRight').onclick = (e) => {
         state.showRightPanel = !state.showRightPanel;
-        e.target.classList.toggle('active', state.showRightPanel);
         document.getElementById('rightPanel').classList.toggle('collapsed', !state.showRightPanel);
+        e.currentTarget.innerHTML = state.showRightPanel ? '&#9654;' : '&#9664;';
+        e.currentTarget.title = state.showRightPanel ? 'Hide Route List sidebar' : 'Show Route List sidebar';
         setTimeout(() => map.invalidateSize(), 220);
       };
 
