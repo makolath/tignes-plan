@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tignes &amp; Val d'Isère — 6-Day Snowboard Route Planner</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
@@ -13,6 +13,7 @@
       --text: #0f172a;
       --muted: #64748b;
       --accent: #2563eb;
+      --sidebar-w: 310px;
     }
 
     * { box-sizing: border-box; }
@@ -27,63 +28,91 @@
     }
 
     .app {
-      display: flex;
+      position: relative;
       height: 100vh;
       width: 100vw;
-      position: relative;
+      overflow: hidden;
     }
 
-    /* Shared Side Panel Styles */
-    .panel {
+    /* FULL-VIEWPORT STATIC MAP — never resizes when sidebars slide, so ZERO map jump! */
+    .map-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    #map {
+      width: 100%;
       height: 100%;
+      background: #e8edf2;
+    }
+
+    /* Smoothly keep Leaflet controls & legend clear of open floating sidebars */
+    .leaflet-left {
+      left: calc(var(--sidebar-w) + 6px);
+      transition: left 0.22s ease;
+    }
+    .app.left-collapsed .leaflet-left {
+      left: 6px;
+    }
+    .leaflet-bottom.leaflet-right {
+      right: calc(var(--sidebar-w) + 6px);
+      transition: right 0.22s ease;
+    }
+    .app.right-collapsed .leaflet-bottom.leaflet-right {
+      right: 6px;
+    }
+
+    /* Floating Overlay Side Panels (GPU transform slide — zero layout reflow!) */
+    .panel {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
       background: var(--panel);
       display: flex;
       flex-direction: column;
       z-index: 1000;
-      transition: width 0.2s ease, min-width 0.2s ease;
+      overflow: visible;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .panel-left {
-      width: 310px;
-      min-width: 280px;
+      left: 0;
       border-right: 1px solid var(--border);
-      box-shadow: 2px 0 16px rgba(15, 23, 42, 0.08);
+      box-shadow: 2px 0 18px rgba(15, 23, 42, 0.12);
+      transform: translateX(0);
     }
-
     .panel-left.collapsed {
-      width: 0;
-      min-width: 0;
-      overflow: hidden;
-      border-right: none;
+      transform: translateX(-100%);
+      box-shadow: none;
     }
 
     .panel-right {
-      width: 310px;
-      min-width: 280px;
+      right: 0;
       border-left: 1px solid var(--border);
-      box-shadow: -2px 0 16px rgba(15, 23, 42, 0.08);
+      box-shadow: -2px 0 18px rgba(15, 23, 42, 0.12);
+      transform: translateX(0);
     }
-
     .panel-right.collapsed {
-      width: 0;
-      min-width: 0;
-      overflow: hidden;
-      border-left: none;
+      transform: translateX(100%);
+      box-shadow: none;
     }
 
-    /* Sidebar Edge Arrow Toggles */
+    /* Sidebar Edge Arrow Handles (attached to each panel's inner edge) */
     .edge-toggle {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 1050;
       width: 24px;
-      height: 54px;
-      border: 1px solid rgba(15, 23, 42, 0.14);
+      height: 56px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       color: #0f172a;
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1;
       display: flex;
@@ -91,21 +120,21 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-      transition: background 0.15s ease, color 0.15s ease, width 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
       padding: 0;
+      z-index: 1010;
     }
     .edge-toggle:hover {
       background: #0f172a;
       color: #fff;
-      width: 28px;
     }
     .edge-toggle-left {
-      left: 0;
+      right: -24px;
       border-left: none;
       border-radius: 0 9px 9px 0;
     }
     .edge-toggle-right {
-      right: 0;
+      left: -24px;
       border-right: none;
       border-radius: 9px 0 0 9px;
     }
@@ -197,7 +226,7 @@
       font-weight: 800;
     }
 
-    /* Panel Scrollable Content */
+    /* Scrollable Panel Content */
     .panel-body {
       flex: 1;
       overflow-y: auto;
@@ -475,19 +504,7 @@
     .type-gondola, .type-funicular { background: #ffedd5; color: #9a3412; }
     .type-town, .type-peak { background: #e2e8f0; color: #0f172a; }
 
-    /* Map Container */
-    .map-wrap {
-      flex: 1;
-      position: relative;
-      height: 100%;
-      min-width: 0;
-    }
-    #map {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Floating Map Controls — pinned to viewport center so they never shift when toggling sidebars */
+    /* Floating Map Controls — pinned to viewport center so they NEVER move */
     .map-toolbar {
       position: fixed;
       top: 10px;
@@ -532,14 +549,74 @@
       color: #fff;
       border-color: #0f172a;
     }
+    .tool-btn.gps-active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
 
-    /* Playback Bar */
-    .playback-bar {
-      position: absolute;
-      bottom: 16px;
+    /* GPS Toast */
+    .gps-toast {
+      position: fixed;
+      top: 94px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 900;
+      z-index: 1070;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gps-toast.show {
+      opacity: 1;
+    }
+
+    /* Pulsing GPS Dot */
+    .gps-dot-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+    }
+    .gps-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.38);
+      animation: gpsPulse 1.8s ease-out infinite;
+    }
+    .gps-core {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2.5px solid #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    }
+    @keyframes gpsPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+
+    /* Playback Bar (centered in viewport) */
+    .playback-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       color: #fff;
@@ -549,7 +626,7 @@
       align-items: center;
       gap: 7px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
-      max-width: calc(100% - 28px);
+      max-width: calc(100vw - 28px);
     }
     .pb-btn {
       background: rgba(255, 255, 255, 0.14);
@@ -577,10 +654,10 @@
 
     /* Legend */
     .legend-card {
-      position: absolute;
-      bottom: 16px;
-      right: 10px;
-      z-index: 900;
+      position: fixed;
+      bottom: 26px;
+      right: calc(var(--sidebar-w) + 12px);
+      z-index: 950;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(15, 23, 42, 0.12);
@@ -591,6 +668,10 @@
       display: flex;
       flex-direction: column;
       gap: 3.5px;
+      transition: right 0.22s ease;
+    }
+    .app.right-collapsed .legend-card {
+      right: 12px;
     }
     .legend-row {
       display: flex;
@@ -634,45 +715,51 @@
 
     @media (max-width: 960px) {
       .app {
-        flex-direction: column;
         height: 100dvh;
       }
-      .panel-left, .panel-right,
-      .panel-left.collapsed, .panel-right.collapsed {
+      .map-wrap {
+        bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+        height: auto;
+      }
+      .panel, .panel-left.collapsed, .panel-right.collapsed {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: calc(54px + env(safe-area-inset-bottom, 0px));
         width: 100%;
-        min-width: 0;
-        height: calc(100dvh - 54px - env(safe-area-inset-bottom, 0px));
+        transform: none;
         border: none;
         box-shadow: none;
-        overflow: visible;
-      }
-      .map-wrap {
-        width: 100%;
-        height: calc(100dvh - 54px - env(safe-area-inset-bottom, 0px));
-      }
-      .panel-left, .panel-right, .map-wrap {
         display: none;
       }
-      .app[data-mobile-tab="map"] .map-wrap { display: block; }
       .app[data-mobile-tab="options"] .panel-left { display: flex; }
-      .app[data-mobile-tab="route"] .panel-right { display: flex; width: 100%; }
-      .app:not([data-mobile-tab="map"]) .map-toolbar { display: none; }
+      .app[data-mobile-tab="route"] .panel-right { display: flex; }
+      .app:not([data-mobile-tab="map"]) .map-toolbar,
+      .app:not([data-mobile-tab="map"]) .playback-bar { display: none !important; }
       .legend-card, .edge-toggle { display: none; }
 
+      .leaflet-left, .app.left-collapsed .leaflet-left {
+        left: 6px;
+        top: 86px;
+      }
+      .leaflet-bottom.leaflet-right, .app.right-collapsed .leaflet-bottom.leaflet-right {
+        right: 6px;
+      }
+      .playback-bar {
+        bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+      }
       .map-toolbar {
         top: 8px;
-        max-width: calc(100vw - 16px);
+        max-width: calc(100vw - 12px);
       }
       .toolbar-card {
         padding: 5px 6px;
         gap: 4px;
       }
       .tool-btn {
-        font-size: 11.5px;
-        padding: 6px 9px;
-      }
-      .leaflet-top.leaflet-left {
-        top: 86px;
+        font-size: 11px;
+        padding: 6px 8px;
       }
       .day-tab {
         padding: 9px 2px;
@@ -684,11 +771,15 @@
         padding-bottom: 8px;
       }
       .pb-btn {
-        padding: 7px 12px;
+        padding: 7px 11px;
         font-size: 12px;
       }
 
       .mobile-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         height: calc(54px + env(safe-area-inset-bottom, 0px));
@@ -715,6 +806,11 @@
 </head>
 <body>
   <div class="app" id="appRoot" data-mobile-tab="map">
+    <!-- FULL-VIEWPORT STATIC MAP -->
+    <main class="map-wrap">
+      <div id="map"></div>
+    </main>
+
     <!-- LEFT PANEL: Days & Route Alternatives -->
     <aside class="panel panel-left" id="leftPanel">
       <div class="header">
@@ -727,51 +823,50 @@
 
       <div class="day-tabs" id="dayTabs"></div>
       <div class="panel-body" id="leftBody"></div>
+      <button class="edge-toggle edge-toggle-left" id="btnToggleLeft" title="Hide Days &amp; Alternatives sidebar" aria-label="Toggle left sidebar">&#9664;</button>
     </aside>
 
-    <!-- CENTERED TOP TOOLBAR (pinned to viewport center — never shifts when toggling sidebars) -->
+    <!-- CENTERED TOP TOOLBAR (pinned to viewport center — never moves) -->
     <div class="map-toolbar">
       <div class="toolbar-card">
-        <button class="tool-btn active" data-basemap="ign" title="Official French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
-        <button class="tool-btn" data-basemap="topo" title="OpenTopoMap with bold relief &amp; contour elevations">OpenTopo</button>
-        <button class="tool-btn" data-basemap="sat" title="Esri World Satellite Imagery">Satellite</button>
+        <button class="tool-btn active" data-basemap="ign" title="Static offline-ready French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
+        <button class="tool-btn" data-basemap="sat" title="Static offline-ready French IGN Satellite Imagery">Satellite</button>
+        <button class="tool-btn" data-basemap="topo" title="Live OpenTopoMap (requires internet)">OpenTopo</button>
       </div>
       <div class="toolbar-card">
         <button class="tool-btn active" id="btnResortBg">Full Resort</button>
         <button class="tool-btn active" id="btnGhosts">Inactive Alts</button>
         <button class="tool-btn" id="btnFitDay">Fit Route</button>
+        <button class="tool-btn" id="btnGps" title="Show live GPS position on the mountain">📍 GPS</button>
       </div>
     </div>
 
-    <!-- CENTER: Interactive Real Map -->
-    <main class="map-wrap">
-      <div id="map"></div>
+    <div class="gps-toast" id="gpsToast"></div>
 
-      <button class="edge-toggle edge-toggle-left" id="btnToggleLeft" title="Hide Days &amp; Alternatives sidebar" aria-label="Toggle left sidebar">&#9664;</button>
-      <button class="edge-toggle edge-toggle-right" id="btnToggleRight" title="Hide Route List sidebar" aria-label="Toggle right sidebar">&#9654;</button>
+    <!-- PLAYBACK BAR -->
+    <div class="playback-bar" id="playbackBar">
+      <button class="pb-btn" id="pbPrev">◀ Prev</button>
+      <button class="pb-btn primary" id="pbPlay">▶ Step</button>
+      <button class="pb-btn" id="pbNext">Next ▶</button>
+      <span class="pb-status" id="pbStatus">Click any step or press Step</span>
+    </div>
 
-      <div class="playback-bar" id="playbackBar">
-        <button class="pb-btn" id="pbPrev">◀ Prev</button>
-        <button class="pb-btn primary" id="pbPlay">▶ Step</button>
-        <button class="pb-btn" id="pbNext">Next ▶</button>
-        <span class="pb-status" id="pbStatus">Click any step or press Step</span>
-      </div>
-
-      <div class="legend-card">
-        <div class="legend-row"><span class="legend-line" style="background:#16a34a"></span> Green</div>
-        <div class="legend-row"><span class="legend-line" style="background:#2563eb"></span> Blue</div>
-        <div class="legend-row"><span class="legend-line" style="background:#dc2626"></span> Red</div>
-        <div class="legend-row"><span class="legend-line" style="background:#111827"></span> Black (Opt.)</div>
-        <div class="legend-row"><span class="legend-dashed" style="border-color:#9333ea"></span> Chairlift</div>
-        <div class="legend-row"><span class="legend-dashed" style="border-color:#ea580c"></span> Gondola / Funi.</div>
-        <div class="legend-row"><span class="legend-dashed" style="border-color:#0d9488"></span> Shuttle / Link</div>
-      </div>
-    </main>
+    <!-- LEGEND -->
+    <div class="legend-card">
+      <div class="legend-row"><span class="legend-line" style="background:#16a34a"></span> Green</div>
+      <div class="legend-row"><span class="legend-line" style="background:#2563eb"></span> Blue</div>
+      <div class="legend-row"><span class="legend-line" style="background:#dc2626"></span> Red</div>
+      <div class="legend-row"><span class="legend-line" style="background:#111827"></span> Black (Opt.)</div>
+      <div class="legend-row"><span class="legend-dashed" style="border-color:#9333ea"></span> Chairlift</div>
+      <div class="legend-row"><span class="legend-dashed" style="border-color:#ea580c"></span> Gondola / Funi.</div>
+      <div class="legend-row"><span class="legend-dashed" style="border-color:#0d9488"></span> Shuttle / Link</div>
+    </div>
 
     <!-- RIGHT PANEL: Planned Pistes & Lifts List -->
     <aside class="panel panel-right" id="rightPanel">
       <div class="right-header" id="rightHeader"></div>
       <div class="panel-body" id="rightBody"></div>
+      <button class="edge-toggle edge-toggle-right" id="btnToggleRight" title="Hide Route List sidebar" aria-label="Toggle right sidebar">&#9654;</button>
     </aside>
 
     <!-- Mobile Bottom Switcher -->
@@ -813,6 +908,12 @@
         expert: '#334155',
       };
 
+      const TRANSPARENT_TILE =
+        'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+      const RESORT_BOUNDS = L.latLngBounds([45.408, 6.862], [45.515, 7.065]);
+      const TIGNES_CENTER = L.latLng(45.4689, 6.9067);
+
       const state = {
         activeView: 'day1',
         toggles: {},
@@ -823,6 +924,8 @@
         stepIndex: -1,
         playTimer: null,
         resolvedSteps: [],
+        gpsWatchId: null,
+        gpsCenteredOnce: false,
       };
 
       PLAN.days.forEach((d) => {
@@ -834,26 +937,34 @@
       const map = L.map('map', {
         center: [45.458, 6.945],
         zoom: 13,
+        minZoom: 11,
+        maxZoom: 18,
         zoomControl: true,
       });
 
-      // 100% Free, No-API-Key Elevation Topographical & Satellite Basemaps
+      // Local static resort tiles (IGN France Open Licence 2.0) + optional Live OpenTopoMap
       const basemaps = {
-        ign: L.tileLayer(
-          'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
-          {
-            maxNativeZoom: 18,
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> / Géoplateforme (Plan IGN v2)',
-          }
-        ),
+        ign: L.tileLayer('tiles/ign_topo/{z}/{x}/{y}.webp', {
+          minZoom: 11,
+          minNativeZoom: 11,
+          maxNativeZoom: 15,
+          maxZoom: 18,
+          bounds: RESORT_BOUNDS,
+          errorTileUrl: TRANSPARENT_TILE,
+          attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> (Plan IGN v2, static tiles)',
+        }),
+        sat: L.tileLayer('tiles/ign_sat/{z}/{x}/{y}.webp', {
+          minZoom: 11,
+          minNativeZoom: 11,
+          maxNativeZoom: 15,
+          maxZoom: 18,
+          bounds: RESORT_BOUNDS,
+          errorTileUrl: TRANSPARENT_TILE,
+          attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> (BD ORTHO, static tiles)',
+        }),
         topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
           maxZoom: 17,
           attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap',
-        }),
-        sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 18,
-          attribution: 'Tiles &copy; Esri',
         }),
       };
       let currentBasemap = basemaps.ign.addTo(map);
@@ -864,6 +975,17 @@
       const routeLayer = L.layerGroup().addTo(map);
       const highlightLayer = L.layerGroup().addTo(map);
       const hubLayer = L.layerGroup().addTo(map);
+      const gpsLayer = L.layerGroup().addTo(map);
+
+      function getFitPadding() {
+        if (window.innerWidth <= 960) {
+          return { paddingTopLeft: [24, 96], paddingBottomRight: [24, 78] };
+        }
+        return {
+          paddingTopLeft: [state.showLeftPanel ? 345 : 48, 96],
+          paddingBottomRight: [state.showRightPanel ? 345 : 48, 76],
+        };
+      }
 
       function buildBackgroundLayer() {
         bgLayer.clearLayers();
@@ -1008,7 +1130,7 @@
           });
           if (fit) {
             const b = getBoundsForNodes(allNodeIds);
-            if (b) map.fitBounds(b.pad(0.08));
+            if (b) map.fitBounds(b, getFitPadding());
           }
           updatePlaybackUI();
           return;
@@ -1123,7 +1245,7 @@
 
         if (fit) {
           const b = getBoundsForNodes(resolved.steps.map((s) => s.id));
-          if (b) map.fitBounds(b.pad(0.1));
+          if (b) map.fitBounds(b, getFitPadding());
         }
 
         if (state.stepIndex >= resolved.steps.length) state.stepIndex = -1;
@@ -1153,7 +1275,7 @@
           });
           if (panTo) {
             const pts = g.lines.flat();
-            map.fitBounds(L.latLngBounds(pts).pad(0.6), { maxZoom: 15, animate: true });
+            map.fitBounds(L.latLngBounds(pts), { ...getFitPadding(), maxZoom: 15, animate: true });
           }
         } else if (g.point) {
           L.circleMarker(g.point, {
@@ -1208,13 +1330,109 @@
         }
       }
 
+      // Live GPS Toast & Tracking
+      let toastTimer = null;
+      function showToast(msg, ms = 3600) {
+        const el = document.getElementById('gpsToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+      }
+
+      let gpsMarker = null;
+      let gpsCircle = null;
+
+      function stopGps(silent = false) {
+        if (state.gpsWatchId !== null) {
+          navigator.geolocation.clearWatch(state.gpsWatchId);
+          state.gpsWatchId = null;
+        }
+        state.gpsCenteredOnce = false;
+        gpsLayer.clearLayers();
+        gpsMarker = null;
+        gpsCircle = null;
+        const btn = document.getElementById('btnGps');
+        btn.classList.remove('gps-active');
+        btn.textContent = '📍 GPS';
+        if (!silent) showToast('GPS tracking stopped', 2000);
+      }
+
+      function toggleGps() {
+        if (state.gpsWatchId !== null) {
+          stopGps(false);
+          return;
+        }
+        if (!('geolocation' in navigator)) {
+          showToast('GPS is not supported by this browser');
+          return;
+        }
+        const btn = document.getElementById('btnGps');
+        btn.classList.add('gps-active');
+        btn.textContent = '📍 GPS On';
+        showToast('Locating your GPS position...');
+
+        state.gpsCenteredOnce = false;
+        state.gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+            const acc = Math.round(pos.coords.accuracy || 0);
+
+            if (!gpsMarker) {
+              gpsCircle = L.circle(latlng, {
+                radius: pos.coords.accuracy || 20,
+                color: '#2563eb',
+                weight: 1.5,
+                fillColor: '#3b82f6',
+                fillOpacity: 0.16,
+                interactive: false,
+              }).addTo(gpsLayer);
+
+              const icon = L.divIcon({
+                className: '',
+                html: '<div class="gps-dot-wrap"><div class="gps-pulse"></div><div class="gps-core"></div></div>',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11],
+              });
+              gpsMarker = L.marker(latlng, { icon, zIndexOffset: 1500 }).addTo(gpsLayer);
+              gpsMarker.bindPopup(`<strong>Your Live Location</strong><br/>Accuracy: ±${acc}m`);
+            } else {
+              gpsMarker.setLatLng(latlng);
+              gpsCircle.setLatLng(latlng);
+              gpsCircle.setRadius(pos.coords.accuracy || 20);
+              gpsMarker.setPopupContent(`<strong>Your Live Location</strong><br/>Accuracy: ±${acc}m`);
+            }
+
+            if (!state.gpsCenteredOnce) {
+              state.gpsCenteredOnce = true;
+              const distKm = latlng.distanceTo(TIGNES_CENTER) / 1000;
+              if (distKm <= 30) {
+                map.setView(latlng, Math.max(map.getZoom(), 15), { animate: true });
+                showToast(`GPS locked (±${acc}m)`);
+              } else {
+                showToast(`GPS active (±${acc}m) — ${Math.round(distKm).toLocaleString()} km from Tignes`, 4500);
+              }
+            }
+          },
+          (err) => {
+            stopGps(true);
+            const reasons = {
+              1: 'Location permission denied — enable GPS in browser settings',
+              2: 'GPS position unavailable right now',
+              3: 'GPS request timed out — try again outside',
+            };
+            showToast(reasons[err.code] || 'Could not get GPS location', 4200);
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+        );
+      }
+
       function setMobileTab(tab) {
         const root = document.getElementById('appRoot');
         root.dataset.mobileTab = tab;
         document.querySelectorAll('#mobileNav button').forEach((b) => {
           b.classList.toggle('active', b.dataset.tab === tab);
         });
-        if (tab === 'map') setTimeout(() => map.invalidateSize(), 60);
       }
 
       function selectView(viewId) {
@@ -1245,7 +1463,6 @@
         tabs.appendChild(allBtn);
       }
 
-      // Render BOTH Left Panel (Controls & Alternatives) and Right Panel (Route List)
       function renderPanels() {
         const leftBody = document.getElementById('leftBody');
         const rightHeader = document.getElementById('rightHeader');
@@ -1296,7 +1513,6 @@
         const resolved = resolveDay(day);
         const { lifts, totalPistes, counts } = resolved.stats;
 
-        // --- LEFT PANEL: Day Summary + Alternative Toggles ---
         const hero = document.createElement('div');
         hero.innerHTML = `
           <h2 class="day-title">Day ${day.dayNumber}: ${day.title}</h2>
@@ -1385,7 +1601,6 @@
           leftBody.appendChild(details);
         }
 
-        // --- RIGHT PANEL: Planned Pistes & Lifts ---
         rightHeader.innerHTML = `
           <div class="right-header-top">
             <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
@@ -1454,29 +1669,29 @@
       };
 
       document.getElementById('btnFitDay').onclick = () => renderMap(true);
+      document.getElementById('btnGps').onclick = toggleGps;
 
+      // Zero-jump sidebar collapse toggles (map never resizes or shifts!)
       document.getElementById('btnToggleLeft').onclick = (e) => {
         state.showLeftPanel = !state.showLeftPanel;
         document.getElementById('leftPanel').classList.toggle('collapsed', !state.showLeftPanel);
+        document.getElementById('appRoot').classList.toggle('left-collapsed', !state.showLeftPanel);
         e.currentTarget.innerHTML = state.showLeftPanel ? '&#9664;' : '&#9654;';
         e.currentTarget.title = state.showLeftPanel ? 'Hide Days & Alternatives sidebar' : 'Show Days & Alternatives sidebar';
-        setTimeout(() => map.invalidateSize(), 220);
       };
 
       document.getElementById('btnToggleRight').onclick = (e) => {
         state.showRightPanel = !state.showRightPanel;
         document.getElementById('rightPanel').classList.toggle('collapsed', !state.showRightPanel);
+        document.getElementById('appRoot').classList.toggle('right-collapsed', !state.showRightPanel);
         e.currentTarget.innerHTML = state.showRightPanel ? '&#9654;' : '&#9664;';
         e.currentTarget.title = state.showRightPanel ? 'Hide Route List sidebar' : 'Show Route List sidebar';
-        setTimeout(() => map.invalidateSize(), 220);
       };
 
-      // Mobile bottom nav
       document.querySelectorAll('#mobileNav button').forEach((btn) => {
         btn.onclick = () => setMobileTab(btn.dataset.tab);
       });
 
-      // Playback controls
       document.getElementById('pbPrev').onclick = () => {
         stopPlay();
         if (!state.resolvedSteps.length) return;
