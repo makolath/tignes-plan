@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tignes &amp; Val d'Isère — 6-Day Snowboard Route Planner</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --panel: #ffffff;
+      --panel-muted: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--text);
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* Shared Side Panel Styles */
+    .panel {
+      height: 100%;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: width 0.2s ease, min-width 0.2s ease;
+    }
+
+    .panel-left {
+      width: 320px;
+      min-width: 290px;
+      border-right: 1px solid var(--border);
+      box-shadow: 2px 0 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .panel-right {
+      width: 300px;
+      min-width: 270px;
+      border-left: 1px solid var(--border);
+      box-shadow: -2px 0 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .panel-right.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      border-left: none;
+    }
+
+    /* Left Header */
+    .header {
+      padding: 14px 16px 11px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.24);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      white-space: nowrap;
+    }
+    .header-sub {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* Day Tabs */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 8px 10px;
+      background: var(--panel-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .day-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .day-tab:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+    .day-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    /* Right Panel Header */
+    .right-header {
+      padding: 12px 14px;
+      background: var(--panel-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .right-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .right-header h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    /* Panel Scrollable Content */
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+    }
+
+    .day-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .day-subtitle {
+      margin: 4px 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .meta-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    .diff-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .diff-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Toggles */
+    .toggle-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      background: #fff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .toggle-card.is-on {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .toggle-card.cat-black.is-on {
+      border-color: #334155;
+      background: #f8fafc;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .toggle-label {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .toggle-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .tag-badge {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .tag-black { background: #111827; color: #fff; }
+    .tag-bonus { background: #dcfce7; color: #166534; }
+    .tag-variant { background: #dbeafe; color: #1e40af; }
+    .tag-return { background: #ccfbf1; color: #115e59; }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      transition: 0.18s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      transition: 0.18s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .cat-black .switch input:checked + .slider { background: #111827; }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
+
+    /* Choice Radio List */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 7px;
+    }
+    .choice-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.12s ease;
+    }
+    .choice-opt:hover { background: #f8fafc; }
+    .choice-opt.selected {
+      border-color: var(--accent);
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .choice-opt input { margin: 0; accent-color: var(--accent); }
+
+    /* Compact Tips */
+    .tips-details {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #78350f;
+    }
+    .tips-details summary {
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tips-details ul {
+      margin: 6px 0 2px;
+      padding-left: 16px;
+    }
+    .tips-details li { margin-bottom: 3px; line-height: 1.35; }
+
+    /* Right Panel Route List */
+    .seg-group {
+      margin-bottom: 9px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .seg-header {
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--panel-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5.5px 9px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-item:hover, .step-item.active-step {
+      background: #eff6ff;
+    }
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-item.active-step .step-num {
+      background: var(--accent);
+      color: #fff;
+    }
+    .step-name {
+      flex: 1;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-type {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      text-transform: capitalize;
+      flex-shrink: 0;
+    }
+    .type-green { background: #dcfce7; color: #166534; }
+    .type-blue { background: #dbeafe; color: #1e40af; }
+    .type-red { background: #fee2e2; color: #991b1b; }
+    .type-black { background: #111827; color: #fff; }
+    .type-chairlift { background: #f3e8ff; color: #6b21a8; }
+    .type-gondola, .type-funicular { background: #ffedd5; color: #9a3412; }
+    .type-town, .type-peak { background: #e2e8f0; color: #0f172a; }
+
+    /* Map Container */
+    .map-wrap {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      min-width: 0;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Map Controls */
+    .map-toolbar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+    .toolbar-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 9px;
+      padding: 6px 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      font-size: 11.5px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tool-btn:hover { background: #f1f5f9; }
+    .tool-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    /* Playback Bar */
+    .playback-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+      max-width: calc(100% - 28px);
+    }
+    .pb-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pb-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .pb-btn.primary { background: #2563eb; }
+    .pb-btn.primary:hover { background: #1d4ed8; }
+    .pb-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 0 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    /* Legend */
+    .legend-card {
+      position: absolute;
+      bottom: 16px;
+      right: 10px;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 9px;
+      padding: 7px 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      font-size: 10.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .legend-line {
+      width: 18px;
+      height: 3.5px;
+      border-radius: 2px;
+    }
+    .legend-dashed {
+      width: 18px;
+      height: 0;
+      border-top: 2.5px dashed;
+    }
+
+    /* Custom Hub Labels */
+    .hub-label {
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2.5px 6.5px;
+      border-radius: 5px;
+      border: 1.5px solid #fff;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .hub-label.base {
+      background: #2563eb;
+      font-size: 11.5px;
+    }
+
+    /* Mobile nav bar (hidden on desktop) */
+    .mobile-nav {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        flex-direction: column;
+        height: 100dvh;
+      }
+      .panel-left, .panel-right {
+        width: 100%;
+        min-width: 0;
+        height: calc(100dvh - 48px);
+        border: none;
+        box-shadow: none;
+      }
+      .map-wrap {
+        width: 100%;
+        height: calc(100dvh - 48px);
+      }
+      .panel-left, .panel-right, .map-wrap {
+        display: none;
+      }
+      .app[data-mobile-tab="map"] .map-wrap { display: block; }
+      .app[data-mobile-tab="options"] .panel-left { display: flex; }
+      .app[data-mobile-tab="route"] .panel-right { display: flex; width: 100%; }
+      .legend-card { display: none; }
+      #btnToggleRight { display: none; }
+
+      .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        height: 48px;
+        background: #0f172a;
+        border-top: 1px solid #334155;
+        z-index: 1200;
+      }
+      .mobile-nav button {
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mobile-nav button.active {
+        color: #fff;
+        background: #1e293b;
+        border-top: 2px solid #3b82f6;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot" data-mobile-tab="map">
+    <!-- LEFT PANEL: Days & Route Alternatives -->
+    <aside class="panel panel-left">
+      <div class="header">
+        <div class="header-top">
+          <h1>Tignes &amp; Val d'Isère</h1>
+          <span class="header-badge">6-Day Plan</span>
+        </div>
+        <p class="header-sub">Base: Tignes Le Lac (2100m) · 0 Drag Lifts</p>
+      </div>
+
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="panel-body" id="leftBody"></div>
+    </aside>
+
+    <!-- CENTER: Interactive Real Map -->
+    <main class="map-wrap">
+      <div id="map"></div>
+
+      <div class="map-toolbar">
+        <div class="toolbar-card">
+          <button class="tool-btn active" data-basemap="ign" title="Official French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
+          <button class="tool-btn" data-basemap="topo" title="OpenTopoMap with bold relief &amp; contour elevations">OpenTopo</button>
+          <button class="tool-btn" data-basemap="sat" title="Esri World Satellite Imagery">Satellite</button>
+        </div>
+        <div class="toolbar-card">
+          <button class="tool-btn active" id="btnResortBg">Full Resort</button>
+          <button class="tool-btn active" id="btnGhosts">Inactive Alts</button>
+          <button class="tool-btn" id="btnFitDay">Fit Route</button>
+          <button class="tool-btn active" id="btnToggleRight" title="Show or hide the right-side route list">Route List</button>
+        </div>
+      </div>
+
+      <div class="playback-bar" id="playbackBar">
+        <button class="pb-btn" id="pbPrev">◀ Prev</button>
+        <button class="pb-btn primary" id="pbPlay">▶ Step</button>
+        <button class="pb-btn" id="pbNext">Next ▶</button>
+        <span class="pb-status" id="pbStatus">Click any step or press Step</span>
+      </div>
+
+      <div class="legend-card">
+        <div class="legend-row"><span class="legend-line" style="background:#16a34a"></span> Green</div>
+        <div class="legend-row"><span class="legend-line" style="background:#2563eb"></span> Blue</div>
+        <div class="legend-row"><span class="legend-line" style="background:#dc2626"></span> Red</div>
+        <div class="legend-row"><span class="legend-line" style="background:#111827"></span> Black (Opt.)</div>
+        <div class="legend-row"><span class="legend-dashed" style="border-color:#9333ea"></span> Chairlift</div>
+        <div class="legend-row"><span class="legend-dashed" style="border-color:#ea580c"></span> Gondola / Funi.</div>
+        <div class="legend-row"><span class="legend-dashed" style="border-color:#0d9488"></span> Shuttle / Link</div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Planned Pistes & Lifts List -->
+    <aside class="panel panel-right" id="rightPanel">
+      <div class="right-header" id="rightHeader"></div>
+      <div class="panel-body" id="rightBody"></div>
+    </aside>
+
+    <!-- Mobile Bottom Switcher -->
+    <nav class="mobile-nav" id="mobileNav">
+      <button data-tab="options">Days &amp; Options</button>
+      <button data-tab="map" class="active">Map</button>
+      <button data-tab="route">Route List</button>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="map_data.js"></script>
+  <script>
+    (function () {
+      const PLAN = window.TIGNES_PLAN;
+      const GEOM = window.TIGNES_GEOM;
+      if (!PLAN || !GEOM) {
+        document.body.innerHTML = '<div style="padding:24px;font-family:sans-serif">Failed to load <code>map_data.js</code>. Make sure it is in the same folder as <code>index.html</code>.</div>';
+        return;
+      }
+
+      const TYPE_COLOR = {
+        green: '#16a34a',
+        blue: '#2563eb',
+        red: '#dc2626',
+        black: '#111827',
+        chairlift: '#9333ea',
+        gondola: '#ea580c',
+        funicular: '#ea580c',
+        town: '#0f172a',
+        peak: '#0f172a',
+      };
+
+      const BG_DIFF_COLOR = {
+        novice: '#4ade80',
+        easy: '#60a5fa',
+        intermediate: '#f87171',
+        advanced: '#334155',
+        expert: '#334155',
+      };
+
+      const state = {
+        activeView: 'day1',
+        toggles: {},
+        showBg: true,
+        showGhosts: true,
+        showRightPanel: true,
+        stepIndex: -1,
+        playTimer: null,
+        resolvedSteps: [],
+      };
+
+      PLAN.days.forEach((d) => {
+        d.toggles.forEach((t) => {
+          state.toggles[t.id] = t.default;
+        });
+      });
+
+      const map = L.map('map', {
+        center: [45.458, 6.945],
+        zoom: 13,
+        zoomControl: true,
+      });
+
+      // 100% Free, No-API-Key Elevation Topographical & Satellite Basemaps
+      const basemaps = {
+        ign: L.tileLayer(
+          'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
+          {
+            maxNativeZoom: 18,
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> / Géoplateforme (Plan IGN v2)',
+          }
+        ),
+        topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap',
+        }),
+        sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; Esri',
+        }),
+      };
+      let currentBasemap = basemaps.ign.addTo(map);
+
+      const bgLayer = L.layerGroup().addTo(map);
+      const ghostLayer = L.layerGroup().addTo(map);
+      const routeCasingLayer = L.layerGroup().addTo(map);
+      const routeLayer = L.layerGroup().addTo(map);
+      const highlightLayer = L.layerGroup().addTo(map);
+      const hubLayer = L.layerGroup().addTo(map);
+
+      function buildBackgroundLayer() {
+        bgLayer.clearLayers();
+        if (!state.showBg) return;
+
+        GEOM.background.pistes.forEach((p) => {
+          L.polyline(p.geom, {
+            color: BG_DIFF_COLOR[p.diff] || '#94a3b8',
+            weight: 2,
+            opacity: 0.35,
+            interactive: false,
+          }).addTo(bgLayer);
+        });
+
+        GEOM.background.lifts.forEach((l) => {
+          L.polyline(l.geom, {
+            color: '#64748b',
+            weight: 1.5,
+            dashArray: '4 4',
+            opacity: 0.38,
+            interactive: false,
+          }).addTo(bgLayer);
+        });
+      }
+
+      const HUBS = [
+        { id: 'Tignes 2100', label: 'Tignes Le Lac (Base)', isBase: true, coord: [45.4689, 6.9067] },
+        { id: 'Val Claret', label: 'Val Claret', coord: [45.4545, 6.8995] },
+        { id: 'La Daille', label: 'La Daille', coord: [45.4602, 6.9640] },
+        { id: "Val D'Isere", label: "Val d'Isère", coord: [45.4468, 6.9768] },
+        { id: 'Rocher De Bellevarde', label: 'Bellevarde (2827m)', coord: [45.4433, 6.9507] },
+        { id: 'Brevieres', label: 'Les Brévières (1550m)', coord: [45.5062, 6.9211] },
+        { id: 'Fornet', label: 'Le Fornet (1930m)', coord: [45.4504, 7.0116] },
+        { id: 'Grand Motte', label: 'Grande Motte (3456m)', coord: [45.4175, 6.8725] },
+      ];
+
+      function buildHubMarkers() {
+        hubLayer.clearLayers();
+        HUBS.forEach((h) => {
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="hub-label ${h.isBase ? 'base' : ''}">${h.label}</div>`,
+            iconSize: [0, 0],
+            iconAnchor: [45, 10],
+          });
+          L.marker(h.coord, { icon, interactive: false, zIndexOffset: h.isBase ? 900 : 500 }).addTo(hubLayer);
+        });
+      }
+
+      function evalWhen(when) {
+        if (!when) return true;
+        return state.toggles[when.toggle] === when.equals;
+      }
+
+      function resolveDay(day) {
+        const activeSegments = [];
+        const inactiveSegments = [];
+        const steps = [];
+        let prevNode = null;
+
+        day.segments.forEach((seg) => {
+          if (!evalWhen(seg.when)) {
+            inactiveSegments.push(seg);
+            return;
+          }
+          const segSteps = [];
+          seg.nodes.forEach((nid) => {
+            if (nid === prevNode) return;
+            const info = PLAN.nodes[nid] || { id: nid, name: nid, type: 'blue', area: '' };
+            const stepObj = {
+              index: steps.length,
+              id: nid,
+              info,
+              segmentLabel: seg.label,
+              segmentTag: seg.tag,
+              prevId: prevNode,
+            };
+            steps.push(stepObj);
+            segSteps.push(stepObj);
+            prevNode = nid;
+          });
+          if (segSteps.length) {
+            activeSegments.push({ ...seg, steps: segSteps });
+          }
+        });
+
+        let lifts = 0;
+        const counts = { green: 0, blue: 0, red: 0, black: 0 };
+        steps.forEach((st, idx) => {
+          const t = st.info.type;
+          if (t === 'chairlift' || t === 'gondola' || t === 'funicular') {
+            if (idx > 0 && steps[idx - 1].id === 'Leissieres - E' && st.id === 'Leissieres - W') return;
+            lifts++;
+          } else if (counts[t] !== undefined) {
+            counts[t]++;
+          }
+        });
+        const totalPistes = counts.green + counts.blue + counts.red + counts.black;
+        return { activeSegments, inactiveSegments, steps, stats: { lifts, totalPistes, counts } };
+      }
+
+      function getBoundsForNodes(nodeIds) {
+        const pts = [];
+        nodeIds.forEach((nid) => {
+          const g = GEOM.nodes[nid];
+          if (!g) return;
+          if (g.lines) g.lines.forEach((line) => line.forEach((pt) => pts.push(pt)));
+          if (g.point) pts.push(g.point);
+        });
+        return pts.length ? L.latLngBounds(pts) : null;
+      }
+
+      const nodeLayerIndex = new Map();
+
+      function renderMap(fit = false) {
+        ghostLayer.clearLayers();
+        routeCasingLayer.clearLayers();
+        routeLayer.clearLayers();
+        highlightLayer.clearLayers();
+        nodeLayerIndex.clear();
+
+        if (state.activeView === 'all') {
+          const allNodeIds = [];
+          PLAN.days.forEach((day) => {
+            const res = resolveDay(day);
+            res.steps.forEach((st) => {
+              allNodeIds.push(st.id);
+              const g = GEOM.nodes[st.id];
+              if (!g || !g.lines) return;
+              const isLift = g.isLift;
+              g.lines.forEach((line) => {
+                L.polyline(line, { color: '#ffffff', weight: isLift ? 5 : 6, opacity: 0.75 }).addTo(routeCasingLayer);
+                const pl = L.polyline(line, {
+                  color: day.color,
+                  weight: isLift ? 2.5 : 3.8,
+                  dashArray: isLift ? '6 5' : null,
+                  opacity: 0.9,
+                }).addTo(routeLayer);
+                pl.bindTooltip(`<strong>Day ${day.dayNumber}:</strong> ${st.info.name} (${st.info.type})`, { sticky: true });
+              });
+            });
+          });
+          if (fit) {
+            const b = getBoundsForNodes(allNodeIds);
+            if (b) map.fitBounds(b.pad(0.08));
+          }
+          updatePlaybackUI();
+          return;
+        }
+
+        const day = PLAN.days.find((d) => d.id === state.activeView);
+        const resolved = resolveDay(day);
+        state.resolvedSteps = resolved.steps;
+
+        if (state.showGhosts) {
+          const activeSet = new Set(resolved.steps.map((s) => s.id));
+          resolved.inactiveSegments.forEach((seg) => {
+            seg.nodes.forEach((nid) => {
+              if (activeSet.has(nid)) return;
+              const g = GEOM.nodes[nid];
+              if (!g || !g.lines) return;
+              const info = PLAN.nodes[nid];
+              g.lines.forEach((line) => {
+                const gl = L.polyline(line, {
+                  color: seg.tag === 'black' ? '#111827' : '#64748b',
+                  weight: 3,
+                  dashArray: '4 7',
+                  opacity: 0.45,
+                }).addTo(ghostLayer);
+                gl.bindTooltip(`<em>Inactive option (${seg.label}):</em> ${info.name} [${info.type}]`, { sticky: true });
+              });
+            });
+          });
+        }
+
+        const stepNumsByNode = new Map();
+        resolved.steps.forEach((st) => {
+          if (!stepNumsByNode.has(st.id)) stepNumsByNode.set(st.id, []);
+          stepNumsByNode.get(st.id).push(st.index + 1);
+        });
+
+        const drawnNodes = new Set();
+        resolved.steps.forEach((st) => {
+          if (st.prevId === 'Val Claret' && st.id === 'Tignes 2100') {
+            const p1 = GEOM.nodes['Val Claret'].point;
+            const p2 = GEOM.nodes['Tignes 2100'].point;
+            const mid = [(p1[0] + p2[0]) / 2 + 0.001, (p1[1] + p2[1]) / 2 + 0.003];
+            L.polyline([p1, mid, p2], { color: '#fff', weight: 7, opacity: 0.85 }).addTo(routeCasingLayer);
+            const sh = L.polyline([p1, mid, p2], {
+              color: '#0d9488',
+              weight: 4,
+              dashArray: '8 8',
+              opacity: 0.95,
+            }).addTo(routeLayer);
+            sh.bindTooltip('🚌 Free Resort Shuttle Bus: Val Claret → Tignes Le Lac (~5-10 min)', { sticky: true });
+          }
+
+          if (st.prevId === 'Tichot' && st.id === 'Grattalu - Lift') {
+            const l1 = GEOM.nodes['Tichot'].lines[0];
+            const l2 = GEOM.nodes['Grattalu - Lift'].lines[0];
+            const lk = L.polyline([l1[l1.length - 1], l2[0]], {
+              color: '#0d9488',
+              weight: 4,
+              dashArray: '6 6',
+              opacity: 0.95,
+            }).addTo(routeLayer);
+            lk.bindTooltip('Real-world blue glide: Tichot top → Grattalu lift base', { sticky: true });
+          }
+
+          if (drawnNodes.has(st.id)) return;
+          drawnNodes.add(st.id);
+
+          const g = GEOM.nodes[st.id];
+          if (!g || !g.lines) return;
+          const t = st.info.type;
+          const isLift = g.isLift;
+          const color = TYPE_COLOR[t] || '#2563eb';
+          const nums = stepNumsByNode.get(st.id).join(', #');
+
+          g.lines.forEach((line) => {
+            L.polyline(line, {
+              color: '#ffffff',
+              weight: isLift ? 6 : 8,
+              opacity: 0.9,
+              lineCap: 'round',
+              lineJoin: 'round',
+            }).addTo(routeCasingLayer);
+
+            const pl = L.polyline(line, {
+              color,
+              weight: isLift ? 3.2 : 4.8,
+              dashArray: isLift ? '8 6' : null,
+              opacity: 0.98,
+              lineCap: 'round',
+              lineJoin: 'round',
+            }).addTo(routeLayer);
+
+            const videoLine = st.info.video ? `<div style="margin-top:4px;font-size:11px;color:#475569">🎥 ${st.info.video}</div>` : '';
+            pl.bindPopup(
+              `<div style="min-width:190px">
+                <div style="font-weight:800;font-size:13.5px">${st.info.name}</div>
+                <div style="margin-top:3px;font-size:11.5px;color:#475569">
+                  <strong>Type:</strong> ${t} · <strong>Area:</strong> ${st.info.area}
+                </div>
+                <div style="margin-top:2px;font-size:11.5px;color:#2563eb;font-weight:700">
+                  Step #${nums} · ${st.segmentLabel}
+                </div>
+                ${videoLine}
+              </div>`
+            );
+            pl.bindTooltip(`#${nums} ${st.info.name} (${t})`, { sticky: true });
+
+            if (!nodeLayerIndex.has(st.id)) nodeLayerIndex.set(st.id, []);
+            nodeLayerIndex.get(st.id).push(pl);
+          });
+        });
+
+        if (fit) {
+          const b = getBoundsForNodes(resolved.steps.map((s) => s.id));
+          if (b) map.fitBounds(b.pad(0.1));
+        }
+
+        if (state.stepIndex >= resolved.steps.length) state.stepIndex = -1;
+        highlightCurrentStep(false);
+        updatePlaybackUI();
+      }
+
+      function highlightNodeOnMap(nid, panTo = false) {
+        highlightLayer.clearLayers();
+        const g = GEOM.nodes[nid];
+        if (!g) return;
+        const info = PLAN.nodes[nid];
+        if (g.lines) {
+          g.lines.forEach((line) => {
+            L.polyline(line, {
+              color: '#facc15',
+              weight: 12,
+              opacity: 0.85,
+              lineCap: 'round',
+            }).addTo(highlightLayer);
+            L.polyline(line, {
+              color: TYPE_COLOR[info.type] || '#2563eb',
+              weight: g.isLift ? 3.5 : 5,
+              dashArray: g.isLift ? '8 6' : null,
+              opacity: 1,
+            }).addTo(highlightLayer);
+          });
+          if (panTo) {
+            const pts = g.lines.flat();
+            map.fitBounds(L.latLngBounds(pts).pad(0.6), { maxZoom: 15, animate: true });
+          }
+        } else if (g.point) {
+          L.circleMarker(g.point, {
+            radius: 13,
+            color: '#facc15',
+            weight: 4,
+            fillColor: '#2563eb',
+            fillOpacity: 0.9,
+          }).addTo(highlightLayer);
+          if (panTo) map.setView(g.point, Math.max(map.getZoom(), 14), { animate: true });
+        }
+      }
+
+      function highlightCurrentStep(panTo = true) {
+        document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
+        if (state.stepIndex < 0 || state.stepIndex >= state.resolvedSteps.length) {
+          highlightLayer.clearLayers();
+          return;
+        }
+        const st = state.resolvedSteps[state.stepIndex];
+        highlightNodeOnMap(st.id, panTo);
+        const el = document.querySelector(`.step-item[data-step-idx="${state.stepIndex}"]`);
+        if (el) {
+          el.classList.add('active-step');
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function updatePlaybackUI() {
+        const bar = document.getElementById('playbackBar');
+        const status = document.getElementById('pbStatus');
+        const playBtn = document.getElementById('pbPlay');
+        if (state.activeView === 'all') {
+          bar.style.display = 'none';
+          return;
+        }
+        bar.style.display = 'flex';
+        playBtn.textContent = state.playTimer ? '⏸ Pause' : '▶ Step';
+        if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
+          const st = state.resolvedSteps[state.stepIndex];
+          status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.info.name}`;
+        } else {
+          status.textContent = `${state.resolvedSteps.length} steps · Click route or Step`;
+        }
+      }
+
+      function stopPlay() {
+        if (state.playTimer) {
+          clearInterval(state.playTimer);
+          state.playTimer = null;
+          updatePlaybackUI();
+        }
+      }
+
+      function setMobileTab(tab) {
+        const root = document.getElementById('appRoot');
+        root.dataset.mobileTab = tab;
+        document.querySelectorAll('#mobileNav button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'map') setTimeout(() => map.invalidateSize(), 60);
+      }
+
+      function selectView(viewId) {
+        stopPlay();
+        state.activeView = viewId;
+        state.stepIndex = -1;
+        renderTabs();
+        renderPanels();
+        renderMap(true);
+      }
+
+      function renderTabs() {
+        const tabs = document.getElementById('dayTabs');
+        tabs.innerHTML = '';
+        PLAN.days.forEach((d) => {
+          const btn = document.createElement('button');
+          btn.className = `day-tab ${state.activeView === d.id ? 'active' : ''}`;
+          btn.textContent = `D${d.dayNumber}`;
+          btn.title = `Day ${d.dayNumber}: ${d.title}`;
+          btn.onclick = () => selectView(d.id);
+          tabs.appendChild(btn);
+        });
+        const allBtn = document.createElement('button');
+        allBtn.className = `day-tab ${state.activeView === 'all' ? 'active' : ''}`;
+        allBtn.textContent = 'All';
+        allBtn.title = 'Overlay all 6 days';
+        allBtn.onclick = () => selectView('all');
+        tabs.appendChild(allBtn);
+      }
+
+      // Render BOTH Left Panel (Controls & Alternatives) and Right Panel (Route List)
+      function renderPanels() {
+        const leftBody = document.getElementById('leftBody');
+        const rightHeader = document.getElementById('rightHeader');
+        const rightBody = document.getElementById('rightBody');
+        leftBody.innerHTML = '';
+        rightHeader.innerHTML = '';
+        rightBody.innerHTML = '';
+
+        if (state.activeView === 'all') {
+          leftBody.innerHTML = `
+            <h2 class="day-title">All 6 Days Overview</h2>
+            <p class="day-subtitle">All 6 days are overlaid on the map using your selected alternatives. Pick any day above or on the right to customize its route options.</p>
+            <div class="meta-pills">
+              <span class="meta-pill">🏂 120 / 120 non-drag pistes</span>
+              <span class="meta-pill">🚠 49 / 49 non-drag lifts</span>
+              <span class="meta-pill">🚫 0 T-bars / buttons</span>
+            </div>
+          `;
+
+          rightHeader.innerHTML = `
+            <div class="right-header-top">
+              <h2>6-Day Schedule</h2>
+              <span class="meta-pill">Click to open</span>
+            </div>
+          `;
+
+          PLAN.days.forEach((d) => {
+            const res = resolveDay(d);
+            const card = document.createElement('div');
+            card.className = 'toggle-card';
+            card.style.cursor = 'pointer';
+            card.style.borderLeft = `4px solid ${d.color}`;
+            card.innerHTML = `
+              <div class="toggle-label">Day ${d.dayNumber}: ${d.title}</div>
+              <div class="toggle-desc">${d.subtitle}</div>
+              <div class="meta-pills" style="margin:6px 0 0">
+                <span class="meta-pill">🚠 ${res.stats.lifts} lifts</span>
+                <span class="meta-pill">🏂 ${res.stats.totalPistes} pistes</span>
+              </div>
+            `;
+            card.onclick = () => selectView(d.id);
+            rightBody.appendChild(card);
+          });
+          return;
+        }
+
+        const day = PLAN.days.find((d) => d.id === state.activeView);
+        const resolved = resolveDay(day);
+        const { lifts, totalPistes, counts } = resolved.stats;
+
+        // --- LEFT PANEL: Day Summary + Alternative Toggles ---
+        const hero = document.createElement('div');
+        hero.innerHTML = `
+          <h2 class="day-title">Day ${day.dayNumber}: ${day.title}</h2>
+          <p class="day-subtitle">${day.subtitle}</p>
+          <div class="meta-pills">
+            <span class="meta-pill">☀️ ${day.bestWeather}</span>
+            <span class="meta-pill">⏱️ Free: ${day.freeTime}</span>
+          </div>
+        `;
+        leftBody.appendChild(hero);
+
+        const tHeader = document.createElement('div');
+        tHeader.className = 'section-title';
+        tHeader.innerHTML = '<span>Alternative Routes</span><button class="tool-btn" id="btnResetDay" style="font-size:10px;padding:2px 6px">Reset</button>';
+        leftBody.appendChild(tHeader);
+
+        day.toggles.forEach((t) => {
+          const card = document.createElement('div');
+          const catClass = `cat-${t.category || 'variant'}`;
+          const isOn = t.kind === 'boolean' ? !!state.toggles[t.id] : state.toggles[t.id] !== t.default;
+          card.className = `toggle-card ${catClass} ${isOn ? 'is-on' : ''}`;
+
+          const badgeClass = `tag-${t.category || 'variant'}`;
+          const badgeText = t.category || 'option';
+
+          if (t.kind === 'boolean') {
+            card.innerHTML = `
+              <label class="toggle-row">
+                <div>
+                  <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${t.label}</div>
+                  <div class="toggle-desc">${t.description}</div>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" ${state.toggles[t.id] ? 'checked' : ''} />
+                  <span class="slider"></span>
+                </span>
+              </label>
+            `;
+            card.querySelector('input').addEventListener('change', (e) => {
+              state.toggles[t.id] = e.target.checked;
+              state.stepIndex = -1;
+              stopPlay();
+              renderPanels();
+              renderMap(false);
+            });
+          } else {
+            card.innerHTML = `
+              <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${t.label}</div>
+              <div class="toggle-desc">${t.description}</div>
+              <div class="choice-list"></div>
+            `;
+            const list = card.querySelector('.choice-list');
+            t.options.forEach((opt) => {
+              const sel = state.toggles[t.id] === opt.value;
+              const lbl = document.createElement('label');
+              lbl.className = `choice-opt ${sel ? 'selected' : ''}`;
+              lbl.innerHTML = `<input type="radio" name="${t.id}" value="${opt.value}" ${sel ? 'checked' : ''} /> <span>${opt.label}</span>`;
+              lbl.querySelector('input').addEventListener('change', () => {
+                state.toggles[t.id] = opt.value;
+                state.stepIndex = -1;
+                stopPlay();
+                renderPanels();
+                renderMap(false);
+              });
+              list.appendChild(lbl);
+            });
+          }
+          leftBody.appendChild(card);
+        });
+
+        const resetBtn = document.getElementById('btnResetDay');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            day.toggles.forEach((t) => { state.toggles[t.id] = t.default; });
+            state.stepIndex = -1;
+            stopPlay();
+            renderPanels();
+            renderMap(false);
+          };
+        }
+
+        if (day.tips && day.tips.length) {
+          const details = document.createElement('details');
+          details.className = 'tips-details';
+          details.innerHTML = `<summary>🏂 Snowboarder Tips (${day.tips.length})</summary><ul>${day.tips.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+          leftBody.appendChild(details);
+        }
+
+        // --- RIGHT PANEL: Planned Pistes & Lifts ---
+        rightHeader.innerHTML = `
+          <div class="right-header-top">
+            <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
+            <span class="meta-pill">🚠 ${lifts} · 🏂 ${totalPistes}</span>
+          </div>
+          <div class="diff-bar">
+            <span class="diff-chip"><span class="dot" style="background:#16a34a"></span>${counts.green}G</span>
+            <span class="diff-chip"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</span>
+            <span class="diff-chip"><span class="dot" style="background:#dc2626"></span>${counts.red}R</span>
+            <span class="diff-chip"><span class="dot" style="background:#111827"></span>${counts.black}K</span>
+          </div>
+        `;
+
+        resolved.activeSegments.forEach((seg) => {
+          const grp = document.createElement('div');
+          grp.className = 'seg-group';
+          const tagHtml = seg.tag !== 'core' ? `<span class="tag-badge tag-${seg.tag}">${seg.tag}</span>` : '';
+          grp.innerHTML = `<div class="seg-header"><span>${seg.label}</span>${tagHtml}</div>`;
+
+          seg.steps.forEach((st) => {
+            const row = document.createElement('div');
+            row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
+            row.dataset.stepIdx = st.index;
+            row.innerHTML = `
+              <span class="step-num">${st.index + 1}</span>
+              <span class="step-name">${st.info.name}</span>
+              <span class="step-type type-${st.info.type}">${st.info.type}</span>
+            `;
+            row.onmouseenter = () => highlightNodeOnMap(st.id, false);
+            row.onmouseleave = () => highlightCurrentStep(false);
+            row.onclick = () => {
+              stopPlay();
+              state.stepIndex = st.index;
+              if (window.innerWidth <= 960) setMobileTab('map');
+              highlightCurrentStep(true);
+              updatePlaybackUI();
+              const layers = nodeLayerIndex.get(st.id);
+              if (layers && layers.length) layers[0].openPopup();
+            };
+            grp.appendChild(row);
+          });
+          rightBody.appendChild(grp);
+        });
+      }
+
+      // Basemap switcher
+      document.querySelectorAll('[data-basemap]').forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll('[data-basemap]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          map.removeLayer(currentBasemap);
+          currentBasemap = basemaps[btn.dataset.basemap].addTo(map);
+        };
+      });
+
+      document.getElementById('btnResortBg').onclick = (e) => {
+        state.showBg = !state.showBg;
+        e.target.classList.toggle('active', state.showBg);
+        buildBackgroundLayer();
+      };
+
+      document.getElementById('btnGhosts').onclick = (e) => {
+        state.showGhosts = !state.showGhosts;
+        e.target.classList.toggle('active', state.showGhosts);
+        renderMap(false);
+      };
+
+      document.getElementById('btnFitDay').onclick = () => renderMap(true);
+
+      document.getElementById('btnToggleRight').onclick = (e) => {
+        state.showRightPanel = !state.showRightPanel;
+        e.target.classList.toggle('active', state.showRightPanel);
+        document.getElementById('rightPanel').classList.toggle('collapsed', !state.showRightPanel);
+        setTimeout(() => map.invalidateSize(), 220);
+      };
+
+      // Mobile bottom nav
+      document.querySelectorAll('#mobileNav button').forEach((btn) => {
+        btn.onclick = () => setMobileTab(btn.dataset.tab);
+      });
+
+      // Playback controls
+      document.getElementById('pbPrev').onclick = () => {
+        stopPlay();
+        if (!state.resolvedSteps.length) return;
+        state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
+        highlightCurrentStep(true);
+        updatePlaybackUI();
+      };
+
+      document.getElementById('pbNext').onclick = () => {
+        stopPlay();
+        if (!state.resolvedSteps.length) return;
+        state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
+        highlightCurrentStep(true);
+        updatePlaybackUI();
+      };
+
+      document.getElementById('pbPlay').onclick = () => {
+        if (state.playTimer) {
+          stopPlay();
+          return;
+        }
+        if (!state.resolvedSteps.length) return;
+        const advance = () => {
+          state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
+          highlightCurrentStep(true);
+          updatePlaybackUI();
+        };
+        advance();
+        state.playTimer = setInterval(advance, 1400);
+        updatePlaybackUI();
+      };
+
+      // Boot
+      buildBackgroundLayer();
+      buildHubMarkers();
+      renderTabs();
+      renderPanels();
+      renderMap(true);
+    })();
+  </script>
+</body>
+</html>

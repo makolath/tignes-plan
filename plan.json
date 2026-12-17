@@ -1,0 +1,3435 @@
+{
+  "meta": {
+    "resort": "Tignes / Val d'Isere",
+    "base": "Tignes 2100",
+    "baseLabel": "Tignes Le Lac (Tignes 2100)",
+    "group": "4 Intermediate Snowboarders",
+    "days": 6,
+    "constraints": [
+      "Start and end every day at Tignes Le Lac (Tignes 2100)",
+      "Avoid all drag lifts (T-bars and button lifts)",
+      "Black pistes are optional toggles with non-black alternatives",
+      "Balanced pacing leaving time to explore and revisit favorites"
+    ],
+    "dragLiftsAvoided": [
+      "Chardonnet",
+      "Replat",
+      "Snow Park Slalom",
+      "Col du Palet",
+      "Termignon - Button",
+      "Montet - Bar",
+      "Pays Desert - Button",
+      "Signal 2 - Bar"
+    ],
+    "deadEndPistesAvoided": [
+      "Temignon",
+      "Pays Desert"
+    ]
+  },
+  "days": [
+    {
+      "id": "day1",
+      "dayNumber": 1,
+      "title": "Tignes Le Lac, Aiguille Percee & Grattalu",
+      "subtitle": "Warm-up cruisers right out the door — 100% Blue/Red ski-in return",
+      "bestWeather": "Any (ideal warm-up day)",
+      "freeTime": "2.5 - 3 hrs",
+      "color": "#2563eb",
+      "tips": [
+        "Zero transit stress — starts and ends right at Tignes Le Lac with no Crocus or bus needed.",
+        "Great day to dial in bindings, board wax, and group pacing."
+      ],
+      "toggles": [
+        {
+          "id": "d1_primeveres",
+          "label": "Black: Primeveres (off Almes)",
+          "kind": "boolean",
+          "category": "black",
+          "default": false,
+          "description": "Replaces Almes -> Petit Col warm-up with Joubarbe -> Primeveres (Black) -> Bec Rouge."
+        },
+        {
+          "id": "d1_pramecou",
+          "label": "Black: Pramecou (via Col des Ves)",
+          "kind": "boolean",
+          "category": "black",
+          "default": false,
+          "description": "Adds a Col des Ves chairlift + Pramecou (Black) loop before Grattalu - Lift."
+        },
+        {
+          "id": "d1_bonus",
+          "label": "Bonus Laps: Saxifrage, Merles, Ancolie & Bruyeres",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds an extra afternoon loop covering the rest of Tignes 2100 West & Merles."
+        }
+      ],
+      "segments": [
+        {
+          "label": "Morning Warm-Up (Blue)",
+          "tag": "core",
+          "when": {
+            "toggle": "d1_primeveres",
+            "equals": false
+          },
+          "nodes": [
+            "Tignes 2100",
+            "Almes - lift",
+            "Almes",
+            "Petit Col",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Morning Warm-Up via Primeveres (Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d1_primeveres",
+            "equals": true
+          },
+          "nodes": [
+            "Tignes 2100",
+            "Almes - lift",
+            "Joubarbe",
+            "Primeveres",
+            "Bec Rouge",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Palafour, Aiguille Percee & Merles Crossing",
+          "tag": "core",
+          "nodes": [
+            "Tignes 2100",
+            "Palafour",
+            "Lys",
+            "Aiguille Percee",
+            "Cyclamen",
+            "Aigle",
+            "Lys",
+            "Anemone",
+            "Acces Merles",
+            "Merles - Lift",
+            "Premou",
+            "Grattalu"
+          ]
+        },
+        {
+          "label": "Col des Ves -> Pramecou Detour (Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d1_pramecou",
+            "equals": true
+          },
+          "nodes": [
+            "Grattalu",
+            "Col Des Ves",
+            "Pramecou",
+            "Grattalu - Lift"
+          ]
+        },
+        {
+          "label": "Grattalu -> Mur -> Grand Huit Return",
+          "tag": "core",
+          "nodes": [
+            "Grattalu - Lift",
+            "Mur",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Anemone",
+            "Gentiane",
+            "Combe",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Bonus Afternoon Laps (West Face)",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d1_bonus",
+            "equals": true
+          },
+          "nodes": [
+            "Tignes 2100",
+            "Palafour",
+            "Saxifrage",
+            "Anemone",
+            "Acces Merles",
+            "Merles - Lift",
+            "Merles",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Beau Plan",
+            "Grand Huit",
+            "Ancolie",
+            "Aiguille Percee",
+            "Cyclamen",
+            "Bruyeres",
+            "Lys",
+            "Anemone",
+            "Gentiane",
+            "Bec Rouge",
+            "Tignes 2100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "dayNumber": 2,
+      "title": "Tignes 1800 & Les Brevieres (1550)",
+      "subtitle": "Scenic valley runs through trees to Les Brevieres + relaxed afternoon",
+      "bestWeather": "Snowy / flat light (best tree contrast)",
+      "freeTime": "2.5 - 3 hrs",
+      "color": "#059669",
+      "tips": [
+        "Keep speed up on Myrtilles (Green) — flat cat-track sections near the bottom.",
+        "Les Brevieres village at 1550m is one of the best lunch spots in Tignes.",
+        "100% pure Blue/Red ski-in return to Tignes 2100 via Boisses -> Aiguille Rouge -> Petit Col."
+      ],
+      "toggles": [
+        {
+          "id": "d2_sache",
+          "label": "Black: La Sache Valley Descent",
+          "kind": "choice",
+          "category": "black",
+          "default": "none",
+          "description": "Optionally replace the Poney/Myosotis/Melezes descent with the famous La Sache black.",
+          "options": [
+            {
+              "value": "none",
+              "label": "Skip Black (Blue/Red via Poney & Melezes)"
+            },
+            {
+              "value": "sache_arcosses",
+              "label": "La Sache (Black) -> Arcosses (Red) -> Chardons"
+            },
+            {
+              "value": "sache_pavot",
+              "label": "Full La Sache (Black) -> Pavot (Red)"
+            }
+          ]
+        },
+        {
+          "id": "d2_bonus_1800",
+          "label": "Bonus: Extra Tignes 1800 Colchique & Myrtilles Laps",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": true,
+          "description": "Adds the scenic Myrtilles green valley lap and Tignes 1800 Colchique blue loop."
+        }
+      ],
+      "segments": [
+        {
+          "label": "Climb North to Marais & Corniche",
+          "tag": "core",
+          "nodes": [
+            "Tignes 2100",
+            "Chaudannes",
+            "Petit Col",
+            "Rhododendron",
+            "Marais (Lift)",
+            "Corniche"
+          ]
+        },
+        {
+          "label": "Blue/Red Valley Descent to Les Brevieres",
+          "tag": "core",
+          "when": {
+            "toggle": "d2_sache",
+            "equals": "none"
+          },
+          "nodes": [
+            "Corniche",
+            "Poney",
+            "Myosotis",
+            "Rhododendron",
+            "Airelles",
+            "Melezes",
+            "Chardons",
+            "Pavot",
+            "Brevieres"
+          ]
+        },
+        {
+          "label": "La Sache (Black) -> Arcosses Bypass -> Les Brevieres",
+          "tag": "black",
+          "when": {
+            "toggle": "d2_sache",
+            "equals": "sache_arcosses"
+          },
+          "nodes": [
+            "Corniche",
+            "Sache",
+            "Arcosses",
+            "Chardons",
+            "Pavot",
+            "Brevieres"
+          ]
+        },
+        {
+          "label": "Full La Sache (Black) -> Pavot -> Les Brevieres",
+          "tag": "black",
+          "when": {
+            "toggle": "d2_sache",
+            "equals": "sache_pavot"
+          },
+          "nodes": [
+            "Corniche",
+            "Sache",
+            "Pavot",
+            "Brevieres"
+          ]
+        },
+        {
+          "label": "Les Brevieres & Tignes 1800 Bonus Laps",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d2_bonus_1800",
+            "equals": true
+          },
+          "nodes": [
+            "Brevieres",
+            "Myrtilles",
+            "Brevieres",
+            "Boisses",
+            "Melezes",
+            "Colchique",
+            "Boisses"
+          ]
+        },
+        {
+          "label": "Direct Ascent from Les Brevieres",
+          "tag": "core",
+          "when": {
+            "toggle": "d2_bonus_1800",
+            "equals": false
+          },
+          "nodes": [
+            "Brevieres",
+            "Boisses"
+          ]
+        },
+        {
+          "label": "Return to Tignes Le Lac via Aiguille Rouge",
+          "tag": "core",
+          "nodes": [
+            "Boisses",
+            "Aiguille Rouge",
+            "Bleuets",
+            "Petit Col",
+            "Tignes 2100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day3",
+      "dayNumber": 3,
+      "title": "Grande Motte Glacier & Val Claret",
+      "subtitle": "3,456m glacier summit, motorway carving reds & Double M",
+      "bestWeather": "Sunny / clear visibility (swap if cloudy!)",
+      "freeTime": "2.5 - 3 hrs",
+      "color": "#7c3aed",
+      "tips": [
+        "Swap this day onto one of your clearest, lowest-wind days.",
+        "Do NOT take Temignon (Red) from the top gondola — its only exit is a button lift.",
+        "Double M is an iconic wide carving run all the way into Val Claret."
+      ],
+      "toggles": [
+        {
+          "id": "d3_campanules",
+          "label": "Black: Campanules (outbound to Val Claret)",
+          "kind": "boolean",
+          "category": "black",
+          "default": false,
+          "description": "Takes Campanules (Black) off Henri instead of skiing Henri directly into Prariond."
+        },
+        {
+          "id": "d3_descente",
+          "label": "Black: Descente (off Grande Motte Gondola)",
+          "kind": "boolean",
+          "category": "black",
+          "default": false,
+          "description": "Replaces Glacier -> Dahu with the steep Descente (Black) straight into Face."
+        },
+        {
+          "id": "d3_bonus",
+          "label": "Bonus Laps: Rabotch/Epena & Bollin/Fresse",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds a second glacier lap via Rabotch -> Epena and a Fresse bowl cruise."
+        },
+        {
+          "id": "d3_return",
+          "label": "Return to Tignes Le Lac",
+          "kind": "choice",
+          "category": "return",
+          "default": "val_claret_shuttle",
+          "description": "Choose how to get back to Tignes 2100 without drag lifts.",
+          "options": [
+            {
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
+            },
+            {
+              "value": "tichot_grattalu",
+              "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
+            },
+            {
+              "value": "crocus_black",
+              "label": "Ski Crocus -> Rosset (Optional Black)"
+            }
+          ]
+        }
+      ],
+      "segments": [
+        {
+          "label": "Outbound to Val Claret (Blue)",
+          "tag": "core",
+          "when": {
+            "toggle": "d3_campanules",
+            "equals": false
+          },
+          "nodes": [
+            "Tignes 2100",
+            "Paquis",
+            "Henri",
+            "Prariond",
+            "Val Claret"
+          ]
+        },
+        {
+          "label": "Outbound via Campanules (Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d3_campanules",
+            "equals": true
+          },
+          "nodes": [
+            "Tignes 2100",
+            "Paquis",
+            "Henri",
+            "Campanules",
+            "Prariond",
+            "Val Claret"
+          ]
+        },
+        {
+          "label": "Grande Motte Summit via Glacier -> Dahu (Red)",
+          "tag": "core",
+          "when": {
+            "toggle": "d3_descente",
+            "equals": false
+          },
+          "nodes": [
+            "Val Claret",
+            "Funiculaire Perce Neige",
+            "Grand Motte - Gondola",
+            "Glacier",
+            "Dahu",
+            "Face",
+            "Vanoise",
+            "Rimaye",
+            "Face",
+            "Double M",
+            "Val Claret"
+          ]
+        },
+        {
+          "label": "Grande Motte Summit via Descente (Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d3_descente",
+            "equals": true
+          },
+          "nodes": [
+            "Val Claret",
+            "Funiculaire Perce Neige",
+            "Grand Motte - Gondola",
+            "Descente",
+            "Face",
+            "Vanoise",
+            "Rimaye",
+            "Face",
+            "Double M",
+            "Val Claret"
+          ]
+        },
+        {
+          "label": "Lanches & Tichot Val Claret Cruisers",
+          "tag": "core",
+          "nodes": [
+            "Val Claret",
+            "Lanches",
+            "Cairn",
+            "Genepy",
+            "Isolee",
+            "Prariond",
+            "Val Claret",
+            "Tichot",
+            "Carline",
+            "Stade de Slalom",
+            "Val Claret"
+          ]
+        },
+        {
+          "label": "Bonus: Rabotch/Epena Glacier Lap & Fresse",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d3_bonus",
+            "equals": true
+          },
+          "nodes": [
+            "Val Claret",
+            "Funiculaire Perce Neige",
+            "Rabotch",
+            "Epena",
+            "Face",
+            "Double M",
+            "Val Claret",
+            "Bollin",
+            "Fresse - Lift",
+            "Fresse",
+            "Verte Mont Blanc",
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret"
+          ]
+        },
+        {
+          "label": "Return via Free Val Claret Shuttle (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d3_return",
+            "equals": "val_claret_shuttle"
+          },
+          "nodes": [
+            "Val Claret",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Tichot -> Grattalu Blue Link (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d3_return",
+            "equals": "tichot_grattalu"
+          },
+          "nodes": [
+            "Val Claret",
+            "Tichot",
+            "Grattalu - Lift",
+            "Grattalu",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Anemone",
+            "Gentiane",
+            "Combe",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Tufs -> Crocus (Optional Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d3_return",
+            "equals": "crocus_black"
+          },
+          "nodes": [
+            "Val Claret",
+            "Tufs",
+            "Henri",
+            "Crocus",
+            "Rosset",
+            "Tignes 2100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day4",
+      "dayNumber": 4,
+      "title": "Borsat, Grand Pre, La Daille & Bellevarde",
+      "subtitle": "First big Val d'Isere crossing — bowls, Funival & Bellevarde face",
+      "bestWeather": "Good visibility",
+      "freeTime": "1.5 - 2.5 hrs",
+      "color": "#ea580c",
+      "tips": [
+        "Keep speed up entering Genepy G and Verte Mont Blanc to avoid flat spots.",
+        "Funival underground funicular from La Daille is super fast and weatherproof."
+      ],
+      "toggles": [
+        {
+          "id": "d4_bellevarde",
+          "label": "Bellevarde Descent to Val d'Isere",
+          "kind": "choice",
+          "category": "black",
+          "default": "santons_red",
+          "description": "Swap the classic red Fontaine Froide -> Santons descent for Epaule du Charvet or iconic Face de Bellevarde.",
+          "options": [
+            {
+              "value": "santons_red",
+              "label": "Red: Fontaine Froide -> Santons Haut"
+            },
+            {
+              "value": "charvet_black",
+              "label": "Black: Fontaine Froide -> Epaule du Charvet"
+            },
+            {
+              "value": "face_black",
+              "label": "Black: Face de Bellevarde -> Stade Olympique"
+            }
+          ]
+        },
+        {
+          "id": "d4_bonus_daille",
+          "label": "Bonus Laps: Extra La Daille Reds (Raye, Triffollet, Piste G)",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds two extra Daille gondola laps covering Raye, Piste G, Semanmille & Triffollet."
+        },
+        {
+          "id": "d4_return",
+          "label": "Return to Tignes Le Lac",
+          "kind": "choice",
+          "category": "return",
+          "default": "val_claret_shuttle",
+          "description": "Choose how to get back to Tignes 2100 without drag lifts.",
+          "options": [
+            {
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
+            },
+            {
+              "value": "toviere_download",
+              "label": "Toviere Gondola Download (No Black)"
+            },
+            {
+              "value": "tichot_grattalu",
+              "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
+            },
+            {
+              "value": "crocus_black",
+              "label": "Ski Crocus -> Rosset (Optional Black)"
+            }
+          ]
+        }
+      ],
+      "segments": [
+        {
+          "label": "Toviere South -> Grand Pre Bowl -> Bellevarde",
+          "tag": "core",
+          "nodes": [
+            "Tignes 2100",
+            "Toviere",
+            "Creux",
+            "Edelweiss",
+            "Mont Blanc",
+            "Moutons",
+            "Borsat - Lift",
+            "Genepy G",
+            "Grand Pre - Lift",
+            "Club des Sports",
+            "Grand Pre - Lift",
+            "Grand Pre",
+            "Genepy G",
+            "Fontaine Froide - Lift",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "La Daille Orange / Coupe du Monde & Funival",
+          "tag": "core",
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Orange",
+            "Diebold",
+            "Coupe du Monde",
+            "La Daille"
+          ]
+        },
+        {
+          "label": "Bonus: Extra La Daille Gondola Laps",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d4_bonus_daille",
+            "equals": true
+          },
+          "nodes": [
+            "La Daille",
+            "Daille",
+            "Verte Bottom",
+            "Raye",
+            "La Daille",
+            "Daille",
+            "Diebold",
+            "Piste G",
+            "La Daille"
+          ]
+        },
+        {
+          "label": "Funival back to Rocher de Bellevarde",
+          "tag": "core",
+          "nodes": [
+            "La Daille",
+            "Funival",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "Bellevarde -> Val d'Isere via Santons (Red)",
+          "tag": "core",
+          "when": {
+            "toggle": "d4_bellevarde",
+            "equals": "santons_red"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Fontaine Froide",
+            "Santons Haut",
+            "Traversee du Rogoney",
+            "Val D'Isere"
+          ]
+        },
+        {
+          "label": "Bellevarde -> Val d'Isere via Epaule du Charvet (Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d4_bellevarde",
+            "equals": "charvet_black"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Fontaine Froide",
+            "Epaule du Charvet",
+            "Santons Haut",
+            "Traversee du Rogoney",
+            "Val D'Isere"
+          ]
+        },
+        {
+          "label": "Bellevarde -> Val d'Isere via Face de Bellevarde (Black)",
+          "tag": "black",
+          "when": {
+            "toggle": "d4_bellevarde",
+            "equals": "face_black"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Face de Bellevarde",
+            "Stade Olympique",
+            "Val D'Isere"
+          ]
+        },
+        {
+          "label": "Joseray Lap & Cross Back over Bellevarde",
+          "tag": "core",
+          "nodes": [
+            "Val D'Isere",
+            "Bellevarde Experess",
+            "Joseray",
+            "Val D'Isere",
+            "Olympique",
+            "Rocher De Bellevarde",
+            "3J",
+            "Verte Mont Blanc",
+            "Tommeuses"
+          ]
+        },
+        {
+          "label": "Return via Crocus (Black Ski-In)",
+          "tag": "black",
+          "when": {
+            "toggle": "d4_return",
+            "equals": "crocus_black"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Crocus",
+            "Rosset",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Toviere Gondola Download (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d4_return",
+            "equals": "toviere_download"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Toviere",
+            "Tignes 2100"
+          ],
+          "note": "Walk/glide ~50m at Toviere top from Tommeuses to Toviere gondola and ride down to Tignes Le Lac."
+        },
+        {
+          "label": "Return via Val Claret + Free Shuttle (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d4_return",
+            "equals": "val_claret_shuttle"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret",
+            "Tignes 2100"
+          ],
+          "note": "Ski Prariond (Blue) into Val Claret and catch the free Tignes shuttle bus (~5-10 min) to Tignes Le Lac."
+        },
+        {
+          "label": "Return via Val Claret -> Tichot -> Grattalu Blue Link (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d4_return",
+            "equals": "tichot_grattalu"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret",
+            "Tichot",
+            "Grattalu - Lift",
+            "Grattalu",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Anemone",
+            "Gentiane",
+            "Combe",
+            "Tignes 2100"
+          ],
+          "note": "Uses the real-world blue glide from Tichot top to Grattalu chairlift (not listed in CSV)."
+        }
+      ]
+    },
+    {
+      "id": "day5",
+      "dayNumber": 5,
+      "title": "Far East Expedition: Leissieres, Fornet & Pisaillas",
+      "subtitle": "The epic scenic tour to 3,189m Pisaillas Glacier & the Roller Coaster lift",
+      "bestWeather": "Clearest, sunniest day (start ~09:00!)",
+      "freeTime": "1 - 2 hrs (be on Vallon de Iseran by 14:30)",
+      "color": "#dc2626",
+      "tips": [
+        "Start early (~09:00) and leave Le Fornet / Vallon de Iseran by ~14:30-15:00 to comfortably make Tommeuses.",
+        "Do NOT drop into Pays Desert (Blue) — it exits only to a button lift.",
+        "Stay seated on the Leissieres chairlift over the ridge ('The Roller Coaster')!"
+      ],
+      "toggles": [
+        {
+          "id": "d5_outbound",
+          "label": "Outbound Route to Fornet Valley",
+          "kind": "choice",
+          "category": "variant",
+          "default": "laisinant_red",
+          "description": "Choose your scenic approach from Solaise into the Fornet/Iseran valley.",
+          "options": [
+            {
+              "value": "laisinant_red",
+              "label": "Fastest: Laisinant -> Table d'orientation (Red)"
+            },
+            {
+              "value": "laisinant_blue",
+              "label": "Easier: Laisinant -> Arollay -> Vallon (Blue)"
+            },
+            {
+              "value": "leissieres_out",
+              "label": "Double Roller Coaster: Glacier Lift -> Leissieres -> Pont Abatte"
+            }
+          ]
+        },
+        {
+          "id": "d5_bonus_pyramides",
+          "label": "Bonus Lap: Pre Chemin & Petit Bois (Fornet)",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds an extra loop on Pyramides - Lift and Petit Bois red before lunch/return."
+        },
+        {
+          "id": "d5_return",
+          "label": "Return to Tignes Le Lac",
+          "kind": "choice",
+          "category": "return",
+          "default": "val_claret_shuttle",
+          "description": "Choose how to get back to Tignes 2100 without drag lifts.",
+          "options": [
+            {
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
+            },
+            {
+              "value": "toviere_download",
+              "label": "Toviere Gondola Download (No Black)"
+            },
+            {
+              "value": "tichot_grattalu",
+              "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
+            },
+            {
+              "value": "crocus_black",
+              "label": "Ski Crocus -> Rosset (Optional Black)"
+            }
+          ]
+        }
+      ],
+      "segments": [
+        {
+          "label": "Fast Transit: Tignes -> Val d'Isere -> Solaise (2 lifts)",
+          "tag": "core",
+          "nodes": [
+            "Tignes 2100",
+            "Toviere",
+            "Creux",
+            "Edelweiss",
+            "Les Tines",
+            "Marmottes Express",
+            "Rocher De Bellevarde",
+            "Fontaine Froide",
+            "Santons Haut",
+            "Traversee du Rogoney",
+            "Val D'Isere",
+            "Solaise",
+            "Le Parc",
+            "Glacier 2"
+          ]
+        },
+        {
+          "label": "Approach via Laisinant -> Table d'orientation",
+          "tag": "core",
+          "when": {
+            "toggle": "d5_outbound",
+            "equals": "laisinant_red"
+          },
+          "nodes": [
+            "Glacier 2",
+            "Piste L",
+            "Laisinant",
+            "Table d'orientation",
+            "Vallon de Iseran"
+          ]
+        },
+        {
+          "label": "Approach via Laisinant -> Arollay (Blue)",
+          "tag": "core",
+          "when": {
+            "toggle": "d5_outbound",
+            "equals": "laisinant_blue"
+          },
+          "nodes": [
+            "Glacier 2",
+            "Piste L",
+            "Laisinant",
+            "Arollay",
+            "Vallon",
+            "Vallon de Iseran"
+          ]
+        },
+        {
+          "label": "Approach via Leissieres Roller Coaster -> Pont Abatte",
+          "tag": "core",
+          "when": {
+            "toggle": "d5_outbound",
+            "equals": "leissieres_out"
+          },
+          "nodes": [
+            "Glacier 2",
+            "Glacier - Lift",
+            "Plan Milet",
+            "Leissieres - E",
+            "Pont Abatte",
+            "Vallon",
+            "Vallon de Iseran"
+          ]
+        },
+        {
+          "label": "Glacier du Pisaillas & Descent to Le Fornet",
+          "tag": "core",
+          "nodes": [
+            "Vallon de Iseran",
+            "Lac Cema",
+            "Cascade - Lift",
+            "Montet",
+            "Pissaillas",
+            "Traversee des Arses",
+            "Cascade - Lift",
+            "Moraine",
+            "Cema",
+            "Col",
+            "Pyramides",
+            "Mangard",
+            "Cognon",
+            "Fornet"
+          ]
+        },
+        {
+          "label": "Bonus Fornet Lap: Pre Chemin & Petit Bois",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d5_bonus_pyramides",
+            "equals": true
+          },
+          "nodes": [
+            "Fornet",
+            "Vallon de Iseran",
+            "Pre Chemin",
+            "Pyramides",
+            "Pyramides - Lift",
+            "Petit bois",
+            "Pyramides",
+            "Mangard",
+            "Fornet"
+          ]
+        },
+        {
+          "label": "Return via Leissieres Roller Coaster & Germain Mattis",
+          "tag": "core",
+          "nodes": [
+            "Fornet",
+            "Vallon de Iseran",
+            "Iserane",
+            "Leissieres - E",
+            "Leissieres - W",
+            "Glacier 2",
+            "Germain Mattis",
+            "Traversee du Laisinant",
+            "Val D'Isere",
+            "Olympique",
+            "Rocher De Bellevarde",
+            "Diebold",
+            "Verte Mont Blanc",
+            "Tommeuses"
+          ]
+        },
+        {
+          "label": "Return via Crocus (Black Ski-In)",
+          "tag": "black",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "crocus_black"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Crocus",
+            "Rosset",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Toviere Gondola Download (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "toviere_download"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Toviere",
+            "Tignes 2100"
+          ],
+          "note": "Walk/glide ~50m at Toviere top from Tommeuses to Toviere gondola and ride down to Tignes Le Lac."
+        },
+        {
+          "label": "Return via Val Claret + Free Shuttle (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "val_claret_shuttle"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret",
+            "Tignes 2100"
+          ],
+          "note": "Ski Prariond (Blue) into Val Claret and catch the free Tignes shuttle bus (~5-10 min) to Tignes Le Lac."
+        },
+        {
+          "label": "Return via Val Claret -> Tichot -> Grattalu Blue Link (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "tichot_grattalu"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret",
+            "Tichot",
+            "Grattalu - Lift",
+            "Grattalu",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Anemone",
+            "Gentiane",
+            "Combe",
+            "Tignes 2100"
+          ],
+          "note": "Uses the real-world blue glide from Tichot top to Grattalu chairlift (not listed in CSV)."
+        }
+      ]
+    },
+    {
+      "id": "day6",
+      "dayNumber": 6,
+      "title": "Solaise Bowl, Arcelle, Cugnai & Free Finale",
+      "subtitle": "Tick off Solaise's hidden gems in the morning, revisit favorites in the afternoon",
+      "bestWeather": "Any",
+      "freeTime": "Full flexible afternoon (~2.5 - 3 hrs)",
+      "color": "#0891b2",
+      "tips": [
+        "Cross back over Bellevarde by ~13:30-14:00 to spend the final afternoon lapping your favorite zone of the trip.",
+        "Arcelle -> Manchet Express is a quieter, scenic red tucked behind Solaise."
+      ],
+      "toggles": [
+        {
+          "id": "d6_rhone_alpes",
+          "label": "Black: Rhone Alpes -> Combe Martin (off Le Plan)",
+          "kind": "boolean",
+          "category": "black",
+          "default": false,
+          "description": "Replaces Le Plan -> Traversee du Rogoney with the steep Rhone Alpes -> Combe Martin black descent into Val d'Isere."
+        },
+        {
+          "id": "d6_bonus_laisinant",
+          "label": "Bonus Lap: Route du Col (Laisinant)",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds a Laisinant chairlift + Route du Col red lap before returning to Val d'Isere."
+        },
+        {
+          "id": "d6_return",
+          "label": "Return to Tignes Le Lac",
+          "kind": "choice",
+          "category": "return",
+          "default": "val_claret_shuttle",
+          "description": "Choose how to get back to Tignes 2100 without drag lifts.",
+          "options": [
+            {
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
+            },
+            {
+              "value": "toviere_download",
+              "label": "Toviere Gondola Download (No Black)"
+            },
+            {
+              "value": "tichot_grattalu",
+              "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
+            },
+            {
+              "value": "crocus_black",
+              "label": "Ski Crocus -> Rosset (Optional Black)"
+            }
+          ]
+        }
+      ],
+      "segments": [
+        {
+          "label": "Cross to Solaise via Gentler Collet Link",
+          "tag": "core",
+          "nodes": [
+            "Tignes 2100",
+            "Toviere",
+            "Creux",
+            "Edelweiss",
+            "Les Tines",
+            "Marmottes Express",
+            "Rocher De Bellevarde",
+            "Collet",
+            "Genepy G",
+            "Santons Haut",
+            "Traversee du Rogoney",
+            "Val D'Isere"
+          ]
+        },
+        {
+          "label": "Solaise Bowl, Arcelle & Cugnai Loop",
+          "tag": "core",
+          "nodes": [
+            "Val D'Isere",
+            "Solaise",
+            "Madeleine Express",
+            "Arcelle",
+            "Manchet Express",
+            "Madeleine",
+            "Fourche",
+            "Glacier 2",
+            "Glacier - Lift",
+            "Saint Jacques",
+            "Cugnai - Lift",
+            "Cugani",
+            "Colde la Madeleine",
+            "Glacier 2"
+          ]
+        },
+        {
+          "label": "Bonus: Route du Col (Laisinant) Loop",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d6_bonus_laisinant",
+            "equals": true
+          },
+          "nodes": [
+            "Glacier 2",
+            "Germain Mattis",
+            "Laisinant",
+            "Route du col",
+            "Piste L",
+            "Traversee du Laisinant",
+            "Val D'Isere",
+            "Solaise",
+            "Le Parc",
+            "Glacier 2"
+          ]
+        },
+        {
+          "label": "Datcha -> Marais -> Le Plan",
+          "tag": "core",
+          "nodes": [
+            "Glacier 2",
+            "Datcha",
+            "Madeleine",
+            "Marais (Blue)",
+            "Le Plan"
+          ]
+        },
+        {
+          "label": "Red Finish to Val d'Isere (Traversee du Rogoney)",
+          "tag": "core",
+          "when": {
+            "toggle": "d6_rhone_alpes",
+            "equals": false
+          },
+          "nodes": [
+            "Le Plan",
+            "Traversee du Rogoney",
+            "Val D'Isere"
+          ]
+        },
+        {
+          "label": "Black Finish to Val d'Isere (Rhone Alpes -> Combe Martin)",
+          "tag": "black",
+          "when": {
+            "toggle": "d6_rhone_alpes",
+            "equals": true
+          },
+          "nodes": [
+            "Le Plan",
+            "Rhone Alpes",
+            "Combe Martin",
+            "Val D'Isere"
+          ]
+        },
+        {
+          "label": "Cross Back to Tignes Side for Free Afternoon",
+          "tag": "core",
+          "nodes": [
+            "Val D'Isere",
+            "Olympique",
+            "Rocher De Bellevarde",
+            "3J",
+            "Verte Mont Blanc",
+            "Tommeuses"
+          ]
+        },
+        {
+          "label": "Return via Crocus (Black Ski-In)",
+          "tag": "black",
+          "when": {
+            "toggle": "d6_return",
+            "equals": "crocus_black"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Crocus",
+            "Rosset",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Toviere Gondola Download (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d6_return",
+            "equals": "toviere_download"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Toviere",
+            "Tignes 2100"
+          ],
+          "note": "Walk/glide ~50m at Toviere top from Tommeuses to Toviere gondola and ride down to Tignes Le Lac."
+        },
+        {
+          "label": "Return via Val Claret + Free Shuttle (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d6_return",
+            "equals": "val_claret_shuttle"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret",
+            "Tignes 2100"
+          ],
+          "note": "Ski Prariond (Blue) into Val Claret and catch the free Tignes shuttle bus (~5-10 min) to Tignes Le Lac."
+        },
+        {
+          "label": "Return via Val Claret -> Tichot -> Grattalu Blue Link (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d6_return",
+            "equals": "tichot_grattalu"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Prariond",
+            "Val Claret",
+            "Tichot",
+            "Grattalu - Lift",
+            "Grattalu",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Anemone",
+            "Gentiane",
+            "Combe",
+            "Tignes 2100"
+          ],
+          "note": "Uses the real-world blue glide from Tichot top to Grattalu chairlift (not listed in CSV)."
+        }
+      ]
+    }
+  ],
+  "nodes": {
+    "3J": {
+      "id": "3J",
+      "name": "3J",
+      "type": "blue",
+      "area": "La Daille",
+      "video": "[4K] Skiing Tignes, Paquerettes Black - Resort's Most Challenging Slope? France, GoPro HERO13",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Borsat - Lift"
+      ]
+    },
+    "Acces Merles": {
+      "id": "Acces Merles",
+      "name": "Acces Merles",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Merles - Lift",
+        "Replat",
+        "Grand Huit"
+      ]
+    },
+    "Aigle": {
+      "id": "Aigle",
+      "name": "Aigle",
+      "type": "red",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Aiguille Percee",
+        "Lys"
+      ]
+    },
+    "Aiguille Percee": {
+      "id": "Aiguille Percee",
+      "name": "Aiguille Percee",
+      "type": "chairlift",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Stunning Aiguille Percée - Black Red Blue to Col des Vés, France, GoPro HERO13",
+      "leadsTo": [
+        "Corniche",
+        "Cyclamen"
+      ]
+    },
+    "Aiguille Pers": {
+      "id": "Aiguille Pers",
+      "name": "Aiguille Pers",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cascade and Montet  - Glacier du Pisaillas, France, GoPro HERO11",
+      "leadsTo": [
+        "Montet - Bar",
+        "Pissaillas"
+      ]
+    },
+    "Aiguille Rouge": {
+      "id": "Aiguille Rouge",
+      "name": "Aiguille Rouge",
+      "type": "chairlift",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes, New Marais Chairlift - Morning Marvel - Sunny Warm-Up, France, GoPro HERO13",
+      "leadsTo": [
+        "Petit Col",
+        "Bleuets"
+      ]
+    },
+    "Airelles": {
+      "id": "Airelles",
+      "name": "Airelles",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "",
+      "leadsTo": [
+        "Marais (Lift)",
+        "Aiguille Rouge",
+        "Melezes"
+      ]
+    },
+    "Almes": {
+      "id": "Almes",
+      "name": "Almes",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes, Final Run of the Season - Aiguille Rouge to Chaudannes, France, GoPro HERO11",
+      "leadsTo": [
+        "Petit Col"
+      ]
+    },
+    "Almes - lift": {
+      "id": "Almes - lift",
+      "name": "Almes - lift",
+      "type": "chairlift",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes, Final Run of the Season - Aiguille Rouge to Chaudannes, France, GoPro HERO11",
+      "leadsTo": [
+        "Almes",
+        "Joubarbe"
+      ]
+    },
+    "Ancolie": {
+      "id": "Ancolie",
+      "name": "Ancolie",
+      "type": "red",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Aiguille Percee",
+        "Lys"
+      ]
+    },
+    "Anemone": {
+      "id": "Anemone",
+      "name": "Anemone",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Val Claret to Tignes Le Lac starting at Merles, France, GoPro HERO11",
+      "leadsTo": [
+        "Gentiane",
+        "Acces Merles"
+      ]
+    },
+    "Arcelle": {
+      "id": "Arcelle",
+      "name": "Arcelle",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Tough Marmottons Black - Icy - Arcelle Red, France, GoPro HERO13",
+      "leadsTo": [
+        "Manchet Express"
+      ]
+    },
+    "Arcosses": {
+      "id": "Arcosses",
+      "name": "Arcosses",
+      "type": "red",
+      "area": "Tignes 1800",
+      "video": "[4K] Skiing Tignes, La Sache & Breathtaking Arcosses - Avoiding Difficult Part, France, GoPro HERO13",
+      "leadsTo": [
+        "Chardons"
+      ]
+    },
+    "Arollay": {
+      "id": "Arollay",
+      "name": "Arollay",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Vallon",
+        "Pyramides"
+      ]
+    },
+    "Beau Plan": {
+      "id": "Beau Plan",
+      "name": "Beau Plan",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Lys",
+        "Aiguille Percee",
+        "Replat",
+        "Grand Huit"
+      ]
+    },
+    "Bec Rouge": {
+      "id": "Bec Rouge",
+      "name": "Bec Rouge",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Tignes 2100"
+      ]
+    },
+    "Bellevarde Experess": {
+      "id": "Bellevarde Experess",
+      "name": "Bellevarde Experess",
+      "type": "chairlift",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Santons & Fontaine Froide (Red) Full Top to Bottom, France, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Joseray",
+        "Stade Olympique"
+      ]
+    },
+    "Bleuets": {
+      "id": "Bleuets",
+      "name": "Bleuets",
+      "type": "red",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes, Final Run of the Season - Aiguille Rouge to Chaudannes, France, GoPro HERO11",
+      "leadsTo": [
+        "Petit Col"
+      ]
+    },
+    "Boisses": {
+      "id": "Boisses",
+      "name": "Boisses",
+      "type": "gondola",
+      "area": "Tignes 1800",
+      "video": "[4K] Skiing Tignes 1550, Chaos on La Sache - Very Difficult Icy Black, France, GoPro HERO13",
+      "leadsTo": [
+        "Melezes",
+        "Marais (Lift)",
+        "Aiguille Rouge"
+      ]
+    },
+    "Bollin": {
+      "id": "Bollin",
+      "name": "Bollin",
+      "type": "chairlift",
+      "area": "Val Claret - E",
+      "video": "",
+      "leadsTo": [
+        "Fresse - Lift"
+      ]
+    },
+    "Borsat": {
+      "id": "Borsat",
+      "name": "Borsat",
+      "type": "green",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, La Daille to Borsat - Random Fun in Off-Piste Gullies, France, GoPro HERO13",
+      "leadsTo": [
+        "Verte Mont Blanc"
+      ]
+    },
+    "Borsat - Lift": {
+      "id": "Borsat - Lift",
+      "name": "Borsat - Lift",
+      "type": "chairlift",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, La Daille to Borsat - Random Fun in Off-Piste Gullies, France, GoPro HERO13",
+      "leadsTo": [
+        "Fresse",
+        "Borsat",
+        "Genepy G"
+      ]
+    },
+    "Brevieres": {
+      "id": "Brevieres",
+      "name": "Brevieres",
+      "type": "gondola",
+      "area": "Tignes 1550 Les Brevieres",
+      "video": "[4K] Skiing Tignes 1550, Chaos on La Sache - Very Difficult Icy Black, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Myrtilles",
+        "Boisses"
+      ]
+    },
+    "Bruyeres": {
+      "id": "Bruyeres",
+      "name": "Bruyeres",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Stunning Aiguille Percée - Black Red Blue to Col des Vés, France, GoPro HERO13",
+      "leadsTo": [
+        "Lys"
+      ]
+    },
+    "Cairn": {
+      "id": "Cairn",
+      "name": "Cairn",
+      "type": "blue",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Genepy"
+      ]
+    },
+    "Campanules": {
+      "id": "Campanules",
+      "name": "Campanules",
+      "type": "black",
+      "area": "Val Claret - E",
+      "video": "",
+      "leadsTo": [
+        "Prariond"
+      ]
+    },
+    "Carline": {
+      "id": "Carline",
+      "name": "Carline",
+      "type": "blue",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Val Claret Tignes, Les Lanches Double M, Grattalu and Carline, France, GoPro HERO11",
+      "leadsTo": [
+        "Val Claret",
+        "Stade de Slalom"
+      ]
+    },
+    "Cascade - Lift": {
+      "id": "Cascade - Lift",
+      "name": "Cascade - Lift",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Glacier du Pisaillas - 3189m Pays Desert Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Moraine",
+        "Montet"
+      ]
+    },
+    "Cema": {
+      "id": "Cema",
+      "name": "Cema",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Difficult Forêt Black from Col and Pyramides to Le Fornet, GoPro HERO11",
+      "leadsTo": [
+        "Iserane",
+        "Col",
+        "Pre Chemin",
+        "Lac Cema"
+      ]
+    },
+    "Chardonnet": {
+      "id": "Chardonnet",
+      "name": "Chardonnet",
+      "type": "button",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Acces Merles",
+        "Anemone"
+      ]
+    },
+    "Chardons": {
+      "id": "Chardons",
+      "name": "Chardons",
+      "type": "red",
+      "area": "Tignes 1800",
+      "video": "[4K] Skiing Tignes 1550, End of Day Run to Les Brévières from Aiguille Rouge, France, GoPro HERO11",
+      "leadsTo": [
+        "Myrtilles",
+        "Pavot",
+        "Boisses"
+      ]
+    },
+    "Chaudannes": {
+      "id": "Chaudannes",
+      "name": "Chaudannes",
+      "type": "chairlift",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Petit Col",
+        "Bleuets"
+      ]
+    },
+    "Club des Sports": {
+      "id": "Club des Sports",
+      "name": "Club des Sports",
+      "type": "blue",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, Épaule du Charvet Black - Boarders X & Grand Pré, France, GoPro HERO13",
+      "leadsTo": [
+        "Grand Pre - Lift",
+        "Genepy G"
+      ]
+    },
+    "Cognon": {
+      "id": "Cognon",
+      "name": "Cognon",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Fornet"
+      ]
+    },
+    "Col": {
+      "id": "Col",
+      "name": "Col",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Difficult Forêt Black from Col and Pyramides to Le Fornet, GoPro HERO11",
+      "leadsTo": [
+        "Pyramides"
+      ]
+    },
+    "Col Des Ves": {
+      "id": "Col Des Ves",
+      "name": "Col Des Ves",
+      "type": "chairlift",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Guerlain Chicherit Black - Col des Vés to Val Claret, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Pramecou"
+      ]
+    },
+    "Col du Palet": {
+      "id": "Col du Palet",
+      "name": "Col du Palet",
+      "type": "button",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Signal"
+      ]
+    },
+    "Colchique": {
+      "id": "Colchique",
+      "name": "Colchique",
+      "type": "blue",
+      "area": "Tignes 1800",
+      "video": "",
+      "leadsTo": [
+        "Myrtilles",
+        "Boisses"
+      ]
+    },
+    "Colde la Madeleine": {
+      "id": "Colde la Madeleine",
+      "name": "Colde la Madeleine",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, La Face de Bellevarde - Icy Stade Olympique & Piste L, France, GoPro HERO13",
+      "leadsTo": [
+        "Glacier 2"
+      ]
+    },
+    "Collet": {
+      "id": "Collet",
+      "name": "Collet",
+      "type": "blue",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, Épaule du Charvet Black - Boarders X & Grand Pré, France, GoPro HERO13",
+      "leadsTo": [
+        "Genepy G",
+        "Grand Pre - Lift"
+      ]
+    },
+    "Combe": {
+      "id": "Combe",
+      "name": "Combe",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Tignes 2100"
+      ]
+    },
+    "Combe Folie": {
+      "id": "Combe Folie",
+      "name": "Combe Folie",
+      "type": "red",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes to Val d'Isère La Daille & Blacks Johan Clarey Combe Folle, France, GoPro HERO11",
+      "leadsTo": [
+        "Crocus"
+      ]
+    },
+    "Combe Martin": {
+      "id": "Combe Martin",
+      "name": "Combe Martin",
+      "type": "black",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Val D'Isere"
+      ]
+    },
+    "Corniche": {
+      "id": "Corniche",
+      "name": "Corniche",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Sache",
+        "Poney"
+      ]
+    },
+    "Coupe du Monde": {
+      "id": "Coupe du Monde",
+      "name": "Coupe du Monde",
+      "type": "red",
+      "area": "La Daille",
+      "video": "",
+      "leadsTo": [
+        "La Daille"
+      ]
+    },
+    "Cretes": {
+      "id": "Cretes",
+      "name": "Cretes",
+      "type": "black",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Val d'Isère, Vallée Perdue Chaos - Narrow, Icy, Steep & Rocky, France, GoPro HERO13",
+      "leadsTo": [
+        "Combe Folie"
+      ]
+    },
+    "Creux": {
+      "id": "Creux",
+      "name": "Creux",
+      "type": "blue",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Val d'Isère, Vallée Perdue Chaos - Narrow, Icy, Steep & Rocky, France, GoPro HERO13",
+      "leadsTo": [
+        "Edelweiss",
+        "Tommeuses",
+        "Mont Blanc",
+        "Semanmille",
+        "Verte Bottom"
+      ]
+    },
+    "Crocus": {
+      "id": "Crocus",
+      "name": "Crocus",
+      "type": "black",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes to Val d'Isère La Daille & Blacks Johan Clarey Combe Folle, France, GoPro HERO11",
+      "leadsTo": [
+        "Rosset",
+        "Tignes 2100"
+      ]
+    },
+    "Cugani": {
+      "id": "Cugani",
+      "name": "Cugani",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cugnai to Olympique via Plan & Rhône-Alpes (Black), France, GoPro HERO11",
+      "leadsTo": [
+        "Cugnai - Lift",
+        "Colde la Madeleine"
+      ]
+    },
+    "Cugnai - Lift": {
+      "id": "Cugnai - Lift",
+      "name": "Cugnai - Lift",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cugnai to Olympique via Plan & Rhône-Alpes (Black), France, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Cugani"
+      ]
+    },
+    "Cyclamen": {
+      "id": "Cyclamen",
+      "name": "Cyclamen",
+      "type": "red",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Stunning Aiguille Percée - Black Red Blue to Col des Vés, France, GoPro HERO13",
+      "leadsTo": [
+        "Aigle",
+        "Bruyeres",
+        "Aiguille Percee",
+        "Lys"
+      ]
+    },
+    "Dahu": {
+      "id": "Dahu",
+      "name": "Dahu",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Face"
+      ]
+    },
+    "Daille": {
+      "id": "Daille",
+      "name": "Daille",
+      "type": "gondola",
+      "area": "La Daille",
+      "video": "[4K] Skiing Val d'Isère, La Daille to Borsat - Random Fun in Off-Piste Gullies, France, GoPro HERO13",
+      "leadsTo": [
+        "Verte Bottom",
+        "Semanmille",
+        "Diebold"
+      ]
+    },
+    "Datcha": {
+      "id": "Datcha",
+      "name": "Datcha",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, The Roller Coaster - Picturesque Views via Leissières, France, GoPro HERO13",
+      "leadsTo": [
+        "Madeleine"
+      ]
+    },
+    "Descente": {
+      "id": "Descente",
+      "name": "Descente",
+      "type": "black",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11",
+      "leadsTo": [
+        "Face"
+      ]
+    },
+    "Diebold": {
+      "id": "Diebold",
+      "name": "Diebold",
+      "type": "blue",
+      "area": "La Daille",
+      "video": "[4K] Skiing Val d'Isère, Orange and Diebold Last Run at Resort 2023 Season End, France, GoPro HERO11",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Coupe du Monde",
+        "Piste G"
+      ]
+    },
+    "Double M": {
+      "id": "Double M",
+      "name": "Double M",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Val Claret Tignes, Les Lanches Double M, Grattalu and Carline, France, GoPro HERO11",
+      "leadsTo": [
+        "Val Claret"
+      ]
+    },
+    "Edelweiss": {
+      "id": "Edelweiss",
+      "name": "Edelweiss",
+      "type": "blue",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes to Val d'Isère via Face de Bellevarde & Stade Olympique, France, GoPro HERO11",
+      "leadsTo": [
+        "Tommeuses",
+        "Mont Blanc",
+        "Semanmille",
+        "Verte Bottom",
+        "Les Tines"
+      ]
+    },
+    "Epaule du Charvet": {
+      "id": "Epaule du Charvet",
+      "name": "Epaule du Charvet",
+      "type": "black",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Épaule du Charvet Black - Boarders X & Grand Pré, France, GoPro HERO13",
+      "leadsTo": [
+        "Santons Haut"
+      ]
+    },
+    "Epena": {
+      "id": "Epena",
+      "name": "Epena",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Face"
+      ]
+    },
+    "Face": {
+      "id": "Face",
+      "name": "Face",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11",
+      "leadsTo": [
+        "Double M",
+        "Vanoise"
+      ]
+    },
+    "Face de Bellevarde": {
+      "id": "Face de Bellevarde",
+      "name": "Face de Bellevarde",
+      "type": "black",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, La Face de Bellevarde - Icy Stade Olympique & Piste L, France, GoPro HERO13",
+      "leadsTo": [
+        "Joseray",
+        "Loyes",
+        "Stade Olympique"
+      ]
+    },
+    "Fontaine Froide": {
+      "id": "Fontaine Froide",
+      "name": "Fontaine Froide",
+      "type": "red",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Santons & Fontaine Froide (Red) Full Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Fontaine Froide - Lift",
+        "Santons Haut",
+        "Epaule du Charvet"
+      ]
+    },
+    "Fontaine Froide - Lift": {
+      "id": "Fontaine Froide - Lift",
+      "name": "Fontaine Froide - Lift",
+      "type": "chairlift",
+      "area": "Val D'Isere - W",
+      "video": "",
+      "leadsTo": [
+        "Rocher De Bellevarde"
+      ]
+    },
+    "Fornet": {
+      "id": "Fornet",
+      "name": "Fornet",
+      "type": "gondola",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Signal Black to Le Fornet - Short, Steep & Off-Piste, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Mangard",
+        "Pyramides - Lift",
+        "Vallon de Iseran"
+      ]
+    },
+    "Fourche": {
+      "id": "Fourche",
+      "name": "Fourche",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Scenic Crossing on Long and Winding Runs, France, GoPro HERO13",
+      "leadsTo": [
+        "Glacier 2"
+      ]
+    },
+    "Fresse": {
+      "id": "Fresse",
+      "name": "Fresse",
+      "type": "green",
+      "area": "Val Claret - E",
+      "video": "",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Borsat - Lift"
+      ]
+    },
+    "Fresse - Lift": {
+      "id": "Fresse - Lift",
+      "name": "Fresse - Lift",
+      "type": "chairlift",
+      "area": "Val Claret - E",
+      "video": "",
+      "leadsTo": [
+        "Prariond",
+        "Fresse",
+        "Isolee"
+      ]
+    },
+    "Funiculaire Perce Neige": {
+      "id": "Funiculaire Perce Neige",
+      "name": "Funiculaire Perce Neige",
+      "type": "funicular",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Grand Motte - Gondola",
+        "Dahu",
+        "Rabotch",
+        "Genepy",
+        "Rimaye"
+      ]
+    },
+    "Funival": {
+      "id": "Funival",
+      "name": "Funival",
+      "type": "funicular",
+      "area": "La Daille",
+      "video": "[4K] Skiing Val d'Isère, La Face de Bellevarde - Icy Stade Olympique & Piste L, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Rocher De Bellevarde"
+      ]
+    },
+    "Genepy": {
+      "id": "Genepy",
+      "name": "Genepy",
+      "type": "blue",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Prariond",
+        "Isolee",
+        "Fresse"
+      ]
+    },
+    "Genepy G": {
+      "id": "Genepy G",
+      "name": "Genepy G",
+      "type": "green",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, Santons Red & Génépy Green - Easiest Route to Centre, France, GoPro HERO13",
+      "leadsTo": [
+        "Grand Pre - Lift",
+        "Fontaine Froide - Lift",
+        "Santons Haut",
+        "Epaule du Charvet"
+      ]
+    },
+    "Gentiane": {
+      "id": "Gentiane",
+      "name": "Gentiane",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Combe",
+        "Bec Rouge"
+      ]
+    },
+    "Germain Mattis": {
+      "id": "Germain Mattis",
+      "name": "Germain Mattis",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Scenic Crossing on Long and Winding Runs, France, GoPro HERO13",
+      "leadsTo": [
+        "Laisinant",
+        "Traversee du Laisinant"
+      ]
+    },
+    "Glacier": {
+      "id": "Glacier",
+      "name": "Glacier",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11",
+      "leadsTo": [
+        "Grand Motte - Gondola",
+        "Dahu",
+        "Rabotch",
+        "Genepy",
+        "Rimaye"
+      ]
+    },
+    "Glacier - Lift": {
+      "id": "Glacier - Lift",
+      "name": "Glacier - Lift",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, The Roller Coaster - Picturesque Views via Leissières, France, GoPro HERO13",
+      "leadsTo": [
+        "Saint Jacques",
+        "Plan Milet"
+      ]
+    },
+    "Glacier 2": {
+      "id": "Glacier 2",
+      "name": "Glacier 2",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Piste L",
+        "Datcha",
+        "Glacier - Lift",
+        "Germain Mattis"
+      ]
+    },
+    "Grand Huit": {
+      "id": "Grand Huit",
+      "name": "Grand Huit",
+      "type": "chairlift",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Perce Neige",
+        "Ancolie"
+      ]
+    },
+    "Grand Motte - Gondola": {
+      "id": "Grand Motte - Gondola",
+      "name": "Grand Motte - Gondola",
+      "type": "gondola",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11",
+      "leadsTo": [
+        "Glacier",
+        "Descente",
+        "Temignon"
+      ]
+    },
+    "Grand Pre": {
+      "id": "Grand Pre",
+      "name": "Grand Pre",
+      "type": "green",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, Épaule du Charvet Black - Boarders X & Grand Pré, France, GoPro HERO13",
+      "leadsTo": [
+        "Grand Pre - Lift",
+        "Genepy G"
+      ]
+    },
+    "Grand Pre - Lift": {
+      "id": "Grand Pre - Lift",
+      "name": "Grand Pre - Lift",
+      "type": "chairlift",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Val d'Isère, Épaule du Charvet Black - Boarders X & Grand Pré, France, GoPro HERO13",
+      "leadsTo": [
+        "Grand Pre",
+        "Club des Sports"
+      ]
+    },
+    "Grand Stade": {
+      "id": "Grand Stade",
+      "name": "Grand Stade",
+      "type": "red",
+      "area": "Tignes 2100 - S",
+      "video": "",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Snow Park Slalom",
+        "Borsat - Lift"
+      ]
+    },
+    "Grattalu": {
+      "id": "Grattalu",
+      "name": "Grattalu",
+      "type": "blue",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Les Lanches to Merles via Grattalu, Doing the Loop, France, GoPro HERO11",
+      "leadsTo": [
+        "Carline",
+        "Grattalu - Lift",
+        "Col du Palet",
+        "Lac",
+        "Col Des Ves"
+      ]
+    },
+    "Grattalu - Lift": {
+      "id": "Grattalu - Lift",
+      "name": "Grattalu - Lift",
+      "type": "chairlift",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Val Claret Tignes, Les Lanches Double M, Grattalu and Carline, France, GoPro HERO11",
+      "leadsTo": [
+        "Grattalu",
+        "Mur"
+      ]
+    },
+    "Henri": {
+      "id": "Henri",
+      "name": "Henri",
+      "type": "blue",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Tignes, Tignes Le Lac to Funiculaire Perce-Neige, Completing Loop! France, GoPro HERO11",
+      "leadsTo": [
+        "Crocus",
+        "Campanules",
+        "Prariond"
+      ]
+    },
+    "Iserane": {
+      "id": "Iserane",
+      "name": "Iserane",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, The Roller Coaster - Picturesque Views via Leissières, France, GoPro HERO13",
+      "leadsTo": [
+        "Pont Abatte",
+        "Leissieres - E"
+      ]
+    },
+    "Isolee": {
+      "id": "Isolee",
+      "name": "Isolee",
+      "type": "blue",
+      "area": "Val Claret - E",
+      "video": "",
+      "leadsTo": [
+        "Prariond"
+      ]
+    },
+    "Joseray": {
+      "id": "Joseray",
+      "name": "Joseray",
+      "type": "red",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Santons & Fontaine Froide (Red) Full Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Val D'Isere"
+      ]
+    },
+    "Joubarbe": {
+      "id": "Joubarbe",
+      "name": "Joubarbe",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "",
+      "leadsTo": [
+        "Primeveres",
+        "Combe"
+      ]
+    },
+    "La Daille": {
+      "id": "La Daille",
+      "name": "La Daille",
+      "type": "town",
+      "area": "La Daille",
+      "video": "",
+      "leadsTo": [
+        "Daille",
+        "Funival"
+      ]
+    },
+    "Lac": {
+      "id": "Lac",
+      "name": "Lac",
+      "type": "blue",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Les Lanches to Merles via Grattalu, Doing the Loop, France, GoPro HERO11",
+      "leadsTo": [
+        "Merles - Lift",
+        "Replat",
+        "Grand Huit"
+      ]
+    },
+    "Lac Cema": {
+      "id": "Lac Cema",
+      "name": "Lac Cema",
+      "type": "green",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Glacier du Pisaillas - 3189m Pays Desert Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Cema",
+        "Pays Desert - Button",
+        "Cascade - Lift"
+      ]
+    },
+    "Laisinant": {
+      "id": "Laisinant",
+      "name": "Laisinant",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Scenic Crossing on Long and Winding Runs, France, GoPro HERO13",
+      "leadsTo": [
+        "Route du col",
+        "Arollay",
+        "Table d'orientation"
+      ]
+    },
+    "Lanches": {
+      "id": "Lanches",
+      "name": "Lanches",
+      "type": "chairlift",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Val Claret Tignes, Les Lanches Double M, Grattalu and Carline, France, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Epena",
+        "Double M",
+        "Cairn",
+        "Genepy",
+        "Face"
+      ]
+    },
+    "Le Parc": {
+      "id": "Le Parc",
+      "name": "Le Parc",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Crossing Resort - Solaise to Montet via Leissières, France, GoPro HERO11",
+      "leadsTo": [
+        "Glacier 2"
+      ]
+    },
+    "Le Plan": {
+      "id": "Le Plan",
+      "name": "Le Plan",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cugnai to Olympique via Plan & Rhône-Alpes (Black), France, GoPro HERO11",
+      "leadsTo": [
+        "Traversee du Rogoney",
+        "Rhone Alpes"
+      ]
+    },
+    "Leissieres - E": {
+      "id": "Leissieres - E",
+      "name": "Leissieres - E",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Pont Abatte",
+        "Leissieres - W"
+      ]
+    },
+    "Leissieres - W": {
+      "id": "Leissieres - W",
+      "name": "Leissieres - W",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, The Roller Coaster - Picturesque Views via Leissières, France, GoPro HERO13",
+      "leadsTo": [
+        "Glacier 2",
+        "Leissieres - E"
+      ]
+    },
+    "Les Tines": {
+      "id": "Les Tines",
+      "name": "Les Tines",
+      "type": "blue",
+      "area": "Tignes 2100 - S",
+      "video": "",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Marmottes Express"
+      ]
+    },
+    "Loyes": {
+      "id": "Loyes",
+      "name": "Loyes",
+      "type": "chairlift",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Santons & Fontaine Froide (Red) Full Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Rocher De Bellevarde"
+      ]
+    },
+    "Lys": {
+      "id": "Lys",
+      "name": "Lys",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Stunning Aiguille Percée - Black Red Blue to Col des Vés, France, GoPro HERO13",
+      "leadsTo": [
+        "Aiguille Percee",
+        "Anemone",
+        "Merles - Lift"
+      ]
+    },
+    "Madeleine": {
+      "id": "Madeleine",
+      "name": "Madeleine",
+      "type": "green",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, The Roller Coaster - Picturesque Views via Leissières, France, GoPro HERO13",
+      "leadsTo": [
+        "Le Parc",
+        "Le Plan",
+        "Fourche",
+        "Marais (Blue)"
+      ]
+    },
+    "Madeleine Express": {
+      "id": "Madeleine Express",
+      "name": "Madeleine Express",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Tough Marmottons Black - Icy - Arcelle Red, France, GoPro HERO13",
+      "leadsTo": [
+        "Madeleine",
+        "Arcelle",
+        "Colde la Madeleine"
+      ]
+    },
+    "Manchet Express": {
+      "id": "Manchet Express",
+      "name": "Manchet Express",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Tough Marmottons Black - Icy - Arcelle Red, France, GoPro HERO13",
+      "leadsTo": [
+        "Madeleine",
+        "Arcelle"
+      ]
+    },
+    "Mangard": {
+      "id": "Mangard",
+      "name": "Mangard",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Scenic Crossing on Long and Winding Runs, France, GoPro HERO13",
+      "leadsTo": [
+        "Cognon",
+        "Fornet"
+      ]
+    },
+    "Marais (Lift)": {
+      "id": "Marais (Lift)",
+      "name": "Marais",
+      "type": "chairlift",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Corniche",
+        "Cyclamen"
+      ]
+    },
+    "Marais (Blue)": {
+      "id": "Marais (Blue)",
+      "name": "Marais",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Le Laisinant via Piste L and Germain Mattis, France, GoPro HERO11",
+      "leadsTo": [
+        "Le Parc",
+        "Le Plan"
+      ]
+    },
+    "Marmottes Express": {
+      "id": "Marmottes Express",
+      "name": "Marmottes Express",
+      "type": "chairlift",
+      "area": "La Daille",
+      "video": "[4K] Skiing Tignes to Val d'Isère via Face de Bellevarde & Stade Olympique, France, GoPro HERO11",
+      "leadsTo": [
+        "Rocher De Bellevarde"
+      ]
+    },
+    "Melezes": {
+      "id": "Melezes",
+      "name": "Melezes",
+      "type": "red",
+      "area": "Tignes 1800",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Chardons",
+        "Colchique",
+        "Boisses"
+      ]
+    },
+    "Merles": {
+      "id": "Merles",
+      "name": "Merles",
+      "type": "red",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Lac"
+      ]
+    },
+    "Merles - Lift": {
+      "id": "Merles - Lift",
+      "name": "Merles - Lift",
+      "type": "chairlift",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Stunning Aiguille Percée - Black Red Blue to Col des Vés, France, GoPro HERO13",
+      "leadsTo": [
+        "Stade de Lognan Competitions",
+        "Merles",
+        "Premou"
+      ]
+    },
+    "Mont Blanc": {
+      "id": "Mont Blanc",
+      "name": "Mont Blanc",
+      "type": "chairlift",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Val d'Isère, La Daille to Borsat - Random Fun in Off-Piste Gullies, France, GoPro HERO13",
+      "leadsTo": [
+        "Les Tines",
+        "Grand Stade",
+        "Moutons"
+      ]
+    },
+    "Montet": {
+      "id": "Montet",
+      "name": "Montet",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cascade and Montet  - Glacier du Pisaillas, France, GoPro HERO11",
+      "leadsTo": [
+        "Pissaillas",
+        "Moraine",
+        "Montet - Bar"
+      ]
+    },
+    "Montet - Bar": {
+      "id": "Montet - Bar",
+      "name": "Montet - Bar",
+      "type": "t bar",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Glacier du Pisaillas - 3189m Pays Desert Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Montet",
+        "Aiguille Pers",
+        "Roches"
+      ]
+    },
+    "Moraine": {
+      "id": "Moraine",
+      "name": "Moraine",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cascade and Montet  - Glacier du Pisaillas, France, GoPro HERO11",
+      "leadsTo": [
+        "Cema",
+        "Pays Desert",
+        "Cascade - Lift"
+      ]
+    },
+    "Moutons": {
+      "id": "Moutons",
+      "name": "Moutons",
+      "type": "blue",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Val d'Isère, La Daille to Borsat - Random Fun in Off-Piste Gullies, France, GoPro HERO13",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Borsat - Lift"
+      ]
+    },
+    "Mur": {
+      "id": "Mur",
+      "name": "Mur",
+      "type": "red",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Lac",
+        "Merles",
+        "Grattalu"
+      ]
+    },
+    "Myosotis": {
+      "id": "Myosotis",
+      "name": "Myosotis",
+      "type": "red",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Rhododendron"
+      ]
+    },
+    "Myrtilles": {
+      "id": "Myrtilles",
+      "name": "Myrtilles",
+      "type": "green",
+      "area": "Tignes 1550 Les Brevieres",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Brevieres"
+      ]
+    },
+    "Olympique": {
+      "id": "Olympique",
+      "name": "Olympique",
+      "type": "gondola",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Épaule du Charvet Black - Boarders X & Grand Pré, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Rocher De Bellevarde"
+      ]
+    },
+    "Orange": {
+      "id": "Orange",
+      "name": "Orange",
+      "type": "red",
+      "area": "La Daille",
+      "video": "[4K] Skiing Val d'Isère, Orange and Diebold Last Run at Resort 2023 Season End, France, GoPro HERO11",
+      "leadsTo": [
+        "Diebold"
+      ]
+    },
+    "Palafour": {
+      "id": "Palafour",
+      "name": "Palafour",
+      "type": "chairlift",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Crossing Resort - Tommeuses to Col des Vés, France, GoPro HERO11",
+      "leadsTo": [
+        "Lys",
+        "Saxifrage",
+        "Anemone"
+      ]
+    },
+    "Paquis": {
+      "id": "Paquis",
+      "name": "Paquis",
+      "type": "chairlift",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes to Val d'Isère La Daille & Blacks Johan Clarey Combe Folle, France, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Henri",
+        "Crocus"
+      ]
+    },
+    "Pavot": {
+      "id": "Pavot",
+      "name": "Pavot",
+      "type": "red",
+      "area": "Tignes 1550 Les Brevieres",
+      "video": "[4K] Skiing Tignes 1550, Chaos on La Sache - Very Difficult Icy Black, France, GoPro HERO13",
+      "leadsTo": [
+        "Brevieres"
+      ]
+    },
+    "Pays Desert": {
+      "id": "Pays Desert",
+      "name": "Pays Desert",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cascade and Montet  - Glacier du Pisaillas, France, GoPro HERO11",
+      "leadsTo": [
+        "Pays Desert - Button"
+      ]
+    },
+    "Pays Desert - Button": {
+      "id": "Pays Desert - Button",
+      "name": "Pays Desert - Button",
+      "type": "button",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Difficult Forêt Black from Col and Pyramides to Le Fornet, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Pays Desert",
+        "Cema",
+        "Cascade - Lift"
+      ]
+    },
+    "Perce Neige": {
+      "id": "Perce Neige",
+      "name": "Perce Neige",
+      "type": "blue",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Beau Plan",
+        "Anemone",
+        "Lys"
+      ]
+    },
+    "Petit bois": {
+      "id": "Petit bois",
+      "name": "Petit bois",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Signal de l'Iseran to Le Fornet Round Trip, France, GoPro HERO11",
+      "leadsTo": [
+        "Pyramides"
+      ]
+    },
+    "Petit Col": {
+      "id": "Petit Col",
+      "name": "Petit Col",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes, New Marais Chairlift - Morning Marvel - Sunny Warm-Up, France, GoPro HERO13",
+      "leadsTo": [
+        "Rhododendron",
+        "Tignes 2100"
+      ]
+    },
+    "Pissaillas": {
+      "id": "Pissaillas",
+      "name": "Pissaillas",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cascade and Montet  - Glacier du Pisaillas, France, GoPro HERO11",
+      "leadsTo": [
+        "Traversee des Arses",
+        "Moraine"
+      ]
+    },
+    "Piste G": {
+      "id": "Piste G",
+      "name": "Piste G",
+      "type": "red",
+      "area": "La Daille",
+      "video": "",
+      "leadsTo": [
+        "La Daille"
+      ]
+    },
+    "Piste L": {
+      "id": "Piste L",
+      "name": "Piste L",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, La Face de Bellevarde - Icy Stade Olympique & Piste L, France, GoPro HERO13",
+      "leadsTo": [
+        "Laisinant",
+        "Traversee du Laisinant"
+      ]
+    },
+    "Plan Milet": {
+      "id": "Plan Milet",
+      "name": "Plan Milet",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, The Roller Coaster - Picturesque Views via Leissières, France, GoPro HERO13",
+      "leadsTo": [
+        "Glacier 2",
+        "Leissieres - E"
+      ]
+    },
+    "Poney": {
+      "id": "Poney",
+      "name": "Poney",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Petit Col",
+        "Myosotis"
+      ]
+    },
+    "Pont Abatte": {
+      "id": "Pont Abatte",
+      "name": "Pont Abatte",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Incredible Leissières Chairlift \"The Roller Coaster\", France, GoPro HERO11",
+      "leadsTo": [
+        "Vallon"
+      ]
+    },
+    "Pramecou": {
+      "id": "Pramecou",
+      "name": "Pramecou",
+      "type": "black",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Carline",
+        "Col Des Ves",
+        "Col du Palet",
+        "Grattalu - Lift"
+      ]
+    },
+    "Prariond": {
+      "id": "Prariond",
+      "name": "Prariond",
+      "type": "blue",
+      "area": "Val Claret - E",
+      "video": "",
+      "leadsTo": [
+        "Val Claret"
+      ]
+    },
+    "Pre Chemin": {
+      "id": "Pre Chemin",
+      "name": "Pre Chemin",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, All Blue Le Fornet - Col de l'Iseran Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Pyramides"
+      ]
+    },
+    "Premou": {
+      "id": "Premou",
+      "name": "Premou",
+      "type": "blue",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Stunning Aiguille Percée - Black Red Blue to Col des Vés, France, GoPro HERO13",
+      "leadsTo": [
+        "Grattalu"
+      ]
+    },
+    "Primeveres": {
+      "id": "Primeveres",
+      "name": "Primeveres",
+      "type": "black",
+      "area": "Tignes 2100 - N",
+      "video": "",
+      "leadsTo": [
+        "Bec Rouge"
+      ]
+    },
+    "Pyramides": {
+      "id": "Pyramides",
+      "name": "Pyramides",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Difficult Forêt Black from Col and Pyramides to Le Fornet, GoPro HERO11",
+      "leadsTo": [
+        "Mangard",
+        "Pyramides - Lift",
+        "Vallon de Iseran"
+      ]
+    },
+    "Pyramides - Lift": {
+      "id": "Pyramides - Lift",
+      "name": "Pyramides - Lift",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Signal Black to Le Fornet - Short, Steep & Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Pyramides",
+        "Petit bois",
+        "Signal 2 - Bar"
+      ]
+    },
+    "Rabotch": {
+      "id": "Rabotch",
+      "name": "Rabotch",
+      "type": "blue",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Double M",
+        "Epena"
+      ]
+    },
+    "Raye": {
+      "id": "Raye",
+      "name": "Raye",
+      "type": "red",
+      "area": "La Daille",
+      "video": "",
+      "leadsTo": [
+        "La Daille"
+      ]
+    },
+    "Replat": {
+      "id": "Replat",
+      "name": "Replat",
+      "type": "t bar",
+      "area": "Tignes 2100 - W",
+      "video": "[4K] Skiing Tignes, Val Claret to Tignes Le Lac starting at Merles, France, GoPro HERO11",
+      "leadsTo": [
+        "Anemone",
+        "Acces Merles"
+      ]
+    },
+    "Rhododendron": {
+      "id": "Rhododendron",
+      "name": "Rhododendron",
+      "type": "blue",
+      "area": "Tignes 2100 - N",
+      "video": "[4K] Skiing Tignes 2100 to Les Brévières via New Marais Chairlift Red & Green, France, GoPro HERO13",
+      "leadsTo": [
+        "Marais (Lift)",
+        "Aiguille Rouge",
+        "Airelles",
+        "Melezes"
+      ]
+    },
+    "Rhone Alpes": {
+      "id": "Rhone Alpes",
+      "name": "Rhone Alpes",
+      "type": "black",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cugnai to Olympique via Plan & Rhône-Alpes (Black), France, GoPro HERO11",
+      "leadsTo": [
+        "Combe Martin"
+      ]
+    },
+    "Rimaye": {
+      "id": "Rimaye",
+      "name": "Rimaye",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11",
+      "leadsTo": [
+        "Face"
+      ]
+    },
+    "Rocher De Bellevarde": {
+      "id": "Rocher De Bellevarde",
+      "name": "Rocher De Bellevarde",
+      "type": "peak",
+      "area": "Val D'Isere",
+      "video": "",
+      "leadsTo": [
+        "Orange",
+        "Diebold",
+        "3J",
+        "Verte Top",
+        "Collet",
+        "Fontaine Froide",
+        "Face de Bellevarde"
+      ]
+    },
+    "Roches": {
+      "id": "Roches",
+      "name": "Roches",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Traversee des Arses"
+      ]
+    },
+    "Rocs": {
+      "id": "Rocs",
+      "name": "Rocs",
+      "type": "red",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes to Val d'Isère La Daille & Blacks Johan Clarey Combe Folle, France, GoPro HERO11",
+      "leadsTo": [
+        "Creux"
+      ]
+    },
+    "Rogoney": {
+      "id": "Rogoney",
+      "name": "Rogoney",
+      "type": "chairlift",
+      "area": "Val D'Isere - E",
+      "video": "",
+      "leadsTo": [
+        "Traversee du Rogoney",
+        "Combe Martin"
+      ]
+    },
+    "Rosset": {
+      "id": "Rosset",
+      "name": "Rosset",
+      "type": "blue",
+      "area": "Tignes 2100 - S",
+      "video": "",
+      "leadsTo": [
+        "Tignes 2100"
+      ]
+    },
+    "Rosset - Lift": {
+      "id": "Rosset - Lift",
+      "name": "Rosset - Lift",
+      "type": "chairlift",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes, Tignes Le Lac to Funiculaire Perce-Neige, Completing Loop! France, GoPro HERO11 - YouTube",
+      "leadsTo": [
+        "Rosset"
+      ]
+    },
+    "Route du col": {
+      "id": "Route du col",
+      "name": "Route du col",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Le Laisinant via Piste L and Germain Mattis, France, GoPro HERO11",
+      "leadsTo": [
+        "Germain Mattis",
+        "Piste L"
+      ]
+    },
+    "Sache": {
+      "id": "Sache",
+      "name": "Sache",
+      "type": "black",
+      "area": "Tignes 1800",
+      "video": "[4K] Skiing Tignes 1550, Chaos on La Sache - Very Difficult Icy Black, France, GoPro HERO13",
+      "leadsTo": [
+        "Arcosses",
+        "Pavot"
+      ]
+    },
+    "Saint Jacques": {
+      "id": "Saint Jacques",
+      "name": "Saint Jacques",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Incredible Leissières Chairlift \"The Roller Coaster\", France, GoPro HERO11",
+      "leadsTo": [
+        "Colde la Madeleine",
+        "Cugnai - Lift"
+      ]
+    },
+    "Santons Haut": {
+      "id": "Santons Haut",
+      "name": "Santons Haut",
+      "type": "red",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Santons & Fontaine Froide (Red) Full Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Traversee du Rogoney"
+      ]
+    },
+    "Saxifrage": {
+      "id": "Saxifrage",
+      "name": "Saxifrage",
+      "type": "red",
+      "area": "Tignes 2100 - W",
+      "video": "",
+      "leadsTo": [
+        "Anemone"
+      ]
+    },
+    "Semanmille": {
+      "id": "Semanmille",
+      "name": "Semanmille",
+      "type": "red",
+      "area": "La Daille",
+      "video": "[4K] Skiing Val d'Isère, La Daille to Borsat - Random Fun in Off-Piste Gullies, France, GoPro HERO13",
+      "leadsTo": [
+        "Verte Bottom",
+        "Triffollet"
+      ]
+    },
+    "Signal": {
+      "id": "Signal",
+      "name": "Signal",
+      "type": "blue",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Tignes, Col des Vés to Aiguille Percée, France, GoPro HERO11",
+      "leadsTo": [
+        "Grattalu - Lift",
+        "Col Des Ves",
+        "Carline"
+      ]
+    },
+    "Signal 2 - Bar": {
+      "id": "Signal 2 - Bar",
+      "name": "Signal 2 - Bar",
+      "type": "t bar",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Signal Black to Le Fornet - Short, Steep & Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Signal Bas"
+      ]
+    },
+    "Signal Bas": {
+      "id": "Signal Bas",
+      "name": "Signal Bas",
+      "type": "black",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Signal Black to Le Fornet - Short, Steep & Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Pyramides",
+        "Signal 2 - Bar"
+      ]
+    },
+    "Snow Park Slalom": {
+      "id": "Snow Park Slalom",
+      "name": "Snow Park Slalom",
+      "type": "t bar",
+      "area": "Tignes 2100 - S",
+      "video": "",
+      "leadsTo": [
+        "Grand Stade",
+        "Les Tines"
+      ]
+    },
+    "Solaise": {
+      "id": "Solaise",
+      "name": "Solaise",
+      "type": "gondola",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Tough Marmottons Black - Icy - Arcelle Red, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Le Plan",
+        "Le Parc",
+        "Madeleine Express"
+      ]
+    },
+    "Stade de Lognan Competitions": {
+      "id": "Stade de Lognan Competitions",
+      "name": "Stade de Lognan Competitions",
+      "type": "black",
+      "area": "Val Claret - W",
+      "video": "",
+      "leadsTo": [
+        "Stade de Slalom"
+      ]
+    },
+    "Stade de Slalom": {
+      "id": "Stade de Slalom",
+      "name": "Stade de Slalom",
+      "type": "red",
+      "area": "Val Claret - W",
+      "video": "",
+      "leadsTo": [
+        "Val Claret"
+      ]
+    },
+    "Stade Olympique": {
+      "id": "Stade Olympique",
+      "name": "Stade Olympique",
+      "type": "black",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, La Face de Bellevarde - Icy Stade Olympique & Piste L, France, GoPro HERO13",
+      "leadsTo": [
+        "Val D'Isere"
+      ]
+    },
+    "Table d'orientation": {
+      "id": "Table d'orientation",
+      "name": "Table d'orientation",
+      "type": "red",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Scenic Crossing on Long and Winding Runs, France, GoPro HERO13",
+      "leadsTo": [
+        "Mangard",
+        "Pyramides - Lift",
+        "Vallon de Iseran"
+      ]
+    },
+    "Temignon": {
+      "id": "Temignon",
+      "name": "Temignon",
+      "type": "red",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Termignon - Button"
+      ]
+    },
+    "Termignon - Button": {
+      "id": "Termignon - Button",
+      "name": "Termignon - Button",
+      "type": "button",
+      "area": "Grand Motte",
+      "video": "",
+      "leadsTo": [
+        "Temignon",
+        "Glacier"
+      ]
+    },
+    "Tichot": {
+      "id": "Tichot",
+      "name": "Tichot",
+      "type": "chairlift",
+      "area": "Val Claret - W",
+      "video": "[4K] Skiing Val Claret Tignes, Les Lanches Double M, Grattalu and Carline, France, GoPro HERO11",
+      "leadsTo": [
+        "Carline",
+        "Col du Palet",
+        "Col Des Ves"
+      ]
+    },
+    "Tignes 2100": {
+      "id": "Tignes 2100",
+      "name": "Tignes 2100",
+      "type": "town",
+      "area": "Tignes",
+      "video": "",
+      "leadsTo": [
+        "Chaudannes",
+        "Almes - lift",
+        "Palafour",
+        "Paquis",
+        "Toviere",
+        "Rosset - Lift",
+        "Chardonnet"
+      ]
+    },
+    "Tommeuses": {
+      "id": "Tommeuses",
+      "name": "Tommeuses",
+      "type": "chairlift",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes, Paquerettes Black - Resort's Most Challenging Slope? France, GoPro HERO13",
+      "leadsTo": [
+        "Henri",
+        "Creux",
+        "Rocs",
+        "Cretes"
+      ]
+    },
+    "Toviere": {
+      "id": "Toviere",
+      "name": "Toviere",
+      "type": "gondola",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Val d'Isère, Vallée Perdue Chaos - Narrow, Icy, Steep & Rocky, France, GoPro HERO13 - YouTube",
+      "leadsTo": [
+        "Henri",
+        "Creux",
+        "Rocs",
+        "Cretes"
+      ]
+    },
+    "Traversee des Arses": {
+      "id": "Traversee des Arses",
+      "name": "Traversee des Arses",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Cascade and Montet  - Glacier du Pisaillas, France, GoPro HERO11",
+      "leadsTo": [
+        "Cema",
+        "Pays Desert",
+        "Cascade - Lift"
+      ]
+    },
+    "Traversee du Laisinant": {
+      "id": "Traversee du Laisinant",
+      "name": "Traversee du Laisinant",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, La Face de Bellevarde - Icy Stade Olympique & Piste L, France, GoPro HERO13",
+      "leadsTo": [
+        "Val D'Isere"
+      ]
+    },
+    "Traversee du Rogoney": {
+      "id": "Traversee du Rogoney",
+      "name": "Traversee du Rogoney",
+      "type": "red",
+      "area": "Val D'Isere - W",
+      "video": "[4K] Skiing Val d'Isère, Santons & Fontaine Froide (Red) Full Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Val D'Isere"
+      ]
+    },
+    "Triffollet": {
+      "id": "Triffollet",
+      "name": "Triffollet",
+      "type": "red",
+      "area": "La Daille",
+      "video": "",
+      "leadsTo": [
+        "La Daille"
+      ]
+    },
+    "Tufs": {
+      "id": "Tufs",
+      "name": "Tufs",
+      "type": "chairlift",
+      "area": "Val Claret - E",
+      "video": "[4K] Skiing Tignes, Tignes Le Lac to Funiculaire Perce-Neige, Completing Loop! France, GoPro HERO11",
+      "leadsTo": [
+        "Henri",
+        "Creux",
+        "Rocs",
+        "Cretes"
+      ]
+    },
+    "Val Claret": {
+      "id": "Val Claret",
+      "name": "Val Claret",
+      "type": "town",
+      "area": "Val Claret",
+      "video": "",
+      "leadsTo": [
+        "Tichot",
+        "Tufs",
+        "Bollin",
+        "Lanches",
+        "Funiculaire Perce Neige"
+      ]
+    },
+    "Val D'Isere": {
+      "id": "Val D'Isere",
+      "name": "Val D'Isere",
+      "type": "town",
+      "area": "Val D'Isere",
+      "video": "",
+      "leadsTo": [
+        "Bellevarde Experess",
+        "Olympique",
+        "Solaise",
+        "Rogoney"
+      ]
+    },
+    "Vallon": {
+      "id": "Vallon",
+      "name": "Vallon",
+      "type": "blue",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, All Blue Le Fornet - Col de l'Iseran Top to Bottom, France, GoPro HERO11",
+      "leadsTo": [
+        "Mangard",
+        "Pyramides - Lift",
+        "Vallon de Iseran"
+      ]
+    },
+    "Vallon de Iseran": {
+      "id": "Vallon de Iseran",
+      "name": "Vallon de Iseran",
+      "type": "gondola",
+      "area": "Val D'Isere - E",
+      "video": "[4K] Skiing Val d'Isère, Glacier du Pisaillas - 3189m Pays Desert Off-Piste, France, GoPro HERO13",
+      "leadsTo": [
+        "Iserane",
+        "Col",
+        "Pre Chemin",
+        "Lac Cema"
+      ]
+    },
+    "Vanoise": {
+      "id": "Vanoise",
+      "name": "Vanoise",
+      "type": "chairlift",
+      "area": "Grand Motte",
+      "video": "[4K] Skiing Tignes, Grande Motte Glacier 3500m/11500ft Early Season, France, GoPro HERO11",
+      "leadsTo": [
+        "Grand Motte - Gondola",
+        "Dahu",
+        "Rabotch",
+        "Genepy",
+        "Rimaye"
+      ]
+    },
+    "Verte Bottom": {
+      "id": "Verte Bottom",
+      "name": "Verte Bottom",
+      "type": "green",
+      "area": "La Daille",
+      "video": "[4K] Skiing Tignes to Val d'Isère La Daille & Blacks Johan Clarey Combe Folle, France, GoPro HERO11",
+      "leadsTo": [
+        "Triffollet",
+        "Raye",
+        "Coupe du Monde"
+      ]
+    },
+    "Verte Mont Blanc": {
+      "id": "Verte Mont Blanc",
+      "name": "Verte Mont Blanc",
+      "type": "green",
+      "area": "Tignes 2100 - S",
+      "video": "[4K] Skiing Tignes, Paquerettes Black - Resort's Most Challenging Slope? France, GoPro HERO13",
+      "leadsTo": [
+        "Tommeuses",
+        "Mont Blanc",
+        "Semanmille",
+        "Verte Bottom",
+        "Diebold",
+        "Marmottes Express"
+      ]
+    },
+    "Verte Top": {
+      "id": "Verte Top",
+      "name": "Verte Top",
+      "type": "green",
+      "area": "La Daille",
+      "video": "",
+      "leadsTo": [
+        "Verte Mont Blanc",
+        "Borsat - Lift"
+      ]
+    }
+  }
+}
