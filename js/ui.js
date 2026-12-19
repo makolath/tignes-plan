@@ -71,8 +71,8 @@
     if (root) root.dataset.sheet = mode;
     const optBtn = document.getElementById('btnSheetOptions');
     const routeBtn = document.getElementById('btnSheetRoute');
-    if (optBtn) optBtn.classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'options');
-    if (routeBtn) routeBtn.classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'route');
+    if (optBtn) optBtn.classList.toggle('active', state.mobileSheetTab === 'options');
+    if (routeBtn) routeBtn.classList.toggle('active', state.mobileSheetTab === 'route');
   };
 
   App.openSheetTab = function (tab) {
@@ -411,26 +411,86 @@
     }
   };
 
+  App.updateStatsPill = function () {
+    if (!App.PLAN) return;
+    const state = App.state;
+    const sheetHeading = document.getElementById('sheetDayHeading');
+    const sheetStats = document.getElementById('sheetDayStats');
+    const rightHeader = document.getElementById('rightHeader');
+    const rightPill = rightHeader ? rightHeader.querySelector('[data-right-pill]') : null;
+
+    if (state.activeView === 'all') {
+      if (sheetHeading) sheetHeading.textContent = 'All 6 Days Overview';
+      if (sheetStats) {
+        sheetStats.textContent = '120 pistes · 49 lifts';
+        sheetStats.classList.remove('is-focused');
+      }
+      if (rightPill) {
+        rightPill.textContent = 'Click to open';
+        rightPill.classList.remove('is-focused');
+      }
+      return;
+    }
+
+    const day = App.PLAN.days.find((d) => d.id === state.activeView) || App.PLAN.days[0];
+    if (!day) return;
+
+    const focused =
+      state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length
+        ? state.resolvedSteps[state.stepIndex]
+        : null;
+
+    if (focused) {
+      const distStr = App.formatDist(focused.length_m);
+      let elevStr = '';
+      if (focused.kind === 'shuttle') {
+        elevStr = ' · 🚌';
+      } else if (focused.elev_delta != null) {
+        const arrow = focused.elev_delta > 0 ? '↑' : focused.elev_delta < 0 ? '↓' : '→';
+        elevStr = ` · ${arrow}${Math.abs(focused.elev_delta)}m`;
+      }
+      const pillText = `${distStr}${elevStr}`;
+      if (sheetHeading) sheetHeading.textContent = `#${focused.index + 1} ${focused.name}`;
+      if (sheetStats) {
+        sheetStats.textContent = pillText;
+        sheetStats.classList.add('is-focused');
+      }
+      if (rightPill) {
+        rightPill.textContent = pillText;
+        rightPill.classList.add('is-focused');
+      }
+      return;
+    }
+
+    const resolved = App.resolveDay(day);
+    const { lifts, skiKm, vertDrop } = resolved.stats;
+    if (sheetHeading) sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
+    if (sheetStats) {
+      sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
+      sheetStats.classList.remove('is-focused');
+    }
+    if (rightPill) {
+      rightPill.textContent = `🚠 ${lifts} · 🏂 ${skiKm} km`;
+      rightPill.classList.remove('is-focused');
+    }
+  };
+
   App.renderPanels = function () {
     if (!App.PLAN) return;
     buildOptionsInto(document.getElementById('leftBody'));
     buildRouteInto(document.getElementById('rightBody'));
 
     const rightHeader = document.getElementById('rightHeader');
-    const sheetHeading = document.getElementById('sheetDayHeading');
-    const sheetStats = document.getElementById('sheetDayStats');
 
     if (App.state.activeView === 'all') {
       if (rightHeader) {
         rightHeader.innerHTML = `
           <div class="right-header-top">
             <h2>6-Day Schedule</h2>
-            <span class="meta-pill">Click to open</span>
+            <span class="meta-pill" data-right-pill="1">Click to open</span>
           </div>
         `;
       }
-      if (sheetHeading) sheetHeading.textContent = 'All 6 Days Overview';
-      if (sheetStats) sheetStats.textContent = '120 pistes · 49 lifts';
     } else {
       const day = App.PLAN.days.find((d) => d.id === App.state.activeView) || App.PLAN.days[0];
       if (!day) return;
@@ -440,7 +500,7 @@
         rightHeader.innerHTML = `
           <div class="right-header-top">
             <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
-            <span class="meta-pill">🚠 ${lifts} · 🏂 ${skiKm} km</span>
+            <span class="meta-pill" data-right-pill="1">🚠 ${lifts} · 🏂 ${skiKm} km</span>
           </div>
           <div class="diff-bar">
             <span class="diff-chip">↓ ${vertDrop.toLocaleString()}m</span>
@@ -451,10 +511,9 @@
           </div>
         `;
       }
-      if (sheetHeading) sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
-      if (sheetStats) sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
     }
 
+    App.updateStatsPill();
     App.renderMobileSheetBody();
   };
 

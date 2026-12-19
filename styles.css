@@ -113,6 +113,13 @@ body {
   color: #334155;
   border: 1px solid #e2e8f0;
   white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.meta-pill.is-focused {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+  font-weight: 700;
 }
 
 .diff-bar {

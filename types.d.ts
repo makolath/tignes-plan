@@ -21,6 +21,7 @@ declare namespace L {
     bindTooltip(content: string, options?: { sticky?: boolean }): this;
     openPopup(): this;
     setPopupContent(content: string): this;
+    on(event: string, fn: (e?: unknown) => void): this;
   }
 
   interface Polyline extends Layer {}
@@ -59,6 +60,7 @@ declare namespace L {
     ): this;
     setView(center: LatLngExpression, zoom?: number, options?: { animate?: boolean }): this;
     getZoom(): number;
+    on(event: string, fn: (e?: unknown) => void): this;
   }
 
   function map(id: string, options?: Record<string, unknown>): Map;
@@ -253,6 +255,7 @@ interface TignesAppNamespace {
   toggleGps(): void;
 
   syncToolbarStates(): void;
+  updateStatsPill(): void;
   updatePlaybackUI(): void;
   stopPlay(): void;
   setMobileSheet(mode: 'peek' | 'half' | 'full'): void;

@@ -90,6 +90,16 @@
 
     App.map = map;
     App.gpsLayer = gpsLayer;
+
+    // Tapping empty map space clears focused step back to full-day summary stats
+    map.on('click', () => {
+      if (App.state.stepIndex >= 0) {
+        App.stopPlay();
+        App.state.stepIndex = -1;
+        App.highlightCurrentStep(false);
+        App.updatePlaybackUI();
+      }
+    });
   };
 
   App.setBasemap = function (key) {
@@ -397,6 +407,12 @@
       }).addTo(hitLayer);
 
       hit.bindPopup(popupHtml);
+      hit.on('click', () => {
+        App.stopPlay();
+        state.stepIndex = idx;
+        App.highlightCurrentStep(false);
+        App.updatePlaybackUI();
+      });
       if (!App.isMobile()) {
         const partialTag = st.is_partial ? ` · ${st.pct_ridden}% (${lenKm}km)` : ` · ${lenKm}km`;
         hit.bindTooltip(`#${idx + 1} ${esc(st.name)} (${esc(st.type)}${partialTag})`, { sticky: true });
@@ -470,6 +486,7 @@
     document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
     if (state.stepIndex < 0 || state.stepIndex >= state.resolvedSteps.length) {
       highlightLayer.clearLayers();
+      App.updateStatsPill();
       return;
     }
     const st = state.resolvedSteps[state.stepIndex];
@@ -478,5 +495,6 @@
       el.classList.add('active-step');
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+    App.updateStatsPill();
   };
 })(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));
