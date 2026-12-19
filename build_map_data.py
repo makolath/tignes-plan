@@ -2,30 +2,62 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-routed_path = ROOT / "data" / "routed_plan.json"
-plan = json.loads((routed_path if routed_path.exists() else ROOT / "plan.json").read_text(encoding="utf-8"))
-geom = json.loads((ROOT / "resort_geometries.json").read_text(encoding="utf-8"))
+DATA_DIR = ROOT / "data"
+ROUTED_PATH = DATA_DIR / "routed_plan.json"
+OSM_WAYS_PATH = DATA_DIR / "osm_ways.json"
 
-# Keep only the slim background pistes/lifts in TIGNES_GEOM (route geometries now come directly from OSM-sliced routedSegments!)
-slim_geom = {
-    "background": geom.get("background", {"pistes": [], "lifts": []}),
-    "hubs": {k: v for k, v in geom.get("nodes", {}).items() if "point" in v},
-}
+IGNORED_AERIAL = {"pylon", "station", "goods", "zip_line", "magic_carpet"}
+VALID_BG_DIFFS = {"novice", "easy", "intermediate", "advanced", "expert"}
 
-# Remove legacy verbose CSV node dictionary from browser bundle (already resolved into routedSegments!)
-browser_plan = {
-    "meta": plan.get("meta", {}),
-    "days": [
-        {k: v for k, v in d.items() if k != "segments"}
-        for d in plan.get("days", [])
-    ],
-    "routedSegments": plan.get("routedSegments", {}),
-}
+def build_background_from_osm(ways):
+    pistes = []
+    lifts = []
+    for w in ways:
+        g = w.get("geometry", [])
+        tags = w.get("tags", {})
+        if len(g) < 2:
+            continue
+        coords = [[round(p["lat"], 6), round(p["lon"], 6)] for p in g]
+        if tags.get("area") == "yes" or coords[0] == coords[-1]:
+            continue
+        name = tags.get("piste:name") or tags.get("name") or tags.get("ref") or ""
+        if tags.get("railway") == "funicular" or (
+            "aerialway" in tags and tags["aerialway"] not in IGNORED_AERIAL
+        ):
+            kind = "funicular" if tags.get("railway") == "funicular" else tags.get("aerialway", "lift")
+            lifts.append({"name": name, "kind": kind, "geom": coords})
+        elif tags.get("piste:type") == "downhill":
+            diff = tags.get("piste:difficulty", "")
+            if diff in VALID_BG_DIFFS:
+                pistes.append({"name": name, "diff": diff, "geom": coords})
+    return {"pistes": pistes, "lifts": lifts}
 
-js = (
-    "// Auto-generated from data/routed_plan.json + resort_geometries.json\n"
-    "window.TIGNES_PLAN = " + json.dumps(browser_plan, separators=(",", ":"), ensure_ascii=False) + ";\n"
-    "window.TIGNES_GEOM = " + json.dumps(slim_geom, separators=(",", ":"), ensure_ascii=False) + ";\n"
-)
-(ROOT / "map_data.js").write_text(js, encoding="utf-8")
-print(f"Wrote {ROOT / 'map_data.js'} ({len(js)/1024:.1f} KB)")
+def main():
+    plan = json.loads(ROUTED_PATH.read_text(encoding="utf-8"))
+    ways = json.loads(OSM_WAYS_PATH.read_text(encoding="utf-8"))
+
+    slim_geom = {
+        "background": build_background_from_osm(ways),
+    }
+
+    browser_plan = {
+        "meta": plan.get("meta", {}),
+        "days": [
+            {k: v for k, v in d.items() if k != "segments"}
+            for d in plan.get("days", [])
+        ],
+        "routedSegments": plan.get("routedSegments", {}),
+    }
+
+    js = (
+        "// Auto-generated from data/routed_plan.json + data/osm_ways.json\n"
+        "window.TIGNES_PLAN = " + json.dumps(browser_plan, separators=(",", ":"), ensure_ascii=False) + ";\n"
+        "window.TIGNES_GEOM = " + json.dumps(slim_geom, separators=(",", ":"), ensure_ascii=False) + ";\n"
+    )
+    out = ROOT / "map_data.js"
+    out.write_text(js, encoding="utf-8")
+    bg = slim_geom["background"]
+    print(f"Wrote {out} ({len(js)/1024:.1f} KB; bg: {len(bg['pistes'])} pistes, {len(bg['lifts'])} lifts)")
+
+if __name__ == "__main__":
+    main()
