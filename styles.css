@@ -486,6 +486,21 @@ body {
   flex-shrink: 0;
 }
 
+/* Directional Flow Arrows on Active Route */
+.route-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.route-arrow svg {
+  width: 15px;
+  height: 15px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
 /* Hub Map Labels */
 .hub-label {
   background: rgba(15, 23, 42, 0.88);

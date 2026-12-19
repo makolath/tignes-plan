@@ -335,6 +335,8 @@
       const ghostLayer = L.layerGroup().addTo(map);
       const routeCasingLayer = L.layerGroup().addTo(map);
       const routeLayer = L.layerGroup().addTo(map);
+      const arrowLayer = L.layerGroup().addTo(map);
+      const junctionLayer = L.layerGroup().addTo(map);
       const hitLayer = L.layerGroup().addTo(map);
       const highlightLayer = L.layerGroup().addTo(map);
       const hubLayer = L.layerGroup().addTo(map);
@@ -451,102 +453,167 @@
         });
       }
 
-      function evalWhen(when) {
-        if (!when) return true;
-        return state.toggles[when.toggle] === when.equals;
+      function getComboKey(day) {
+        return day.toggles.map((t) => `${t.id}=${state.toggles[t.id]}`).join('|');
       }
 
       function resolveDay(day) {
-        const activeSegments = [];
-        const inactiveSegments = [];
-        const steps = [];
-        let prevNode = null;
+        const key = getComboKey(day);
+        const segIds = (day.routedCombos && day.routedCombos[key]) || [];
+        const activeIdSet = new Set(segIds);
 
-        day.segments.forEach((seg) => {
-          if (!evalWhen(seg.when)) {
-            inactiveSegments.push(seg);
-            return;
-          }
+        // Collect inactive alternative segments from other toggle combinations of this day
+        const inactiveIdSet = new Set();
+        if (day.routedCombos) {
+          Object.values(day.routedCombos).forEach((ids) => {
+            ids.forEach((sid) => {
+              if (!activeIdSet.has(sid)) inactiveIdSet.add(sid);
+            });
+          });
+        }
+        const inactiveSegments = Array.from(inactiveIdSet)
+          .map((sid) => PLAN.routedSegments[sid])
+          .filter(Boolean);
+
+        const activeSegments = [];
+        const steps = [];
+        let lifts = 0;
+        let skiMeters = 0;
+        let vertDrop = 0;
+        const counts = { green: 0, blue: 0, red: 0, black: 0 };
+
+        segIds.forEach((sid) => {
+          const seg = PLAN.routedSegments[sid];
+          if (!seg) return;
           const segSteps = [];
-          seg.nodes.forEach((nid) => {
-            if (nid === prevNode) return;
-            const info = PLAN.nodes[nid] || { id: nid, name: nid, type: 'blue', area: '' };
+          seg.steps.forEach((rawStep) => {
             const stepObj = {
+              ...rawStep,
               index: steps.length,
-              id: nid,
-              info,
               segmentLabel: seg.label,
               segmentTag: seg.tag,
-              prevId: prevNode,
             };
             steps.push(stepObj);
             segSteps.push(stepObj);
-            prevNode = nid;
-          });
-          if (segSteps.length) activeSegments.push({ ...seg, steps: segSteps });
-        });
 
-        let lifts = 0;
-        const counts = { green: 0, blue: 0, red: 0, black: 0 };
-        steps.forEach((st, idx) => {
-          const t = st.info.type;
-          if (t === 'chairlift' || t === 'gondola' || t === 'funicular') {
-            if (idx > 0 && steps[idx - 1].id === 'Leissieres - E' && st.id === 'Leissieres - W') return;
-            lifts++;
-          } else if (counts[t] !== undefined) {
-            counts[t]++;
+            if (rawStep.kind === 'lift' || rawStep.kind === 'lift_download') {
+              lifts++;
+            } else if (rawStep.kind === 'piste') {
+              skiMeters += rawStep.length_m || 0;
+              if (rawStep.elev_delta && rawStep.elev_delta < 0) {
+                vertDrop += Math.abs(rawStep.elev_delta);
+              }
+              if (counts[rawStep.type] !== undefined) counts[rawStep.type]++;
+            }
+          });
+          if (segSteps.length) {
+            activeSegments.push({ label: seg.label, tag: seg.tag, steps: segSteps });
           }
         });
+
         const totalPistes = counts.green + counts.blue + counts.red + counts.black;
-        return { activeSegments, inactiveSegments, steps, stats: { lifts, totalPistes, counts } };
+        return {
+          activeSegments,
+          inactiveSegments,
+          steps,
+          stats: {
+            lifts,
+            totalPistes,
+            counts,
+            skiKm: (skiMeters / 1000).toFixed(1),
+            vertDrop: Math.round(vertDrop),
+          },
+        };
       }
 
-      function getBoundsForNodes(nodeIds) {
+      function getBoundsForSteps(steps) {
         const pts = [];
-        nodeIds.forEach((nid) => {
-          const g = GEOM.nodes[nid];
-          if (!g) return;
-          if (g.lines) g.lines.forEach((line) => line.forEach((pt) => pts.push(pt)));
-          if (g.point) pts.push(g.point);
+        steps.forEach((st) => {
+          if (st.coords) st.coords.forEach((pt) => pts.push(pt));
         });
         return pts.length ? L.latLngBounds(pts) : null;
       }
 
-      const nodeLayerIndex = new Map();
+      function getPointAndBearingAtFraction(coords, frac) {
+        if (!coords || coords.length < 2) return null;
+        let total = 0;
+        const lens = [];
+        for (let i = 0; i < coords.length - 1; i++) {
+          const dlat = (coords[i + 1][0] - coords[i][0]) * 111320;
+          const dlon = (coords[i + 1][1] - coords[i][1]) * 111320 * Math.cos(Math.PI * 45.46 / 180);
+          const d = Math.hypot(dlat, dlon);
+          lens.push(d);
+          total += d;
+        }
+        if (total < 1) return null;
+        const target = total * frac;
+        let acc = 0;
+        for (let i = 0; i < lens.length; i++) {
+          if (acc + lens[i] >= target || i === lens.length - 1) {
+            const t = lens[i] > 0 ? (target - acc) / lens[i] : 0;
+            const lat = coords[i][0] + (coords[i + 1][0] - coords[i][0]) * t;
+            const lon = coords[i][1] + (coords[i + 1][1] - coords[i][1]) * t;
+            const dy = (coords[i + 1][0] - coords[i][0]) * 111320;
+            const dx = (coords[i + 1][1] - coords[i][1]) * 111320 * Math.cos(Math.PI * 45.46 / 180);
+            // CSS rotate deg clockwise from North (0 = up, 90 = east)
+            const deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+            return { latlng: [lat, lon], deg };
+          }
+          acc += lens[i];
+        }
+        return null;
+      }
+
+      function addDirectionArrows(coords, color, lengthM) {
+        if (!coords || coords.length < 2 || lengthM < 180) return;
+        const fracs = lengthM > 1400 ? [0.33, 0.67] : [0.5];
+        fracs.forEach((f) => {
+          const res = getPointAndBearingAtFraction(coords, f);
+          if (!res) return;
+          const icon = L.divIcon({
+            className: 'route-arrow',
+            html: `<svg viewBox="0 0 16 16" style="transform:rotate(${res.deg.toFixed(1)}deg)"><path d="M8 2 L14 13 L8 10 L2 13 Z" fill="${color}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+          });
+          L.marker(res.latlng, { icon, interactive: false, zIndexOffset: 250 }).addTo(arrowLayer);
+        });
+      }
+
+      const stepLayerIndex = new Map();
 
       function renderMap(fit = false) {
         ghostLayer.clearLayers();
         routeCasingLayer.clearLayers();
         routeLayer.clearLayers();
+        arrowLayer.clearLayers();
+        junctionLayer.clearLayers();
         hitLayer.clearLayers();
         highlightLayer.clearLayers();
-        nodeLayerIndex.clear();
+        stepLayerIndex.clear();
 
         if (state.activeView === 'all') {
-          const allNodeIds = [];
+          const allSteps = [];
           PLAN.days.forEach((day) => {
             const res = resolveDay(day);
             res.steps.forEach((st) => {
-              allNodeIds.push(st.id);
-              const g = GEOM.nodes[st.id];
-              if (!g || !g.lines) return;
-              const isLift = g.isLift;
-              g.lines.forEach((line) => {
-                L.polyline(line, { color: '#ffffff', weight: isLift ? 5 : 6, opacity: 0.75, interactive: false }).addTo(routeCasingLayer);
-                L.polyline(line, {
-                  color: day.color,
-                  weight: isLift ? 2.5 : 3.8,
-                  dashArray: isLift ? '6 5' : null,
-                  opacity: 0.9,
-                  interactive: false,
-                }).addTo(routeLayer);
-                const hit = L.polyline(line, { color: day.color, weight: 18, opacity: 0 }).addTo(hitLayer);
-                hit.bindTooltip(`<strong>Day ${day.dayNumber}:</strong> ${escapeHtml(st.info.name)} (${escapeHtml(st.info.type)})`, { sticky: true });
-              });
+              allSteps.push(st);
+              if (!st.coords || st.coords.length < 2) return;
+              const isLift = st.kind === 'lift' || st.kind === 'lift_download' || st.kind === 'shuttle';
+              L.polyline(st.coords, { color: '#ffffff', weight: isLift ? 5 : 6, opacity: 0.75, interactive: false }).addTo(routeCasingLayer);
+              L.polyline(st.coords, {
+                color: day.color,
+                weight: isLift ? 2.5 : 3.8,
+                dashArray: isLift ? '6 5' : null,
+                opacity: 0.9,
+                interactive: false,
+              }).addTo(routeLayer);
+              const hit = L.polyline(st.coords, { color: day.color, weight: 18, opacity: 0 }).addTo(hitLayer);
+              hit.bindTooltip(`<strong>Day ${day.dayNumber}:</strong> ${escapeHtml(st.name)} (${escapeHtml(st.type)})`, { sticky: true });
             });
           });
           if (fit) {
-            const b = getBoundsForNodes(allNodeIds);
+            const b = getBoundsForSteps(allSteps);
             if (b) map.fitBounds(b, getFitPadding());
           }
           updatePlaybackUI();
@@ -557,65 +624,71 @@
         const resolved = resolveDay(day);
         state.resolvedSteps = resolved.steps;
 
+        // 1. Inactive alternative ghosts (sliced OSM segments of off toggles)
         if (state.showGhosts) {
-          const activeSet = new Set(resolved.steps.map((s) => s.id));
           resolved.inactiveSegments.forEach((seg) => {
-            seg.nodes.forEach((nid) => {
-              if (activeSet.has(nid)) return;
-              const g = GEOM.nodes[nid];
-              if (!g || !g.lines) return;
-              const info = PLAN.nodes[nid];
-              g.lines.forEach((line) => {
-                const gl = L.polyline(line, {
-                  color: seg.tag === 'black' ? '#111827' : '#64748b',
-                  weight: 3,
-                  dashArray: '4 7',
-                  opacity: 0.45,
-                }).addTo(ghostLayer);
-                gl.bindTooltip(`<em>Inactive option (${escapeHtml(seg.label)}):</em> ${escapeHtml(info.name)} [${escapeHtml(info.type)}]`, { sticky: true });
-              });
+            seg.steps.forEach((st) => {
+              if (!st.coords || st.coords.length < 2) return;
+              const gl = L.polyline(st.coords, {
+                color: seg.tag === 'black' ? '#111827' : '#64748b',
+                weight: 3,
+                dashArray: '4 7',
+                opacity: 0.42,
+              }).addTo(ghostLayer);
+              gl.bindTooltip(`<em>Inactive option (${escapeHtml(seg.label)}):</em> ${escapeHtml(st.name)} [${escapeHtml(st.type)}]`, { sticky: true });
             });
           });
         }
 
-        const stepNumsByNode = new Map();
-        resolved.steps.forEach((st) => {
-          if (!stepNumsByNode.has(st.id)) stepNumsByNode.set(st.id, []);
-          stepNumsByNode.get(st.id).push(st.index + 1);
-        });
+        // 2. Active OSM-sliced route steps + flow arrows + turn-off junction dots
+        resolved.steps.forEach((st, idx) => {
+          if (!st.coords || st.coords.length < 2) return;
+          const isShuttle = st.kind === 'shuttle';
+          const isDownload = st.kind === 'lift_download';
+          const isLift = st.kind === 'lift' || isDownload;
+          const color = isShuttle || isDownload ? '#0d9488' : (TYPE_COLOR[st.type] || '#2563eb');
+          const dash = isShuttle ? '8 8' : (isLift ? '8 6' : null);
 
-        const drawnNodes = new Set();
-        resolved.steps.forEach((st) => {
-          if (st.prevId === 'Val Claret' && st.id === 'Tignes 2100') {
-            const p1 = GEOM.nodes['Val Claret'].point;
-            const p2 = GEOM.nodes['Tignes 2100'].point;
-            const mid = [(p1[0] + p2[0]) / 2 + 0.001, (p1[1] + p2[1]) / 2 + 0.003];
-            L.polyline([p1, mid, p2], { color: '#fff', weight: 7, opacity: 0.85, interactive: false }).addTo(routeCasingLayer);
-            L.polyline([p1, mid, p2], { color: '#0d9488', weight: 4, dashArray: '8 8', opacity: 0.95, interactive: false }).addTo(routeLayer);
-            const shHit = L.polyline([p1, mid, p2], { color: '#0d9488', weight: 20, opacity: 0 }).addTo(hitLayer);
-            shHit.bindTooltip('🚌 Free Resort Shuttle Bus: Val Claret → Tignes Le Lac (~5-10 min)', { sticky: true });
+          L.polyline(st.coords, {
+            color: '#ffffff',
+            weight: isLift || isShuttle ? 6 : 8,
+            opacity: 0.92,
+            lineCap: 'round',
+            lineJoin: 'round',
+            interactive: false,
+          }).addTo(routeCasingLayer);
+
+          L.polyline(st.coords, {
+            color,
+            weight: isLift || isShuttle ? 3.2 : 4.8,
+            dashArray: dash,
+            opacity: 0.98,
+            lineCap: 'round',
+            lineJoin: 'round',
+            interactive: false,
+          }).addTo(routeLayer);
+
+          addDirectionArrows(st.coords, color, st.length_m || 0);
+
+          // Draw subtle turn-off junction marker where a partial piste ends or switches runs
+          if (st.junction_end && idx < resolved.steps.length - 1) {
+            const nxt = resolved.steps[idx + 1];
+            if (st.is_partial || (st.kind === 'piste' && nxt.kind === 'piste')) {
+              const nxtColor = nxt.kind === 'shuttle' ? '#0d9488' : (TYPE_COLOR[nxt.type] || '#2563eb');
+              L.circleMarker(st.junction_end, {
+                radius: st.is_partial ? 5 : 3.8,
+                color: '#ffffff',
+                weight: 2,
+                fillColor: nxtColor,
+                fillOpacity: 1,
+                interactive: false,
+              }).addTo(junctionLayer);
+            }
           }
 
-          if (st.prevId === 'Tichot' && st.id === 'Grattalu - Lift') {
-            const l1 = GEOM.nodes['Tichot'].lines[0];
-            const l2 = GEOM.nodes['Grattalu - Lift'].lines[0];
-            L.polyline([l1[l1.length - 1], l2[0]], { color: '#0d9488', weight: 4, dashArray: '6 6', opacity: 0.95, interactive: false }).addTo(routeLayer);
-            const lkHit = L.polyline([l1[l1.length - 1], l2[0]], { color: '#0d9488', weight: 20, opacity: 0 }).addTo(hitLayer);
-            lkHit.bindTooltip('Real-world blue glide: Tichot top → Grattalu lift base', { sticky: true });
-          }
-
-          if (drawnNodes.has(st.id)) return;
-          drawnNodes.add(st.id);
-
-          const g = GEOM.nodes[st.id];
-          if (!g || !g.lines) return;
-          const t = st.info.type;
-          const isLift = g.isLift;
-          const color = TYPE_COLOR[t] || '#2563eb';
-          const nums = stepNumsByNode.get(st.id).join(', #');
-
-          const ytUrl = st.info.videoUrl || (st.info.video && st.info.video.startsWith('http') ? st.info.video : '');
-          const ytTitle = st.info.videoTitle || '';
+          // Build rich popup with section length, full piste length, elevation & YouTube link
+          const ytUrl = st.videoUrl || '';
+          const ytTitle = st.videoTitle || '';
           const ytTime = formatYtTime(ytUrl);
           const videoLine = ytUrl
             ? `<div>
@@ -624,59 +697,47 @@
               </div>`
             : '';
 
+          const lenKm = (st.length_m / 1000).toFixed(2);
+          const fullKm = (st.full_length_m / 1000).toFixed(2);
+          const lenLine = st.is_partial
+            ? `<strong>Section:</strong> ${lenKm} km of ${fullKm} km (${st.pct_ridden}%)`
+            : `<strong>Length:</strong> ${lenKm} km`;
+          const elevLine = (st.elev_start != null && st.elev_end != null)
+            ? `<strong>Elevation:</strong> ${st.elev_start}m → ${st.elev_end}m (${st.elev_delta > 0 ? '+' : ''}${st.elev_delta}m${st.avg_grade_pct ? ` · ${st.avg_grade_pct}% avg` : ''})`
+            : '';
+
           const popupHtml =
-            `<div style="min-width:200px;max-width:260px">
-              <div style="font-weight:800;font-size:13.5px">${escapeHtml(st.info.name)}</div>
+            `<div style="min-width:210px;max-width:270px">
+              <div style="font-weight:800;font-size:13.5px">${escapeHtml(st.name)}${st.is_partial ? ' <span style="font-size:10.5px;color:#2563eb">(partial)</span>' : ''}</div>
               <div style="margin-top:3px;font-size:11.5px;color:#475569">
-                <strong>Type:</strong> ${escapeHtml(t)} · <strong>Area:</strong> ${escapeHtml(st.info.area)}
+                <strong>Step #${idx + 1}</strong> · ${escapeHtml(st.type)} · ${escapeHtml(st.segmentLabel)}
               </div>
-              <div style="margin-top:2px;font-size:11.5px;color:#2563eb;font-weight:700">
-                Step #${nums} · ${escapeHtml(st.segmentLabel)}
+              <div style="margin-top:4px;font-size:11.5px;color:#0f172a;line-height:1.45">
+                ${lenLine}${elevLine ? '<br/>' + elevLine : ''}
               </div>
               ${videoLine}
             </div>`;
 
-          g.lines.forEach((line) => {
-            L.polyline(line, {
-              color: '#ffffff',
-              weight: isLift ? 6 : 8,
-              opacity: 0.9,
-              lineCap: 'round',
-              lineJoin: 'round',
-              interactive: false,
-            }).addTo(routeCasingLayer);
+          // Wide invisible 22px touch hitbox
+          const hit = L.polyline(st.coords, {
+            color,
+            weight: 22,
+            opacity: 0,
+            lineCap: 'round',
+            lineJoin: 'round',
+          }).addTo(hitLayer);
 
-            L.polyline(line, {
-              color,
-              weight: isLift ? 3.2 : 4.8,
-              dashArray: isLift ? '8 6' : null,
-              opacity: 0.98,
-              lineCap: 'round',
-              lineJoin: 'round',
-              interactive: false,
-            }).addTo(routeLayer);
+          hit.bindPopup(popupHtml);
+          if (!isMobile()) {
+            const partialTag = st.is_partial ? ` · ${st.pct_ridden}% (${lenKm}km)` : ` · ${lenKm}km`;
+            hit.bindTooltip(`#${idx + 1} ${escapeHtml(st.name)} (${escapeHtml(st.type)}${partialTag})`, { sticky: true });
+          }
 
-            // Wide invisible touch hitbox (22px) so tapping pistes on phones is effortless
-            const hit = L.polyline(line, {
-              color,
-              weight: 22,
-              opacity: 0,
-              lineCap: 'round',
-              lineJoin: 'round',
-            }).addTo(hitLayer);
-
-            hit.bindPopup(popupHtml);
-            if (!isMobile()) {
-              hit.bindTooltip(`#${nums} ${escapeHtml(st.info.name)} (${escapeHtml(t)})`, { sticky: true });
-            }
-
-            if (!nodeLayerIndex.has(st.id)) nodeLayerIndex.set(st.id, []);
-            nodeLayerIndex.get(st.id).push(hit);
-          });
+          stepLayerIndex.set(idx, hit);
         });
 
         if (fit) {
-          const b = getBoundsForNodes(resolved.steps.map((s) => s.id));
+          const b = getBoundsForSteps(resolved.steps);
           if (b) map.fitBounds(b, getFitPadding());
         }
 
@@ -685,42 +746,51 @@
         updatePlaybackUI();
       }
 
-      function highlightNodeOnMap(nid, panTo = false) {
+      function highlightStepOnMap(st, panTo = false) {
         highlightLayer.clearLayers();
-        const g = GEOM.nodes[nid];
-        if (!g) return;
-        const info = PLAN.nodes[nid];
-        if (g.lines) {
-          g.lines.forEach((line) => {
-            L.polyline(line, {
-              color: '#facc15',
-              weight: 12,
-              opacity: 0.85,
-              lineCap: 'round',
-              interactive: false,
-            }).addTo(highlightLayer);
-            L.polyline(line, {
-              color: TYPE_COLOR[info.type] || '#2563eb',
-              weight: g.isLift ? 3.5 : 5,
-              dashArray: g.isLift ? '8 6' : null,
-              opacity: 1,
-              interactive: false,
-            }).addTo(highlightLayer);
-          });
-          if (panTo) {
-            const pts = g.lines.flat();
-            map.fitBounds(L.latLngBounds(pts), { ...getFitPadding(), maxZoom: 15, animate: true });
-          }
-        } else if (g.point) {
-          L.circleMarker(g.point, {
-            radius: 13,
-            color: '#facc15',
-            weight: 4,
-            fillColor: '#2563eb',
-            fillOpacity: 0.9,
+        if (!st || !st.coords || st.coords.length < 2) return;
+        const isLift = st.kind === 'lift' || st.kind === 'lift_download' || st.kind === 'shuttle';
+        const color = st.kind === 'shuttle' || st.kind === 'lift_download' ? '#0d9488' : (TYPE_COLOR[st.type] || '#2563eb');
+
+        L.polyline(st.coords, {
+          color: '#facc15',
+          weight: 13,
+          opacity: 0.88,
+          lineCap: 'round',
+          interactive: false,
+        }).addTo(highlightLayer);
+        L.polyline(st.coords, {
+          color,
+          weight: isLift ? 3.5 : 5,
+          dashArray: isLift ? '8 6' : null,
+          opacity: 1,
+          interactive: false,
+        }).addTo(highlightLayer);
+
+        // Mark exact start (green ring) & turn-off exit (amber ring) of this sub-section!
+        if (st.junction_start) {
+          L.circleMarker(st.junction_start, {
+            radius: 6,
+            color: '#ffffff',
+            weight: 2.5,
+            fillColor: '#16a34a',
+            fillOpacity: 1,
             interactive: false,
           }).addTo(highlightLayer);
-          if (panTo) map.setView(g.point, Math.max(map.getZoom(), 14), { animate: true });
+        }
+        if (st.junction_end) {
+          L.circleMarker(st.junction_end, {
+            radius: 6.5,
+            color: '#ffffff',
+            weight: 2.5,
+            fillColor: '#f59e0b',
+            fillOpacity: 1,
+            interactive: false,
+          }).addTo(highlightLayer);
+        }
+
+        if (panTo) {
+          map.fitBounds(L.latLngBounds(st.coords), { ...getFitPadding(), maxZoom: 15, animate: true });
         }
       }
 
@@ -731,7 +801,7 @@
           return;
         }
         const st = state.resolvedSteps[state.stepIndex];
-        highlightNodeOnMap(st.id, panTo);
+        highlightStepOnMap(st, panTo);
         document.querySelectorAll(`.step-item[data-step-idx="${state.stepIndex}"]`).forEach((el) => {
           el.classList.add('active-step');
           el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -757,7 +827,7 @@
 
         if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
           const st = state.resolvedSteps[state.stepIndex];
-          status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.info.name}`;
+          status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
         } else {
           status.textContent = `${state.resolvedSteps.length} steps · Click route or Step`;
         }
@@ -1119,19 +1189,19 @@
             const row = document.createElement('div');
             row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
             row.dataset.stepIdx = st.index;
-            const ytUrl = st.info.videoUrl || (st.info.video && st.info.video.startsWith('http') ? st.info.video : '');
+            const ytUrl = st.videoUrl || '';
             const ytBadge = ytUrl
-              ? `<a class="yt-btn" href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${formatYtTime(ytUrl)}: ${escapeHtml(st.info.videoTitle || st.info.name)}">▶</a>`
+              ? `<a class="yt-btn" href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${formatYtTime(ytUrl)}: ${escapeHtml(st.videoTitle || st.name)}">▶</a>`
               : '';
             row.innerHTML = `
               <span class="step-num">${st.index + 1}</span>
-              <span class="step-name">${escapeHtml(st.info.name)}</span>
+              <span class="step-name">${escapeHtml(st.name)}</span>
               ${ytBadge}
-              <span class="step-type type-${st.info.type}">${st.info.type}</span>
+              <span class="step-type type-${st.type}">${st.type}</span>
             `;
             const ytEl = row.querySelector('.yt-btn');
             if (ytEl) ytEl.addEventListener('click', (e) => e.stopPropagation());
-            row.onmouseenter = () => { if (!isMobile()) highlightNodeOnMap(st.id, false); };
+            row.onmouseenter = () => { if (!isMobile()) highlightStepOnMap(st, false); };
             row.onmouseleave = () => { if (!isMobile()) highlightCurrentStep(false); };
             row.onclick = () => {
               stopPlay();
@@ -1139,8 +1209,8 @@
               if (isMobile()) setMobileSheet('peek');
               highlightCurrentStep(true);
               updatePlaybackUI();
-              const layers = nodeLayerIndex.get(st.id);
-              if (layers && layers.length) layers[0].openPopup();
+              const layer = stepLayerIndex.get(st.index);
+              if (layer) layer.openPopup();
             };
             grp.appendChild(row);
           });
