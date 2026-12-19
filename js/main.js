@@ -101,14 +101,24 @@
         }
         if (!state.resolvedSteps.length) return;
         if (App.isMobile()) App.setMobileSheet('peek');
+        // If already at the last step, restart cleanly from the beginning
+        if (state.stepIndex >= state.resolvedSteps.length - 1) {
+          state.stepIndex = -1;
+        }
         const advance = () => {
-          state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
+          state.stepIndex += 1;
           App.highlightCurrentStep(true);
+          if (state.stepIndex >= state.resolvedSteps.length - 1) {
+            App.stopPlay();
+            return;
+          }
           App.updatePlaybackUI();
         };
         advance();
-        state.playTimer = setInterval(advance, 1400);
-        App.updatePlaybackUI();
+        if (state.stepIndex < state.resolvedSteps.length - 1) {
+          state.playTimer = setInterval(advance, 1400);
+          App.updatePlaybackUI();
+        }
       }
     };
   });
