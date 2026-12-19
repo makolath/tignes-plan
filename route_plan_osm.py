@@ -308,6 +308,11 @@ def collapse_edges_to_steps(raw_edges, video_lookup, requested_norms):
 
     return steps
 
+def fmt_tval(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return str(v)
+
 def eval_when(when, state):
     if not when:
         return True
@@ -349,7 +354,7 @@ def main():
         for combo in itertools.product(*toggle_vals):
             combo_count += 1
             tstate = dict(zip(toggle_keys, combo))
-            combo_key = "|".join(f"{k}={tstate[k]}" for k in toggle_keys)
+            combo_key = "|".join(f"{k}={fmt_tval(tstate[k])}" for k in toggle_keys)
 
             curr_v = "hub:Tignes 2100"
             prev_last_wp = None
@@ -419,7 +424,7 @@ def main():
                 routed_by_combo[combo_key] = combo_seg_ids
 
         # Print default route summary for this day!
-        def_key = "|".join(f"{t['id']}={t['default']}" for t in day["toggles"])
+        def_key = "|".join(f"{t['id']}={fmt_tval(t['default'])}" for t in day["toggles"])
         if def_key in routed_by_combo:
             segs = [seg_pool[sid] for sid in routed_by_combo[def_key]]
             all_steps = [st for s in segs for st in s["steps"]]
