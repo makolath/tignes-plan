@@ -131,11 +131,17 @@ def main():
             stats["lifts"] += 1
         elif is_piste:
             diff_raw = tags.get("piste:difficulty", "")
-            if diff_raw == "freeride":
-                stats["dropped_freeride"] += 1
-                continue
-            diff = DIFF_MAP.get(diff_raw, "blue")
             name = tags.get("piste:name") or tags.get("name") or tags.get("ref") or ""
+            n_low = norm(name)
+            if diff_raw == "freeride":
+                if n_low == "descente":
+                    diff_raw = "advanced"
+                elif n_low in ("triffollet", "trifollet"):
+                    diff_raw = "intermediate"
+                else:
+                    stats["dropped_freeride"] += 1
+                    continue
+            diff = DIFF_MAP.get(diff_raw, "blue")
             clean_ways.append({
                 "osmId": w["id"],
                 "kind": "piste",
@@ -146,11 +152,15 @@ def main():
             })
             stats["pistes"] += 1
 
-    # 2. Identify all shared junction vertices across clean ways
+    # 2. Identify all shared junction vertices + lift terminal coordinates (to split passing pistes within 35m)
     pt_counts = Counter()
+    lift_terminal_pts = []
     for cw in clean_ways:
         for lat, lon in cw["coords"]:
             pt_counts[pt_key(lat, lon)] += 1
+        if cw["kind"] == "lift":
+            lift_terminal_pts.append(cw["coords"][0])
+            lift_terminal_pts.append(cw["coords"][-1])
 
     # 3. Compute full piste lengths per (norm_name, zone_bucket) so partial percentages are accurate
     # Bucket by ~2km lon grid to separate duplicate names like Glacier (Grande Motte vs Solaise) or Genepy
@@ -176,12 +186,21 @@ def main():
 
     for cw in clean_ways:
         coords = cw["coords"]
-        # Split indices: always 0, len-1, and any internal vertex shared with >=2 ways
-        split_idxs = [0]
+        # Split indices: 0, len-1, any shared vertex, and closest internal vertex within 35m of a lift terminal
+        split_set = {0, len(coords) - 1}
         for idx in range(1, len(coords) - 1):
             if pt_counts[pt_key(coords[idx][0], coords[idx][1])] >= 2:
-                split_idxs.append(idx)
-        split_idxs.append(len(coords) - 1)
+                split_set.add(idx)
+        if cw["kind"] == "piste" and len(coords) > 2:
+            for lt in lift_terminal_pts:
+                best_d, best_idx = 35.0, None
+                for idx in range(1, len(coords) - 1):
+                    d = dist_m(coords[idx], lt)
+                    if d < best_d:
+                        best_d, best_idx = d, idx
+                if best_idx is not None:
+                    split_set.add(best_idx)
+        split_idxs = sorted(split_set)
 
         avg_lon = sum(p[1] for p in coords) / len(coords)
         zone = "west" if avg_lon < 6.92 else ("mid" if avg_lon < 6.97 else "east")
@@ -262,7 +281,8 @@ def main():
                     continue
 
                 # Elevation-verified downhill orientation check!
-                if eu is not None and ev is not None and ev > eu + 3.5:
+                # Use 6.0m threshold so small LiDAR/tree bumps on rolling traverses (e.g. Arcosses) don't false-flip
+                if eu is not None and ev is not None and ev > eu + 6.0:
                     # Drawn backwards in OSM! Flip to true downhill
                     sub = list(reversed(sub))
                     u, v = v, u
@@ -284,8 +304,8 @@ def main():
                     "coords": sub,
                 })
 
-                # Flat sections (|Δz| <= 4m) can be glided/skated in either direction
-                if eu is not None and ev is not None and abs(eu - ev) <= 4.0 and length <= 250:
+                # Flat/rolling sections (|Δz| <= 5.5m) can be glided/skated in either direction
+                if eu is not None and ev is not None and abs(eu - ev) <= 5.5 and length <= 260:
                     edges.append({
                         "id": f"piste:{cw['osmId']}:{si}:flatrev",
                         "from": v,
