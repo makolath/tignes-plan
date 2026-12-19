@@ -599,7 +599,7 @@
     /* GPS Toast */
     .gps-toast {
       position: fixed;
-      top: 94px;
+      bottom: 66px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 1070;
@@ -651,13 +651,22 @@
       100% { transform: scale(2.3); opacity: 0; }
     }
 
-    /* Playback Bar (centered in viewport) */
-    .playback-bar {
+    /* Bottom Controls (Playback Bar + GPS Button centered at bottom) */
+    .bottom-controls {
       position: fixed;
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 28px);
+    }
+    .playback-bar {
+      pointer-events: auto;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       color: #fff;
@@ -667,7 +676,7 @@
       align-items: center;
       gap: 7px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
-      max-width: calc(100vw - 28px);
+      max-width: 100%;
     }
     .pb-btn {
       background: rgba(255, 255, 255, 0.14);
@@ -777,7 +786,7 @@
       .app[data-mobile-tab="options"] .panel-left { display: flex; }
       .app[data-mobile-tab="route"] .panel-right { display: flex; }
       .app:not([data-mobile-tab="map"]) .map-toolbar,
-      .app:not([data-mobile-tab="map"]) .playback-bar { display: none !important; }
+      .app:not([data-mobile-tab="map"]) .bottom-controls { display: none !important; }
       .legend-card, .edge-toggle { display: none; }
 
       .leaflet-left, .app.left-collapsed .leaflet-left {
@@ -787,8 +796,13 @@
       .leaflet-bottom.leaflet-right, .app.right-collapsed .leaflet-bottom.leaflet-right {
         right: 6px;
       }
-      .playback-bar {
-        bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+      .bottom-controls {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        flex-direction: column;
+        gap: 6px;
+      }
+      .gps-toast {
+        bottom: calc(154px + env(safe-area-inset-bottom, 0px));
       }
       .map-toolbar {
         top: 8px;
@@ -878,18 +892,22 @@
         <button class="tool-btn active" id="btnResortBg">Full Resort</button>
         <button class="tool-btn active" id="btnGhosts">Inactive Alts</button>
         <button class="tool-btn" id="btnFitDay">Fit Route</button>
-        <button class="tool-btn" id="btnGps" title="Show live GPS position on the mountain">📍 GPS</button>
       </div>
     </div>
 
     <div class="gps-toast" id="gpsToast"></div>
 
-    <!-- PLAYBACK BAR -->
-    <div class="playback-bar" id="playbackBar">
-      <button class="pb-btn" id="pbPrev">◀ Prev</button>
-      <button class="pb-btn primary" id="pbPlay">▶ Step</button>
-      <button class="pb-btn" id="pbNext">Next ▶</button>
-      <span class="pb-status" id="pbStatus">Click any step or press Step</span>
+    <!-- BOTTOM CONTROLS: Playback Bar + GPS Button -->
+    <div class="bottom-controls">
+      <div class="playback-bar" id="playbackBar">
+        <button class="pb-btn" id="pbPrev">◀ Prev</button>
+        <button class="pb-btn primary" id="pbPlay">▶ Step</button>
+        <button class="pb-btn" id="pbNext">Next ▶</button>
+        <span class="pb-status" id="pbStatus">Click any step or press Step</span>
+      </div>
+      <div class="toolbar-card">
+        <button class="tool-btn" id="btnGps" title="Show live GPS position on the mountain">📍 GPS</button>
+      </div>
     </div>
 
     <!-- LEGEND -->
