@@ -9,14 +9,14 @@ Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac
 - `vendor/` — Locally bundled Leaflet CSS/JS (no CDN required offline).
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` — Offline PWA service worker & app icons.
 - `plan.json` — Structured 6-day itinerary, segments, and toggle definitions.
-- `resort_geometries.json` — Resort piste and lift polylines extracted from OpenStreetMap.
+- `data/` — Single-source OSM ways (`osm_ways.json`), IGN RGE ALTI elevations (`elevations.json`), directed ski graph (`osm_graph.json`), and routed plan (`routed_plan.json`).
 - `map_data.js` — Bundled data loaded by `index.html`.
 - `tiles/` — Static WebP resort map tiles (zoom levels 11–15) for fast, offline-friendly loading.
-- `build_osm_graph.py`, `route_plan_osm.py`, `build_map_data.py` — Build the elevated directed OSM ski graph, slice exact entry→exit piste sub-sections, and bundle `map_data.js`:
+- `types.d.ts` & `jsconfig.json` — TypeScript definitions enabling `// @ts-check` validation across `js/*.js` with zero build step.
+- `build_all.py` & `verify.py` — One-command rebuild and automated verification suite:
   ```bash
-  python build_osm_graph.py
-  python route_plan_osm.py
-  python build_map_data.py
+  python build_all.py
+  npx --yes -p typescript@5 tsc --noEmit -p jsconfig.json
   ```
 
 ## Data Sources & Attributions

@@ -1,0 +1,151 @@
+"""Automated verification suite for Tignes & Val d'Isere 6-Day Snowboard Map."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+
+def check_html_and_assets():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "<style>" not in html, "Found inline <style> in index.html"
+    assert not re.findall(r"<script>[\s\S]*?</script>", html), "Found inline <script> in index.html"
+    assert "unpkg.com" not in html, "Found external CDN reference in index.html"
+
+    # Verify every local src/href in index.html exists
+    for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
+        if ref.startswith(("http://", "https://", "#")):
+            continue
+        p = ROOT / ref
+        assert p.exists() and p.stat().st_size > 0, f"Missing/empty asset in index.html: {ref}"
+
+    # Verify manifest.webmanifest icons exist
+    manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+    for icon in manifest.get("icons", []):
+        p = ROOT / icon["src"].lstrip("./")
+        assert p.exists() and p.stat().st_size > 0, f"Missing manifest icon: {icon['src']}"
+
+    # Verify every CORE_ASSETS entry in sw.js exists
+    sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+    m = re.search(r"CORE_ASSETS\s*=\s*\[([\s\S]*?)\]", sw)
+    assert m, "Could not find CORE_ASSETS in sw.js"
+    for entry in re.findall(r"'([^']+)'", m.group(1)):
+        if entry == "./":
+            continue
+        p = ROOT / entry.lstrip("./")
+        assert p.exists() and p.stat().st_size > 0, f"Missing sw.js CORE_ASSETS file: {entry}"
+
+    # Verify every getElementById('...') in js/*.js exists as id="..." in index.html
+    html_ids = set(re.findall(r'\bid="([^"]+)"', html))
+    missing_ids = []
+    for jf in sorted((ROOT / "js").glob("*.js")):
+        code = jf.read_text(encoding="utf-8")
+        for dom_id in re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", code):
+            if dom_id not in html_ids:
+                missing_ids.append(f"{jf.name}: #{dom_id}")
+    assert not missing_ids, f"DOM IDs referenced in JS but missing from index.html: {missing_ids}"
+    print("[OK] HTML structure, local assets, manifest, sw.js precache, and DOM IDs verified")
+
+def check_js_syntax():
+    js_files = sorted((ROOT / "js").glob("*.js")) + [ROOT / "sw.js", ROOT / "map_data.js"]
+    for jf in js_files:
+        r = subprocess.run(["node", "--check", str(jf)], capture_output=True, text=True)
+        assert r.returncode == 0, f"JS syntax error in {jf.name}:\n{r.stderr}"
+    print(f"[OK] JS syntax verified across {len(js_files)} files")
+
+def check_runtime_routes():
+    test_js = r"""
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const root = process.argv[2];
+
+function loadApp(initialHash = '') {
+  const ctx = {
+    location: { hash: initialHash },
+    L: { latLngBounds: (a, b) => ({ a, b }), latLng: (a, b) => ({ a, b }) },
+    localStorage: { getItem: () => null, setItem: () => {} },
+    history: { replaceState: () => {} },
+    URLSearchParams,
+  };
+  ctx.window = ctx;
+  for (const f of ['map_data.js', 'js/config.js', 'js/state.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  }
+  ctx.TignesApp.loadSavedState();
+  return ctx.TignesApp;
+}
+
+const App = loadApp('');
+const PLAN = App.PLAN;
+if (!PLAN || PLAN.days.length !== 6) throw new Error('Expected 6 days in TIGNES_PLAN');
+
+let totalCombos = 0;
+let totalSteps = 0;
+let totalPartials = 0;
+
+function product(arrays) {
+  return arrays.reduce((acc, cur) => acc.flatMap((a) => cur.map((b) => [...a, b])), [[]]);
+}
+
+for (const day of PLAN.days) {
+  const keys = day.toggles.map((t) => t.id);
+  const domains = day.toggles.map((t) => (t.kind === 'boolean' ? [false, true] : t.options.map((o) => o.value)));
+  for (const combo of product(domains)) {
+    totalCombos++;
+    keys.forEach((k, i) => { App.state.toggles[k] = combo[i]; });
+    const res = App.resolveDay(day);
+    if (!res.steps.length) throw new Error(`Empty route on ${day.id} for ${App.getComboKey(day)}`);
+    for (const st of res.steps) {
+      totalSteps++;
+      if (!st.coords || st.coords.length < 2) throw new Error(`Missing coords on ${day.id}: ${st.name}`);
+      if (st.elev_start == null || st.elev_end == null) throw new Error(`Missing elevation on ${day.id}: ${st.name}`);
+      if (st.type === 't bar' || st.type === 'button') throw new Error(`Drag lift found on ${day.id}: ${st.name}`);
+      if (st.is_partial) totalPartials++;
+    }
+  }
+}
+
+// Verify bad URL hash falls back gracefully to day1
+const badApp = loadApp('#day=day99&unknown_toggle=1');
+if (badApp.state.activeView !== 'day1') throw new Error('Bad URL hash did not fall back to day1');
+
+// Verify valid URL hash restores specific day & toggle
+const goodApp = loadApp('#day=day4&d4_bellevarde=face_black&d4_bonus_daille=1');
+if (goodApp.state.activeView !== 'day4' || goodApp.state.toggles.d4_bellevarde !== 'face_black' || goodApp.state.toggles.d4_bonus_daille !== true) {
+  throw new Error('Valid URL hash did not hydrate state');
+}
+
+console.log(JSON.stringify({ days: PLAN.days.length, totalCombos, totalSteps, totalPartials }));
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write(test_js)
+        tmp = f.name
+    try:
+        r = subprocess.run(["node", tmp, str(ROOT)], capture_output=True, text=True)
+        assert r.returncode == 0, f"Runtime route test failed:\n{r.stderr}"
+        print(f"[OK] All toggle combinations & URL hash hydration verified: {r.stdout.strip()}")
+    finally:
+        os.unlink(tmp)
+
+def check_typescript_if_installed():
+    tsc = shutil.which("tsc")
+    if not tsc:
+        print("[SKIP] Local `tsc` not installed (type-checking runs in VS Code & GitHub Actions CI)")
+        return
+    r = subprocess.run([tsc, "--noEmit", "-p", str(ROOT / "jsconfig.json")], capture_output=True, text=True)
+    assert r.returncode == 0, f"TypeScript check failed:\n{r.stdout}\n{r.stderr}"
+    print("[OK] TypeScript (@ts-check) passed with 0 errors")
+
+def main():
+    check_html_and_assets()
+    check_js_syntax()
+    check_runtime_routes()
+    check_typescript_if_installed()
+    print("\nALL VERIFICATION CHECKS PASSED!")
+
+if __name__ == "__main__":
+    main()
