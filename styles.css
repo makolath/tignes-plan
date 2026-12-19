@@ -322,9 +322,9 @@ body {
 }
 .step-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 7.5px 10px;
   border-bottom: 1px solid #f1f5f9;
   font-size: 12.5px;
   cursor: pointer;
@@ -346,10 +346,26 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin-top: 1px;
 }
 .step-item.active-step .step-num {
   background: var(--accent);
   color: #fff;
+}
+
+.step-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
+
+.step-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
 .step-name {
@@ -359,6 +375,35 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.step-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.step-meta strong {
+  color: #334155;
+  font-weight: 700;
+}
+
+.mini-pill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4.5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.mini-partial { background: #e0f2fe; color: #0369a1; }
+.mini-flat { background: #fef3c7; color: #92400e; }
+
+.type-shuttle { background: #ccfbf1; color: #115e59; }
 
 .step-type {
   font-size: 10px;

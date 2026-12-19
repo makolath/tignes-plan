@@ -12,14 +12,16 @@ Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac
 - `resort_geometries.json` — Resort piste and lift polylines extracted from OpenStreetMap.
 - `map_data.js` — Bundled data loaded by `index.html`.
 - `tiles/` — Static WebP resort map tiles (zoom levels 11–15) for fast, offline-friendly loading.
-- `build_map_data.py` — Rebuilds `map_data.js` after editing `plan.json`:
+- `build_osm_graph.py`, `route_plan_osm.py`, `build_map_data.py` — Build the elevated directed OSM ski graph, slice exact entry→exit piste sub-sections, and bundle `map_data.js`:
   ```bash
+  python build_osm_graph.py
+  python route_plan_osm.py
   python build_map_data.py
   ```
 
 ## Data Sources & Attributions
 - **Piste & Lift Geometries:** Data &copy; [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licensed under the [Open Database License (ODbL 1.0)](https://opendatacommons.org/licenses/odbl/).
-- **Static Topo & Satellite Map Tiles (`tiles/`):** &copy; [IGN](https://www.ign.fr/) — *Plan IGN v2* and *BD ORTHO* via Géoplateforme, licensed under France's [Licence Ouverte 2.0 (Etalab)](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+- **Static Topo/Satellite Map Tiles (`tiles/`) & Elevations (`data/elevations.json`):** &copy; [IGN](https://www.ign.fr/) — *Plan IGN v2*, *BD ORTHO*, and *RGE ALTI* via Géoplateforme, licensed under France's [Licence Ouverte 2.0 (Etalab)](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 - **Optional Live Topographic Map:** &copy; [OpenTopoMap](https://opentopomap.org/) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)) and &copy; OpenStreetMap contributors.
 - **Mapping Library:** [Leaflet](https://leafletjs.com/) (BSD-2-Clause).
 - **Video Previews:** External links to public YouTube videos.

@@ -1153,6 +1153,33 @@
         }
       }
 
+      function formatDist(m) {
+        if (m == null) return '';
+        return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
+      }
+
+      function buildStepMetaHtml(st) {
+        if (st.kind === 'shuttle') {
+          return `<span>${formatDist(st.length_m)} · Free bus (~5–10 min)</span>`;
+        }
+        const parts = [];
+        if (st.is_partial && st.full_length_m > 0) {
+          parts.push(`<strong>${formatDist(st.length_m)}</strong> / ${formatDist(st.full_length_m)} (${st.pct_ridden}%)`);
+        } else if (st.length_m > 0) {
+          parts.push(`<strong>${formatDist(st.length_m)}</strong>`);
+        }
+        if (st.elev_start != null && st.elev_end != null) {
+          const sign = st.elev_delta > 0 ? '+' : '';
+          const grade = st.avg_grade_pct ? ` · ${st.avg_grade_pct}%` : '';
+          parts.push(`${st.elev_start}→${st.elev_end}m (${sign}${st.elev_delta}m${grade})`);
+        }
+        let pills = '';
+        if (st.kind === 'piste' && st.avg_grade_pct != null && st.avg_grade_pct < 7.0 && st.length_m >= 250) {
+          pills += '<span class="mini-pill mini-flat" title="Gentle/flat section — keep snowboard speed up!">flat</span>';
+        }
+        return `<span>${parts.join(' · ')}</span>${pills}`;
+      }
+
       function buildRouteInto(container) {
         container.innerHTML = '';
         if (state.activeView === 'all') {
@@ -1167,7 +1194,8 @@
               <div class="toggle-desc">${escapeHtml(d.subtitle)}</div>
               <div class="meta-pills" style="margin:6px 0 0">
                 <span class="meta-pill">🚠 ${res.stats.lifts} lifts</span>
-                <span class="meta-pill">🏂 ${res.stats.totalPistes} pistes</span>
+                <span class="meta-pill">🏂 ${res.stats.skiKm} km</span>
+                <span class="meta-pill">↓ ${res.stats.vertDrop.toLocaleString()}m</span>
               </div>
             `;
             card.onclick = () => selectView(d.id);
@@ -1193,11 +1221,20 @@
             const ytBadge = ytUrl
               ? `<a class="yt-btn" href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${formatYtTime(ytUrl)}: ${escapeHtml(st.videoTitle || st.name)}">▶</a>`
               : '';
+            const partialBadge = st.is_partial
+              ? `<span class="mini-pill mini-partial" title="Riding ${st.pct_ridden}% of full piste">${st.pct_ridden}%</span>`
+              : '';
             row.innerHTML = `
               <span class="step-num">${st.index + 1}</span>
-              <span class="step-name">${escapeHtml(st.name)}</span>
-              ${ytBadge}
-              <span class="step-type type-${st.type}">${st.type}</span>
+              <div class="step-main">
+                <div class="step-top-row">
+                  <span class="step-name">${escapeHtml(st.name)}</span>
+                  ${partialBadge}
+                  ${ytBadge}
+                  <span class="step-type type-${st.type}">${st.type}</span>
+                </div>
+                <div class="step-meta">${buildStepMetaHtml(st)}</div>
+              </div>
             `;
             const ytEl = row.querySelector('.yt-btn');
             if (ytEl) ytEl.addEventListener('click', (e) => e.stopPropagation());
@@ -1248,13 +1285,14 @@
         } else {
           const day = PLAN.days.find((d) => d.id === state.activeView);
           const resolved = resolveDay(day);
-          const { lifts, totalPistes, counts } = resolved.stats;
+          const { lifts, totalPistes, counts, skiKm, vertDrop } = resolved.stats;
           rightHeader.innerHTML = `
             <div class="right-header-top">
               <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
-              <span class="meta-pill">🚠 ${lifts} · 🏂 ${totalPistes}</span>
+              <span class="meta-pill">🚠 ${lifts} · 🏂 ${skiKm} km</span>
             </div>
             <div class="diff-bar">
+              <span class="diff-chip">↓ ${vertDrop.toLocaleString()}m</span>
               <span class="diff-chip"><span class="dot" style="background:#16a34a"></span>${counts.green}G</span>
               <span class="diff-chip"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</span>
               <span class="diff-chip"><span class="dot" style="background:#dc2626"></span>${counts.red}R</span>
@@ -1262,7 +1300,7 @@
             </div>
           `;
           sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
-          sheetStats.textContent = `🚠 ${lifts} · 🏂 ${totalPistes}`;
+          sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
         }
 
         renderMobileSheetBody();

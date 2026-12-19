@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'tignes-map-v1';
+const CACHE_VERSION = 'tignes-map-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
