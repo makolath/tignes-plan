@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'tignes-map-v3';
+const CACHE_VERSION = 'tignes-map-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -39,9 +39,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Cache-first for same-origin app shell & static resort tiles
-  if (url.origin === self.location.origin) {
+  // Immutable static resort tiles: Cache-First for instant offline loads
+  if (url.pathname.includes('/tiles/')) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
@@ -54,5 +55,20 @@ self.addEventListener('fetch', (event) => {
         });
       })
     );
+    return;
   }
+
+  // App shell & route data (HTML, CSS, JS, map_data.js): Network-First with offline cache fallback
+  // Ensures friends always get your latest pushed routes when online, while staying 100% offline-capable
+  event.respondWith(
+    fetch(req)
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(req))
+  );
 });
