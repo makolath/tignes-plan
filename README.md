@@ -1,0 +1,26 @@
+# Tignes & Val d'Isère — 6-Day Snowboard Route Planner
+
+Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac (2100m)**, avoiding drag lifts (T-bars / button lifts) with toggleable black-run alternatives, bonus laps, return-to-base options, timestamped YouTube piste previews, and live GPS tracking.
+
+**Live map:** https://makolath.github.io/tignes-plan/
+
+## Project Files
+- `index.html` — Standalone interactive map app (works on GitHub Pages or opened locally).
+- `plan.json` — Structured 6-day itinerary, segments, and toggle definitions.
+- `resort_geometries.json` — Resort piste and lift polylines extracted from OpenStreetMap.
+- `map_data.js` — Bundled data loaded by `index.html`.
+- `tiles/` — Static WebP resort map tiles (zoom levels 11–15) for fast, offline-friendly loading.
+- `build_map_data.py` — Rebuilds `map_data.js` after editing `plan.json`:
+  ```bash
+  python build_map_data.py
+  ```
+
+## Data Sources & Attributions
+- **Piste & Lift Geometries:** Data &copy; [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licensed under the [Open Database License (ODbL 1.0)](https://opendatacommons.org/licenses/odbl/).
+- **Static Topo & Satellite Map Tiles (`tiles/`):** &copy; [IGN](https://www.ign.fr/) — *Plan IGN v2* and *BD ORTHO* via Géoplateforme, licensed under France's [Licence Ouverte 2.0 (Etalab)](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+- **Optional Live Topographic Map:** &copy; [OpenTopoMap](https://opentopomap.org/) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)) and &copy; OpenStreetMap contributors.
+- **Mapping Library:** [Leaflet](https://leafletjs.com/) (BSD-2-Clause).
+- **Video Previews:** External links to public YouTube videos.
+
+## Disclaimer
+This is a personal trip-planning tool and **not** an official Tignes or Val d'Isère piste map. Always follow live resort signage, piste/lift openings, weather warnings, and ski-patrol instructions on the mountain.

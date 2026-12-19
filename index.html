@@ -983,7 +983,12 @@
         zoomControl: true,
       });
 
-      // Local static resort tiles (IGN France Open Licence 2.0) + optional Live OpenTopoMap
+      // Permanent attribution for OpenStreetMap piste & lift overlay data (ODbL 1.0)
+      map.attributionControl.addAttribution(
+        'Pistes &amp; lifts &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)'
+      );
+
+      // Local static resort tiles (IGN France Licence Ouverte 2.0) + optional Live OpenTopoMap
       const basemaps = {
         ign: L.tileLayer('tiles/ign_topo/{z}/{x}/{y}.webp', {
           minZoom: 11,
@@ -992,7 +997,7 @@
           maxZoom: 18,
           bounds: RESORT_BOUNDS,
           errorTileUrl: TRANSPARENT_TILE,
-          attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> (Plan IGN v2, static tiles)',
+          attribution: '&copy; <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> Plan IGN v2 (Licence Ouverte 2.0)',
         }),
         sat: L.tileLayer('tiles/ign_sat/{z}/{x}/{y}.webp', {
           minZoom: 11,
@@ -1001,11 +1006,11 @@
           maxZoom: 18,
           bounds: RESORT_BOUNDS,
           errorTileUrl: TRANSPARENT_TILE,
-          attribution: '&copy; <a href="https://www.ign.fr/">IGN</a> (BD ORTHO, static tiles)',
+          attribution: '&copy; <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> BD ORTHO (Licence Ouverte 2.0)',
         }),
         topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
           maxZoom: 17,
-          attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap',
+          attribution: 'Map style: &copy; <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)',
         }),
       };
       let currentBasemap = basemaps.ign.addTo(map);
