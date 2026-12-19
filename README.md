@@ -5,7 +5,9 @@ Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac
 **Live map:** https://makolath.github.io/tignes-plan/
 
 ## Project Files
-- `index.html` — Standalone interactive map app (works on GitHub Pages or opened locally).
+- `index.html` & `styles.css` — Mobile-first interactive map app with peekable bottom sheet on phones, dual collapsible sidebars on desktop, and installable PWA support (**Add to Home Screen**).
+- `vendor/` — Locally bundled Leaflet CSS/JS (no CDN required offline).
+- `sw.js`, `manifest.webmanifest`, `icon-*.png` — Offline PWA service worker & app icons.
 - `plan.json` — Structured 6-day itinerary, segments, and toggle definitions.
 - `resort_geometries.json` — Resort piste and lift polylines extracted from OpenStreetMap.
 - `map_data.js` — Bundled data loaded by `index.html`.
