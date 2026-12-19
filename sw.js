@@ -1,9 +1,15 @@
-const CACHE_VERSION = 'tignes-map-v2';
+const CACHE_VERSION = 'tignes-map-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './map_data.js',
+  './js/config.js',
+  './js/state.js',
+  './js/map.js',
+  './js/gps.js',
+  './js/ui.js',
+  './js/main.js',
   './vendor/leaflet.css',
   './vendor/leaflet.js',
   './manifest.webmanifest',

@@ -1,0 +1,76 @@
+(function (App) {
+  'use strict';
+
+  App.STORAGE_KEY = 'tignes_plan_state_v1';
+  App.TRANSPARENT_TILE =
+    'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+  App.RESORT_BOUNDS = L.latLngBounds([45.408, 6.862], [45.515, 7.065]);
+  App.TIGNES_CENTER = L.latLng(45.4689, 6.9067);
+
+  App.TYPE_COLOR = {
+    green: '#16a34a',
+    blue: '#2563eb',
+    red: '#dc2626',
+    black: '#111827',
+    chairlift: '#9333ea',
+    gondola: '#ea580c',
+    funicular: '#ea580c',
+    town: '#0f172a',
+    peak: '#0f172a',
+  };
+
+  App.BG_DIFF_COLOR = {
+    novice: '#4ade80',
+    easy: '#60a5fa',
+    intermediate: '#f87171',
+    advanced: '#334155',
+    expert: '#334155',
+  };
+
+  App.HUBS = [
+    { id: 'Tignes 2100', label: 'Tignes Le Lac (Base)', isBase: true, coord: [45.4689, 6.9067] },
+    { id: 'Val Claret', label: 'Val Claret', coord: [45.4545, 6.8995] },
+    { id: 'La Daille', label: 'La Daille', coord: [45.4602, 6.9640] },
+    { id: "Val D'Isere", label: "Val d'Isère", coord: [45.4468, 6.9768] },
+    { id: 'Rocher De Bellevarde', label: 'Bellevarde (2827m)', coord: [45.4433, 6.9507] },
+    { id: 'Brevieres', label: 'Les Brévières (1550m)', coord: [45.5062, 6.9211] },
+    { id: 'Fornet', label: 'Le Fornet (1930m)', coord: [45.4504, 7.0116] },
+    { id: 'Grand Motte', label: 'Grande Motte (3456m)', coord: [45.4175, 6.8725] },
+  ];
+
+  App.isMobile = function () {
+    return window.innerWidth <= 960;
+  };
+
+  App.formatDist = function (m) {
+    if (m == null) return '';
+    return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
+  };
+
+  App.formatYtTime = function (url) {
+    if (!url) return '';
+    const m = url.match(/[?&]t=(\d+)/);
+    if (!m) return '';
+    const s = parseInt(m[1], 10);
+    return ` (${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')})`;
+  };
+
+  App.escapeHtml = function (str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  };
+
+  let toastTimer = null;
+  App.showToast = function (msg, ms = 3200) {
+    const el = document.getElementById('appToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  };
+})(window.TignesApp = window.TignesApp || {});

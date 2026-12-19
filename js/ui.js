@@ -1,0 +1,437 @@
+(function (App) {
+  'use strict';
+
+  App.syncToolbarStates = function () {
+    const state = App.state;
+    document.querySelectorAll('[data-basemap]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.basemap === state.basemap);
+    });
+    document.querySelectorAll('[data-action="toggleBg"]').forEach((b) => {
+      b.classList.toggle('active', state.showBg);
+    });
+    document.querySelectorAll('[data-action="toggleGhosts"]').forEach((b) => {
+      b.classList.toggle('active', state.showGhosts);
+    });
+    const gpsActive = state.gpsWatchId !== null;
+    document.querySelectorAll('[data-action="toggleGps"]').forEach((b) => {
+      b.classList.toggle('gps-active', gpsActive);
+    });
+    const deskGps = document.getElementById('desktopGpsBtn');
+    if (deskGps) deskGps.textContent = gpsActive ? '📍 GPS On' : '📍 GPS';
+    document.querySelectorAll('[data-action="recenterGps"]').forEach((b) => {
+      b.classList.toggle('hidden', !gpsActive || !state.lastGpsLatLng);
+    });
+  };
+
+  App.updatePlaybackUI = function () {
+    const state = App.state;
+    const bar = document.getElementById('playbackBar');
+    const status = document.getElementById('pbStatus');
+    const deskPlay = document.getElementById('desktopPlayBtn');
+    const mobileMini = document.getElementById('mobileStepMini');
+    const mobilePlay = mobileMini ? mobileMini.querySelector('[data-action="stepPlay"]') : null;
+
+    if (state.activeView === 'all') {
+      bar.style.display = 'none';
+      if (mobileMini) mobileMini.classList.add('hidden');
+      return;
+    }
+    bar.style.display = 'flex';
+    if (mobileMini) mobileMini.classList.remove('hidden');
+    if (deskPlay) deskPlay.textContent = state.playTimer ? '⏸ Pause' : '▶ Step';
+    if (mobilePlay) mobilePlay.textContent = state.playTimer ? '⏸' : '▶';
+
+    if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
+      const st = state.resolvedSteps[state.stepIndex];
+      status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
+    } else {
+      status.textContent = `${state.resolvedSteps.length} steps · Click route or Step`;
+    }
+  };
+
+  App.stopPlay = function () {
+    const state = App.state;
+    if (state.playTimer) {
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      App.updatePlaybackUI();
+    }
+  };
+
+  // Mobile Bottom Sheet
+  App.setMobileSheet = function (mode) {
+    const state = App.state;
+    state.mobileSheet = mode;
+    document.getElementById('appRoot').dataset.sheet = mode;
+    document
+      .getElementById('btnSheetOptions')
+      .classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'options');
+    document
+      .getElementById('btnSheetRoute')
+      .classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'route');
+  };
+
+  App.openSheetTab = function (tab) {
+    const state = App.state;
+    if (state.mobileSheet !== 'peek' && state.mobileSheetTab === tab) {
+      App.setMobileSheet('peek');
+      return;
+    }
+    state.mobileSheetTab = tab;
+    App.renderMobileSheetBody();
+    App.setMobileSheet('half');
+  };
+
+  App.initSheetDrag = function () {
+    const zone = document.getElementById('sheetHandleZone');
+    if (!zone) return;
+    let startY = null;
+    let moved = false;
+
+    zone.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.target.closest('button')) return;
+        startY = e.touches[0].clientY;
+        moved = false;
+      },
+      { passive: true }
+    );
+
+    zone.addEventListener(
+      'touchmove',
+      (e) => {
+        if (startY === null) return;
+        if (Math.abs(e.touches[0].clientY - startY) > 22) moved = true;
+      },
+      { passive: true }
+    );
+
+    zone.addEventListener(
+      'touchend',
+      (e) => {
+        if (startY === null) return;
+        const dy = e.changedTouches[0].clientY - startY;
+        startY = null;
+        const cur = App.state.mobileSheet;
+        if (!moved) {
+          const next = cur === 'peek' ? 'half' : cur === 'half' ? 'full' : 'peek';
+          App.renderMobileSheetBody();
+          App.setMobileSheet(next);
+          return;
+        }
+        if (dy < -30) {
+          App.renderMobileSheetBody();
+          App.setMobileSheet(cur === 'peek' ? 'half' : 'full');
+        } else if (dy > 30) {
+          App.setMobileSheet(cur === 'full' ? 'half' : 'peek');
+        }
+      },
+      { passive: true }
+    );
+  };
+
+  // Day Tabs
+  function buildDayTabsInto(container) {
+    container.innerHTML = '';
+    App.PLAN.days.forEach((d) => {
+      const btn = document.createElement('button');
+      btn.className = `day-tab ${App.state.activeView === d.id ? 'active' : ''}`;
+      btn.textContent = `D${d.dayNumber}`;
+      btn.title = `Day ${d.dayNumber}: ${d.title}`;
+      btn.onclick = () => App.selectView(d.id);
+      container.appendChild(btn);
+    });
+    const allBtn = document.createElement('button');
+    allBtn.className = `day-tab ${App.state.activeView === 'all' ? 'active' : ''}`;
+    allBtn.textContent = 'All';
+    allBtn.title = 'Overlay all 6 days';
+    allBtn.onclick = () => App.selectView('all');
+    container.appendChild(allBtn);
+  }
+
+  App.renderTabs = function () {
+    buildDayTabsInto(document.getElementById('desktopDayTabs'));
+    buildDayTabsInto(document.getElementById('mobileDayTabs'));
+  };
+
+  // Options Panel Builder
+  function buildOptionsInto(container) {
+    const state = App.state;
+    const esc = App.escapeHtml;
+    container.innerHTML = '';
+
+    if (state.activeView === 'all') {
+      container.innerHTML = `
+        <h2 class="day-title">All 6 Days Overview</h2>
+        <p class="day-subtitle">All 6 days are overlaid on the map using your selected alternatives. Pick any day to customize its route options.</p>
+        <div class="meta-pills">
+          <span class="meta-pill">🏂 120 / 120 non-drag pistes</span>
+          <span class="meta-pill">🚠 49 / 49 non-drag lifts</span>
+          <span class="meta-pill">🚫 0 T-bars / buttons</span>
+        </div>
+      `;
+      return;
+    }
+
+    const day = App.PLAN.days.find((d) => d.id === state.activeView);
+    const hero = document.createElement('div');
+    hero.innerHTML = `
+      <h2 class="day-title">Day ${day.dayNumber}: ${esc(day.title)}</h2>
+      <p class="day-subtitle">${esc(day.subtitle)}</p>
+      <div class="meta-pills">
+        <span class="meta-pill">☀️ ${esc(day.bestWeather)}</span>
+        <span class="meta-pill">⏱️ Free: ${esc(day.freeTime)}</span>
+      </div>
+    `;
+    container.appendChild(hero);
+
+    const tHeader = document.createElement('div');
+    tHeader.className = 'section-title';
+    tHeader.innerHTML =
+      '<span>Alternative Routes</span><button class="tool-btn" data-reset-day="1" style="font-size:10.5px;padding:3px 8px">Reset</button>';
+    container.appendChild(tHeader);
+
+    tHeader.querySelector('[data-reset-day]').onclick = () => {
+      day.toggles.forEach((t) => {
+        state.toggles[t.id] = t.default;
+      });
+      state.stepIndex = -1;
+      App.stopPlay();
+      App.persistState();
+      App.renderPanels();
+      App.renderMap(false);
+    };
+
+    day.toggles.forEach((t) => {
+      const card = document.createElement('div');
+      const catClass = `cat-${t.category || 'variant'}`;
+      const isOn = t.kind === 'boolean' ? !!state.toggles[t.id] : state.toggles[t.id] !== t.default;
+      card.className = `toggle-card ${catClass} ${isOn ? 'is-on' : ''}`;
+
+      const badgeClass = `tag-${t.category || 'variant'}`;
+      const badgeText = t.category || 'option';
+
+      if (t.kind === 'boolean') {
+        card.innerHTML = `
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${esc(t.label)}</div>
+              <div class="toggle-desc">${esc(t.description)}</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" ${state.toggles[t.id] ? 'checked' : ''} />
+              <span class="slider"></span>
+            </span>
+          </label>
+        `;
+        card.querySelector('input').addEventListener('change', (e) => {
+          state.toggles[t.id] = e.target.checked;
+          state.stepIndex = -1;
+          App.stopPlay();
+          App.persistState();
+          App.renderPanels();
+          App.renderMap(false);
+        });
+      } else {
+        card.innerHTML = `
+          <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${esc(t.label)}</div>
+          <div class="toggle-desc">${esc(t.description)}</div>
+          <div class="choice-list"></div>
+        `;
+        const list = card.querySelector('.choice-list');
+        const radioName = `${t.id}_${Math.random().toString(36).slice(2, 6)}`;
+        t.options.forEach((opt) => {
+          const sel = state.toggles[t.id] === opt.value;
+          const lbl = document.createElement('label');
+          lbl.className = `choice-opt ${sel ? 'selected' : ''}`;
+          lbl.innerHTML = `<input type="radio" name="${radioName}" value="${esc(opt.value)}" ${sel ? 'checked' : ''} /> <span>${esc(opt.label)}</span>`;
+          lbl.querySelector('input').addEventListener('change', () => {
+            state.toggles[t.id] = opt.value;
+            state.stepIndex = -1;
+            App.stopPlay();
+            App.persistState();
+            App.renderPanels();
+            App.renderMap(false);
+          });
+          list.appendChild(lbl);
+        });
+      }
+      container.appendChild(card);
+    });
+
+    if (day.tips && day.tips.length) {
+      const details = document.createElement('details');
+      details.className = 'tips-details';
+      details.innerHTML = `<summary>🏂 Snowboarder Tips (${day.tips.length})</summary><ul>${day.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      container.appendChild(details);
+    }
+  }
+
+  // Route List Panel Builder
+  function buildStepMetaHtml(st) {
+    if (st.kind === 'shuttle') {
+      return `<span>${App.formatDist(st.length_m)} · Free bus (~5–10 min)</span>`;
+    }
+    const parts = [];
+    if (st.is_partial && st.full_length_m > 0) {
+      parts.push(
+        `<strong>${App.formatDist(st.length_m)}</strong> / ${App.formatDist(st.full_length_m)} (${st.pct_ridden}%)`
+      );
+    } else if (st.length_m > 0) {
+      parts.push(`<strong>${App.formatDist(st.length_m)}</strong>`);
+    }
+    if (st.elev_start != null && st.elev_end != null) {
+      const sign = st.elev_delta > 0 ? '+' : '';
+      const grade = st.avg_grade_pct ? ` · ${st.avg_grade_pct}%` : '';
+      parts.push(`${st.elev_start}→${st.elev_end}m (${sign}${st.elev_delta}m${grade})`);
+    }
+    let pills = '';
+    if (st.kind === 'piste' && st.avg_grade_pct != null && st.avg_grade_pct < 7.0 && st.length_m >= 250) {
+      pills += '<span class="mini-pill mini-flat" title="Gentle/flat section — keep snowboard speed up!">flat</span>';
+    }
+    return `<span>${parts.join(' · ')}</span>${pills}`;
+  }
+
+  function buildRouteInto(container) {
+    const state = App.state;
+    const esc = App.escapeHtml;
+    container.innerHTML = '';
+
+    if (state.activeView === 'all') {
+      App.PLAN.days.forEach((d) => {
+        const res = App.resolveDay(d);
+        const card = document.createElement('div');
+        card.className = 'toggle-card';
+        card.style.cursor = 'pointer';
+        card.style.borderLeft = `4px solid ${d.color}`;
+        card.innerHTML = `
+          <div class="toggle-label">Day ${d.dayNumber}: ${esc(d.title)}</div>
+          <div class="toggle-desc">${esc(d.subtitle)}</div>
+          <div class="meta-pills" style="margin:6px 0 0">
+            <span class="meta-pill">🚠 ${res.stats.lifts} lifts</span>
+            <span class="meta-pill">🏂 ${res.stats.skiKm} km</span>
+            <span class="meta-pill">↓ ${res.stats.vertDrop.toLocaleString()}m</span>
+          </div>
+        `;
+        card.onclick = () => App.selectView(d.id);
+        container.appendChild(card);
+      });
+      return;
+    }
+
+    const day = App.PLAN.days.find((d) => d.id === state.activeView);
+    const resolved = App.resolveDay(day);
+
+    resolved.activeSegments.forEach((seg) => {
+      const grp = document.createElement('div');
+      grp.className = 'seg-group';
+      const tagHtml = seg.tag !== 'core' ? `<span class="tag-badge tag-${seg.tag}">${seg.tag}</span>` : '';
+      grp.innerHTML = `<div class="seg-header"><span>${esc(seg.label)}</span>${tagHtml}</div>`;
+
+      seg.steps.forEach((st) => {
+        const row = document.createElement('div');
+        row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
+        row.dataset.stepIdx = st.index;
+        const ytUrl = st.videoUrl || '';
+        const ytBadge = ytUrl
+          ? `<a class="yt-btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${App.formatYtTime(ytUrl)}: ${esc(st.videoTitle || st.name)}">▶</a>`
+          : '';
+        const partialBadge = st.is_partial
+          ? `<span class="mini-pill mini-partial" title="Riding ${st.pct_ridden}% of full piste">${st.pct_ridden}%</span>`
+          : '';
+        row.innerHTML = `
+          <span class="step-num">${st.index + 1}</span>
+          <div class="step-main">
+            <div class="step-top-row">
+              <span class="step-name">${esc(st.name)}</span>
+              ${partialBadge}
+              ${ytBadge}
+              <span class="step-type type-${st.type}">${st.type}</span>
+            </div>
+            <div class="step-meta">${buildStepMetaHtml(st)}</div>
+          </div>
+        `;
+        const ytEl = row.querySelector('.yt-btn');
+        if (ytEl) ytEl.addEventListener('click', (e) => e.stopPropagation());
+        row.onmouseenter = () => {
+          if (!App.isMobile()) App.highlightStepOnMap(st, false);
+        };
+        row.onmouseleave = () => {
+          if (!App.isMobile()) App.highlightCurrentStep(false);
+        };
+        row.onclick = () => {
+          App.stopPlay();
+          state.stepIndex = st.index;
+          if (App.isMobile()) App.setMobileSheet('peek');
+          App.highlightCurrentStep(true);
+          App.updatePlaybackUI();
+          const layer = App.stepLayerIndex.get(st.index);
+          if (layer) layer.openPopup();
+        };
+        grp.appendChild(row);
+      });
+      container.appendChild(grp);
+    });
+  }
+
+  App.renderMobileSheetBody = function () {
+    const body = document.getElementById('mobileSheetBody');
+    if (App.state.mobileSheetTab === 'options') {
+      buildOptionsInto(body);
+    } else {
+      buildRouteInto(body);
+    }
+  };
+
+  App.renderPanels = function () {
+    buildOptionsInto(document.getElementById('leftBody'));
+    buildRouteInto(document.getElementById('rightBody'));
+
+    const rightHeader = document.getElementById('rightHeader');
+    const sheetHeading = document.getElementById('sheetDayHeading');
+    const sheetStats = document.getElementById('sheetDayStats');
+
+    if (App.state.activeView === 'all') {
+      rightHeader.innerHTML = `
+        <div class="right-header-top">
+          <h2>6-Day Schedule</h2>
+          <span class="meta-pill">Click to open</span>
+        </div>
+      `;
+      sheetHeading.textContent = 'All 6 Days Overview';
+      sheetStats.textContent = '120 pistes · 49 lifts';
+    } else {
+      const day = App.PLAN.days.find((d) => d.id === App.state.activeView);
+      const resolved = App.resolveDay(day);
+      const { lifts, counts, skiKm, vertDrop } = resolved.stats;
+      rightHeader.innerHTML = `
+        <div class="right-header-top">
+          <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
+          <span class="meta-pill">🚠 ${lifts} · 🏂 ${skiKm} km</span>
+        </div>
+        <div class="diff-bar">
+          <span class="diff-chip">↓ ${vertDrop.toLocaleString()}m</span>
+          <span class="diff-chip"><span class="dot" style="background:#16a34a"></span>${counts.green}G</span>
+          <span class="diff-chip"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</span>
+          <span class="diff-chip"><span class="dot" style="background:#dc2626"></span>${counts.red}R</span>
+          <span class="diff-chip"><span class="dot" style="background:#111827"></span>${counts.black}K</span>
+        </div>
+      `;
+      sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
+      sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
+    }
+
+    App.renderMobileSheetBody();
+  };
+
+  App.selectView = function (viewId) {
+    App.stopPlay();
+    App.state.activeView = viewId;
+    App.state.stepIndex = -1;
+    App.persistState();
+    App.renderTabs();
+    App.renderPanels();
+    App.renderMap(true);
+  };
+})(window.TignesApp = window.TignesApp || {});

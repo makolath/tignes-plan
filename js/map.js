@@ -1,0 +1,419 @@
+(function (App) {
+  'use strict';
+
+  let map;
+  let basemaps;
+  let currentBasemap;
+  let bgLayer;
+  let ghostLayer;
+  let routeCasingLayer;
+  let routeLayer;
+  let arrowLayer;
+  let junctionLayer;
+  let hitLayer;
+  let highlightLayer;
+  let hubLayer;
+  let gpsLayer;
+
+  const stepLayerIndex = new Map();
+  App.stepLayerIndex = stepLayerIndex;
+
+  App.initMap = function () {
+    map = L.map('map', {
+      center: [45.458, 6.945],
+      zoom: 13,
+      minZoom: 11,
+      maxZoom: 18,
+      zoomControl: true,
+    });
+
+    map.attributionControl.addAttribution(
+      'Pistes &amp; lifts &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)'
+    );
+
+    basemaps = {
+      ign: L.tileLayer('tiles/ign_topo/{z}/{x}/{y}.webp', {
+        minZoom: 11,
+        minNativeZoom: 11,
+        maxNativeZoom: 15,
+        maxZoom: 18,
+        bounds: App.RESORT_BOUNDS,
+        errorTileUrl: App.TRANSPARENT_TILE,
+        attribution:
+          '&copy; <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> Plan IGN v2 (Licence Ouverte 2.0)',
+      }),
+      sat: L.tileLayer('tiles/ign_sat/{z}/{x}/{y}.webp', {
+        minZoom: 11,
+        minNativeZoom: 11,
+        maxNativeZoom: 15,
+        maxZoom: 18,
+        bounds: App.RESORT_BOUNDS,
+        errorTileUrl: App.TRANSPARENT_TILE,
+        attribution:
+          '&copy; <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> BD ORTHO (Licence Ouverte 2.0)',
+      }),
+      topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17,
+        attribution:
+          'Map style: &copy; <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)',
+      }),
+    };
+
+    currentBasemap = basemaps[App.state.basemap].addTo(map);
+
+    bgLayer = L.layerGroup().addTo(map);
+    ghostLayer = L.layerGroup().addTo(map);
+    routeCasingLayer = L.layerGroup().addTo(map);
+    routeLayer = L.layerGroup().addTo(map);
+    arrowLayer = L.layerGroup().addTo(map);
+    junctionLayer = L.layerGroup().addTo(map);
+    hitLayer = L.layerGroup().addTo(map);
+    highlightLayer = L.layerGroup().addTo(map);
+    hubLayer = L.layerGroup().addTo(map);
+    gpsLayer = L.layerGroup().addTo(map);
+
+    App.map = map;
+    App.gpsLayer = gpsLayer;
+  };
+
+  App.setBasemap = function (key) {
+    if (!basemaps || !basemaps[key]) return;
+    App.state.basemap = key;
+    map.removeLayer(currentBasemap);
+    currentBasemap = basemaps[key].addTo(map);
+  };
+
+  App.getFitPadding = function () {
+    const state = App.state;
+    if (App.isMobile()) {
+      const bottomPad = state.mobileSheet === 'half' ? Math.round(window.innerHeight * 0.5) : 132;
+      return { paddingTopLeft: [18, 70], paddingBottomRight: [56, bottomPad] };
+    }
+    return {
+      paddingTopLeft: [state.showLeftPanel ? 345 : 48, 96],
+      paddingBottomRight: [state.showRightPanel ? 345 : 48, 76],
+    };
+  };
+
+  App.buildBackgroundLayer = function () {
+    bgLayer.clearLayers();
+    if (!App.state.showBg) return;
+
+    App.GEOM.background.pistes.forEach((p) => {
+      L.polyline(p.geom, {
+        color: App.BG_DIFF_COLOR[p.diff] || '#94a3b8',
+        weight: 2,
+        opacity: 0.35,
+        interactive: false,
+      }).addTo(bgLayer);
+    });
+
+    App.GEOM.background.lifts.forEach((l) => {
+      L.polyline(l.geom, {
+        color: '#64748b',
+        weight: 1.5,
+        dashArray: '4 4',
+        opacity: 0.38,
+        interactive: false,
+      }).addTo(bgLayer);
+    });
+  };
+
+  App.buildHubMarkers = function () {
+    hubLayer.clearLayers();
+    App.HUBS.forEach((h) => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="hub-label ${h.isBase ? 'base' : ''}">${h.label}</div>`,
+        iconSize: [0, 0],
+        iconAnchor: [45, 10],
+      });
+      L.marker(h.coord, { icon, interactive: false, zIndexOffset: h.isBase ? 900 : 500 }).addTo(hubLayer);
+    });
+  };
+
+  function getBoundsForSteps(steps) {
+    const pts = [];
+    steps.forEach((st) => {
+      if (st.coords) st.coords.forEach((pt) => pts.push(pt));
+    });
+    return pts.length ? L.latLngBounds(pts) : null;
+  }
+
+  function getPointAndBearingAtFraction(coords, frac) {
+    if (!coords || coords.length < 2) return null;
+    let total = 0;
+    const lens = [];
+    const cosLat = Math.cos((Math.PI * 45.46) / 180);
+    for (let i = 0; i < coords.length - 1; i++) {
+      const dlat = (coords[i + 1][0] - coords[i][0]) * 111320;
+      const dlon = (coords[i + 1][1] - coords[i][1]) * 111320 * cosLat;
+      const d = Math.hypot(dlat, dlon);
+      lens.push(d);
+      total += d;
+    }
+    if (total < 1) return null;
+    const target = total * frac;
+    let acc = 0;
+    for (let i = 0; i < lens.length; i++) {
+      if (acc + lens[i] >= target || i === lens.length - 1) {
+        const t = lens[i] > 0 ? (target - acc) / lens[i] : 0;
+        const lat = coords[i][0] + (coords[i + 1][0] - coords[i][0]) * t;
+        const lon = coords[i][1] + (coords[i + 1][1] - coords[i][1]) * t;
+        const dy = (coords[i + 1][0] - coords[i][0]) * 111320;
+        const dx = (coords[i + 1][1] - coords[i][1]) * 111320 * cosLat;
+        const deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+        return { latlng: [lat, lon], deg };
+      }
+      acc += lens[i];
+    }
+    return null;
+  }
+
+  function addDirectionArrows(coords, color, lengthM) {
+    if (!coords || coords.length < 2 || lengthM < 180) return;
+    const fracs = lengthM > 1400 ? [0.33, 0.67] : [0.5];
+    fracs.forEach((f) => {
+      const res = getPointAndBearingAtFraction(coords, f);
+      if (!res) return;
+      const icon = L.divIcon({
+        className: 'route-arrow',
+        html: `<svg viewBox="0 0 16 16" style="transform:rotate(${res.deg.toFixed(1)}deg)"><path d="M8 2 L14 13 L8 10 L2 13 Z" fill="${color}" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      });
+      L.marker(res.latlng, { icon, interactive: false, zIndexOffset: 250 }).addTo(arrowLayer);
+    });
+  }
+
+  App.renderMap = function (fit = false) {
+    const state = App.state;
+    const PLAN = App.PLAN;
+    const esc = App.escapeHtml;
+
+    ghostLayer.clearLayers();
+    routeCasingLayer.clearLayers();
+    routeLayer.clearLayers();
+    arrowLayer.clearLayers();
+    junctionLayer.clearLayers();
+    hitLayer.clearLayers();
+    highlightLayer.clearLayers();
+    stepLayerIndex.clear();
+
+    if (state.activeView === 'all') {
+      const allSteps = [];
+      PLAN.days.forEach((day) => {
+        const res = App.resolveDay(day);
+        res.steps.forEach((st) => {
+          allSteps.push(st);
+          if (!st.coords || st.coords.length < 2) return;
+          const isLift = st.kind === 'lift' || st.kind === 'lift_download' || st.kind === 'shuttle';
+          L.polyline(st.coords, { color: '#ffffff', weight: isLift ? 5 : 6, opacity: 0.75, interactive: false }).addTo(routeCasingLayer);
+          L.polyline(st.coords, {
+            color: day.color,
+            weight: isLift ? 2.5 : 3.8,
+            dashArray: isLift ? '6 5' : null,
+            opacity: 0.9,
+            interactive: false,
+          }).addTo(routeLayer);
+          const hit = L.polyline(st.coords, { color: day.color, weight: 18, opacity: 0 }).addTo(hitLayer);
+          hit.bindTooltip(`<strong>Day ${day.dayNumber}:</strong> ${esc(st.name)} (${esc(st.type)})`, { sticky: true });
+        });
+      });
+      if (fit) {
+        const b = getBoundsForSteps(allSteps);
+        if (b) map.fitBounds(b, App.getFitPadding());
+      }
+      App.updatePlaybackUI();
+      return;
+    }
+
+    const day = PLAN.days.find((d) => d.id === state.activeView);
+    const resolved = App.resolveDay(day);
+    state.resolvedSteps = resolved.steps;
+
+    // 1. Inactive alternative ghosts
+    if (state.showGhosts) {
+      resolved.inactiveSegments.forEach((seg) => {
+        seg.steps.forEach((st) => {
+          if (!st.coords || st.coords.length < 2) return;
+          const gl = L.polyline(st.coords, {
+            color: seg.tag === 'black' ? '#111827' : '#64748b',
+            weight: 3,
+            dashArray: '4 7',
+            opacity: 0.42,
+          }).addTo(ghostLayer);
+          gl.bindTooltip(`<em>Inactive option (${esc(seg.label)}):</em> ${esc(st.name)} [${esc(st.type)}]`, { sticky: true });
+        });
+      });
+    }
+
+    // 2. Active sliced OSM route steps + flow arrows + turn-off junctions
+    resolved.steps.forEach((st, idx) => {
+      if (!st.coords || st.coords.length < 2) return;
+      const isShuttle = st.kind === 'shuttle';
+      const isDownload = st.kind === 'lift_download';
+      const isLift = st.kind === 'lift' || isDownload;
+      const color = isShuttle || isDownload ? '#0d9488' : (App.TYPE_COLOR[st.type] || '#2563eb');
+      const dash = isShuttle ? '8 8' : (isLift ? '8 6' : null);
+
+      L.polyline(st.coords, {
+        color: '#ffffff',
+        weight: isLift || isShuttle ? 6 : 8,
+        opacity: 0.92,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(routeCasingLayer);
+
+      L.polyline(st.coords, {
+        color,
+        weight: isLift || isShuttle ? 3.2 : 4.8,
+        dashArray: dash,
+        opacity: 0.98,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(routeLayer);
+
+      addDirectionArrows(st.coords, color, st.length_m || 0);
+
+      if (st.junction_end && idx < resolved.steps.length - 1) {
+        const nxt = resolved.steps[idx + 1];
+        if (st.is_partial || (st.kind === 'piste' && nxt.kind === 'piste')) {
+          const nxtColor = nxt.kind === 'shuttle' ? '#0d9488' : (App.TYPE_COLOR[nxt.type] || '#2563eb');
+          L.circleMarker(st.junction_end, {
+            radius: st.is_partial ? 5 : 3.8,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: nxtColor,
+            fillOpacity: 1,
+            interactive: false,
+          }).addTo(junctionLayer);
+        }
+      }
+
+      const ytUrl = st.videoUrl || '';
+      const ytTitle = st.videoTitle || '';
+      const ytTime = App.formatYtTime(ytUrl);
+      const videoLine = ytUrl
+        ? `<div>
+            <a class="popup-yt-link" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">▶ Watch Video${ytTime}</a>
+            ${ytTitle ? `<div class="popup-yt-title">${esc(ytTitle)}</div>` : ''}
+          </div>`
+        : '';
+
+      const lenKm = (st.length_m / 1000).toFixed(2);
+      const fullKm = (st.full_length_m / 1000).toFixed(2);
+      const lenLine = st.is_partial
+        ? `<strong>Section:</strong> ${lenKm} km of ${fullKm} km (${st.pct_ridden}%)`
+        : `<strong>Length:</strong> ${lenKm} km`;
+      const elevLine =
+        st.elev_start != null && st.elev_end != null
+          ? `<strong>Elevation:</strong> ${st.elev_start}m → ${st.elev_end}m (${st.elev_delta > 0 ? '+' : ''}${st.elev_delta}m${st.avg_grade_pct ? ` · ${st.avg_grade_pct}% avg` : ''})`
+          : '';
+
+      const popupHtml = `<div style="min-width:210px;max-width:270px">
+        <div style="font-weight:800;font-size:13.5px">${esc(st.name)}${st.is_partial ? ' <span style="font-size:10.5px;color:#2563eb">(partial)</span>' : ''}</div>
+        <div style="margin-top:3px;font-size:11.5px;color:#475569">
+          <strong>Step #${idx + 1}</strong> · ${esc(st.type)} · ${esc(st.segmentLabel)}
+        </div>
+        <div style="margin-top:4px;font-size:11.5px;color:#0f172a;line-height:1.45">
+          ${lenLine}${elevLine ? '<br/>' + elevLine : ''}
+        </div>
+        ${videoLine}
+      </div>`;
+
+      // Wide 22px invisible touch hitbox for effortless mobile tapping
+      const hit = L.polyline(st.coords, {
+        color,
+        weight: 22,
+        opacity: 0,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(hitLayer);
+
+      hit.bindPopup(popupHtml);
+      if (!App.isMobile()) {
+        const partialTag = st.is_partial ? ` · ${st.pct_ridden}% (${lenKm}km)` : ` · ${lenKm}km`;
+        hit.bindTooltip(`#${idx + 1} ${esc(st.name)} (${esc(st.type)}${partialTag})`, { sticky: true });
+      }
+
+      stepLayerIndex.set(idx, hit);
+    });
+
+    if (fit) {
+      const b = getBoundsForSteps(resolved.steps);
+      if (b) map.fitBounds(b, App.getFitPadding());
+    }
+
+    if (state.stepIndex >= resolved.steps.length) state.stepIndex = -1;
+    App.highlightCurrentStep(false);
+    App.updatePlaybackUI();
+  };
+
+  App.highlightStepOnMap = function (st, panTo = false) {
+    highlightLayer.clearLayers();
+    if (!st || !st.coords || st.coords.length < 2) return;
+    const isLift = st.kind === 'lift' || st.kind === 'lift_download' || st.kind === 'shuttle';
+    const color =
+      st.kind === 'shuttle' || st.kind === 'lift_download'
+        ? '#0d9488'
+        : (App.TYPE_COLOR[st.type] || '#2563eb');
+
+    L.polyline(st.coords, {
+      color: '#facc15',
+      weight: 13,
+      opacity: 0.88,
+      lineCap: 'round',
+      interactive: false,
+    }).addTo(highlightLayer);
+    L.polyline(st.coords, {
+      color,
+      weight: isLift ? 3.5 : 5,
+      dashArray: isLift ? '8 6' : null,
+      opacity: 1,
+      interactive: false,
+    }).addTo(highlightLayer);
+
+    if (st.junction_start) {
+      L.circleMarker(st.junction_start, {
+        radius: 6,
+        color: '#ffffff',
+        weight: 2.5,
+        fillColor: '#16a34a',
+        fillOpacity: 1,
+        interactive: false,
+      }).addTo(highlightLayer);
+    }
+    if (st.junction_end) {
+      L.circleMarker(st.junction_end, {
+        radius: 6.5,
+        color: '#ffffff',
+        weight: 2.5,
+        fillColor: '#f59e0b',
+        fillOpacity: 1,
+        interactive: false,
+      }).addTo(highlightLayer);
+    }
+
+    if (panTo) {
+      map.fitBounds(L.latLngBounds(st.coords), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+    }
+  };
+
+  App.highlightCurrentStep = function (panTo = true) {
+    const state = App.state;
+    document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
+    if (state.stepIndex < 0 || state.stepIndex >= state.resolvedSteps.length) {
+      highlightLayer.clearLayers();
+      return;
+    }
+    const st = state.resolvedSteps[state.stepIndex];
+    App.highlightStepOnMap(st, panTo);
+    document.querySelectorAll(`.step-item[data-step-idx="${state.stepIndex}"]`).forEach((el) => {
+      el.classList.add('active-step');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  };
+})(window.TignesApp = window.TignesApp || {});
