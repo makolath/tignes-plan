@@ -23,11 +23,11 @@
   };
 
   App.BG_DIFF_COLOR = {
-    novice: '#4ade80',
-    easy: '#60a5fa',
-    intermediate: '#f87171',
-    advanced: '#334155',
-    expert: '#334155',
+    novice: '#16a34a',
+    easy: '#2563eb',
+    intermediate: '#dc2626',
+    advanced: '#1e293b',
+    expert: '#0f172a',
   };
 
   App.HUBS = [

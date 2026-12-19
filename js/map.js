@@ -115,23 +115,54 @@
     bgLayer.clearLayers();
     if (!App.state.showBg || !App.GEOM) return;
 
+    const esc = App.escapeHtml;
+    /** @type {Record<string, string>} */
+    const diffLabel = {
+      novice: 'Green',
+      easy: 'Blue',
+      intermediate: 'Red',
+      advanced: 'Black',
+      expert: 'Black',
+    };
+
     App.GEOM.background.pistes.forEach((p) => {
+      const color = App.BG_DIFF_COLOR[p.diff] || '#64748b';
       L.polyline(p.geom, {
-        color: App.BG_DIFF_COLOR[p.diff] || '#94a3b8',
-        weight: 2,
-        opacity: 0.35,
+        color: '#ffffff',
+        weight: 4.5,
+        opacity: 0.52,
+        lineCap: 'round',
         interactive: false,
       }).addTo(bgLayer);
+
+      const line = L.polyline(p.geom, {
+        color,
+        weight: 2.8,
+        opacity: 0.72,
+        lineCap: 'round',
+      }).addTo(bgLayer);
+
+      const title = p.name || 'Unnamed piste';
+      const label = `${esc(title)} (${diffLabel[p.diff] || esc(p.diff)})`;
+      line.bindPopup(`<div style="font-size:12px"><strong>${esc(title)}</strong><br/>${diffLabel[p.diff] || esc(p.diff)} piste <span style="color:#64748b">(not in current route)</span></div>`);
+      if (!App.isMobile()) {
+        line.bindTooltip(label, { sticky: true });
+      }
     });
 
     App.GEOM.background.lifts.forEach((l) => {
-      L.polyline(l.geom, {
-        color: '#64748b',
-        weight: 1.5,
-        dashArray: '4 4',
-        opacity: 0.38,
-        interactive: false,
+      const line = L.polyline(l.geom, {
+        color: '#475569',
+        weight: 2.1,
+        dashArray: '5 5',
+        opacity: 0.68,
       }).addTo(bgLayer);
+      const title = l.name || 'Ski lift';
+      const kind = String(l.kind || 'lift').replace(/_/g, ' ');
+      line.bindPopup(`<div style="font-size:12px"><strong>${esc(title)}</strong><br/>${esc(kind)}</div>`);
+      if (!App.isMobile()) {
+        line.bindTooltip(`${esc(title)} (${esc(kind)})`, { sticky: true });
+      }
     });
   };
 
@@ -291,8 +322,8 @@
 
       L.polyline(st.coords, {
         color: '#ffffff',
-        weight: isLift || isShuttle ? 6 : 8,
-        opacity: 0.92,
+        weight: isLift || isShuttle ? 7 : 9.5,
+        opacity: 0.96,
         lineCap: 'round',
         lineJoin: 'round',
         interactive: false,
@@ -300,9 +331,9 @@
 
       L.polyline(st.coords, {
         color,
-        weight: isLift || isShuttle ? 3.2 : 4.8,
+        weight: isLift || isShuttle ? 3.5 : 5.5,
         dashArray: dash,
-        opacity: 0.98,
+        opacity: 1,
         lineCap: 'round',
         lineJoin: 'round',
         interactive: false,
