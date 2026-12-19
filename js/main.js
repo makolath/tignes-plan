@@ -1,3 +1,5 @@
+// @ts-check
+/** @param {TignesAppNamespace} App */
 (function (App) {
   'use strict';
 
@@ -24,33 +26,41 @@
   const btnMobileLayers = document.getElementById('btnMobileLayers');
 
   function closeLayersPopover() {
-    layersPopover.classList.remove('open');
-    btnMobileLayers.classList.remove('active');
+    if (layersPopover) layersPopover.classList.remove('open');
+    if (btnMobileLayers) btnMobileLayers.classList.remove('active');
   }
 
-  btnMobileLayers.onclick = (e) => {
-    e.stopPropagation();
-    const isOpen = layersPopover.classList.toggle('open');
-    btnMobileLayers.classList.toggle('active', isOpen);
-  };
+  if (btnMobileLayers && layersPopover) {
+    btnMobileLayers.onclick = (e) => {
+      e.stopPropagation();
+      const isOpen = layersPopover.classList.toggle('open');
+      btnMobileLayers.classList.toggle('active', isOpen);
+    };
 
-  document.addEventListener('click', (e) => {
-    if (!layersPopover.contains(e.target) && e.target !== btnMobileLayers) {
-      closeLayersPopover();
-    }
-  });
+    document.addEventListener('click', (e) => {
+      const target = /** @type {Node | null} */ (e.target);
+      if (target && !layersPopover.contains(target) && target !== btnMobileLayers) {
+        closeLayersPopover();
+      }
+    });
+  }
 
   // Basemap buttons (desktop + mobile popover)
-  document.querySelectorAll('[data-basemap]').forEach((btn) => {
+  document.querySelectorAll('[data-basemap]').forEach((el) => {
+    const btn = /** @type {HTMLElement} */ (el);
     btn.onclick = () => {
-      App.setBasemap(btn.dataset.basemap);
-      App.persistState();
-      App.syncToolbarStates();
+      const bm = btn.dataset.basemap;
+      if (bm === 'ign' || bm === 'sat' || bm === 'topo') {
+        App.setBasemap(bm);
+        App.persistState();
+        App.syncToolbarStates();
+      }
     };
   });
 
   // Shared action buttons
-  document.querySelectorAll('[data-action]').forEach((btn) => {
+  document.querySelectorAll('[data-action]').forEach((el) => {
+    const btn = /** @type {HTMLElement} */ (el);
     btn.onclick = () => {
       const act = btn.dataset.action;
       if (act === 'toggleBg') {
@@ -85,7 +95,7 @@
         App.highlightCurrentStep(true);
         App.updatePlaybackUI();
       } else if (act === 'stepPlay') {
-        if (state.playTimer) {
+        if (state.playTimer !== null) {
           App.stopPlay();
           return;
         }
@@ -104,30 +114,43 @@
   });
 
   // Mobile sheet tabs
-  document.querySelectorAll('[data-sheet-tab]').forEach((btn) => {
-    btn.onclick = () => App.openSheetTab(btn.dataset.sheetTab);
+  document.querySelectorAll('[data-sheet-tab]').forEach((el) => {
+    const btn = /** @type {HTMLElement} */ (el);
+    btn.onclick = () => {
+      const tab = btn.dataset.sheetTab;
+      if (tab === 'options' || tab === 'route') App.openSheetTab(tab);
+    };
   });
 
   // Desktop sidebar collapse arrows (zero map jump)
-  document.getElementById('btnToggleLeft').onclick = (e) => {
-    state.showLeftPanel = !state.showLeftPanel;
-    document.getElementById('leftPanel').classList.toggle('collapsed', !state.showLeftPanel);
-    document.getElementById('appRoot').classList.toggle('left-collapsed', !state.showLeftPanel);
-    e.currentTarget.innerHTML = state.showLeftPanel ? '&#9664;' : '&#9654;';
-    e.currentTarget.title = state.showLeftPanel
-      ? 'Hide Days & Alternatives sidebar'
-      : 'Show Days & Alternatives sidebar';
-  };
+  const btnToggleLeft = document.getElementById('btnToggleLeft');
+  const leftPanel = document.getElementById('leftPanel');
+  const appRoot = document.getElementById('appRoot');
+  if (btnToggleLeft && leftPanel && appRoot) {
+    btnToggleLeft.onclick = () => {
+      state.showLeftPanel = !state.showLeftPanel;
+      leftPanel.classList.toggle('collapsed', !state.showLeftPanel);
+      appRoot.classList.toggle('left-collapsed', !state.showLeftPanel);
+      btnToggleLeft.innerHTML = state.showLeftPanel ? '&#9664;' : '&#9654;';
+      btnToggleLeft.title = state.showLeftPanel
+        ? 'Hide Days & Alternatives sidebar'
+        : 'Show Days & Alternatives sidebar';
+    };
+  }
 
-  document.getElementById('btnToggleRight').onclick = (e) => {
-    state.showRightPanel = !state.showRightPanel;
-    document.getElementById('rightPanel').classList.toggle('collapsed', !state.showRightPanel);
-    document.getElementById('appRoot').classList.toggle('right-collapsed', !state.showRightPanel);
-    e.currentTarget.innerHTML = state.showRightPanel ? '&#9654;' : '&#9664;';
-    e.currentTarget.title = state.showRightPanel
-      ? 'Hide Route List sidebar'
-      : 'Show Route List sidebar';
-  };
+  const btnToggleRight = document.getElementById('btnToggleRight');
+  const rightPanel = document.getElementById('rightPanel');
+  if (btnToggleRight && rightPanel && appRoot) {
+    btnToggleRight.onclick = () => {
+      state.showRightPanel = !state.showRightPanel;
+      rightPanel.classList.toggle('collapsed', !state.showRightPanel);
+      appRoot.classList.toggle('right-collapsed', !state.showRightPanel);
+      btnToggleRight.innerHTML = state.showRightPanel ? '&#9654;' : '&#9664;';
+      btnToggleRight.title = state.showRightPanel
+        ? 'Hide Route List sidebar'
+        : 'Show Route List sidebar';
+    };
+  }
 
   // Boot UI & Map
   App.syncToolbarStates();
@@ -137,4 +160,4 @@
   App.renderPanels();
   App.setMobileSheet('peek');
   App.renderMap(true);
-})(window.TignesApp = window.TignesApp || {});
+})(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));

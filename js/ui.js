@@ -1,9 +1,12 @@
+// @ts-check
+/** @param {TignesAppNamespace} App */
 (function (App) {
   'use strict';
 
   App.syncToolbarStates = function () {
     const state = App.state;
-    document.querySelectorAll('[data-basemap]').forEach((b) => {
+    document.querySelectorAll('[data-basemap]').forEach((el) => {
+      const b = /** @type {HTMLElement} */ (el);
       b.classList.toggle('active', b.dataset.basemap === state.basemap);
     });
     document.querySelectorAll('[data-action="toggleBg"]').forEach((b) => {
@@ -32,26 +35,28 @@
     const mobilePlay = mobileMini ? mobileMini.querySelector('[data-action="stepPlay"]') : null;
 
     if (state.activeView === 'all') {
-      bar.style.display = 'none';
+      if (bar) bar.style.display = 'none';
       if (mobileMini) mobileMini.classList.add('hidden');
       return;
     }
-    bar.style.display = 'flex';
+    if (bar) bar.style.display = 'flex';
     if (mobileMini) mobileMini.classList.remove('hidden');
     if (deskPlay) deskPlay.textContent = state.playTimer ? '⏸ Pause' : '▶ Step';
     if (mobilePlay) mobilePlay.textContent = state.playTimer ? '⏸' : '▶';
 
-    if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
-      const st = state.resolvedSteps[state.stepIndex];
-      status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
-    } else {
-      status.textContent = `${state.resolvedSteps.length} steps · Click route or Step`;
+    if (status) {
+      if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
+        const st = state.resolvedSteps[state.stepIndex];
+        status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
+      } else {
+        status.textContent = `${state.resolvedSteps.length} steps · Click route or Step`;
+      }
     }
   };
 
   App.stopPlay = function () {
     const state = App.state;
-    if (state.playTimer) {
+    if (state.playTimer !== null) {
       clearInterval(state.playTimer);
       state.playTimer = null;
       App.updatePlaybackUI();
@@ -62,13 +67,12 @@
   App.setMobileSheet = function (mode) {
     const state = App.state;
     state.mobileSheet = mode;
-    document.getElementById('appRoot').dataset.sheet = mode;
-    document
-      .getElementById('btnSheetOptions')
-      .classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'options');
-    document
-      .getElementById('btnSheetRoute')
-      .classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'route');
+    const root = document.getElementById('appRoot');
+    if (root) root.dataset.sheet = mode;
+    const optBtn = document.getElementById('btnSheetOptions');
+    const routeBtn = document.getElementById('btnSheetRoute');
+    if (optBtn) optBtn.classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'options');
+    if (routeBtn) routeBtn.classList.toggle('active', mode !== 'peek' && state.mobileSheetTab === 'route');
   };
 
   App.openSheetTab = function (tab) {
@@ -85,13 +89,15 @@
   App.initSheetDrag = function () {
     const zone = document.getElementById('sheetHandleZone');
     if (!zone) return;
+    /** @type {number | null} */
     let startY = null;
     let moved = false;
 
     zone.addEventListener(
       'touchstart',
       (e) => {
-        if (e.target.closest('button')) return;
+        const target = /** @type {HTMLElement | null} */ (e.target);
+        if (target && target.closest('button')) return;
         startY = e.touches[0].clientY;
         moved = false;
       },
@@ -131,8 +137,9 @@
     );
   };
 
-  // Day Tabs
+  /** @param {HTMLElement | null} container */
   function buildDayTabsInto(container) {
+    if (!container || !App.PLAN) return;
     container.innerHTML = '';
     App.PLAN.days.forEach((d) => {
       const btn = document.createElement('button');
@@ -155,8 +162,9 @@
     buildDayTabsInto(document.getElementById('mobileDayTabs'));
   };
 
-  // Options Panel Builder
+  /** @param {HTMLElement | null} container */
   function buildOptionsInto(container) {
+    if (!container || !App.PLAN) return;
     const state = App.state;
     const esc = App.escapeHtml;
     container.innerHTML = '';
@@ -174,7 +182,9 @@
       return;
     }
 
-    const day = App.PLAN.days.find((d) => d.id === state.activeView);
+    const day = App.PLAN.days.find((d) => d.id === state.activeView) || App.PLAN.days[0];
+    if (!day) return;
+
     const hero = document.createElement('div');
     hero.innerHTML = `
       <h2 class="day-title">Day ${day.dayNumber}: ${esc(day.title)}</h2>
@@ -192,17 +202,21 @@
       '<span>Alternative Routes</span><button class="tool-btn" data-reset-day="1" style="font-size:10.5px;padding:3px 8px">Reset</button>';
     container.appendChild(tHeader);
 
-    tHeader.querySelector('[data-reset-day]').onclick = () => {
-      day.toggles.forEach((t) => {
-        state.toggles[t.id] = t.default;
-      });
-      state.stepIndex = -1;
-      App.stopPlay();
-      App.persistState();
-      App.renderPanels();
-      App.renderMap(false);
-    };
+    const resetBtn = /** @type {HTMLButtonElement | null} */ (tHeader.querySelector('[data-reset-day]'));
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        day.toggles.forEach((t) => {
+          state.toggles[t.id] = t.default;
+        });
+        state.stepIndex = -1;
+        App.stopPlay();
+        App.persistState();
+        App.renderPanels();
+        App.renderMap(false);
+      };
+    }
 
+    const scopePrefix = container.id || 'panel';
     day.toggles.forEach((t) => {
       const card = document.createElement('div');
       const catClass = `cat-${t.category || 'variant'}`;
@@ -225,14 +239,18 @@
             </span>
           </label>
         `;
-        card.querySelector('input').addEventListener('change', (e) => {
-          state.toggles[t.id] = e.target.checked;
-          state.stepIndex = -1;
-          App.stopPlay();
-          App.persistState();
-          App.renderPanels();
-          App.renderMap(false);
-        });
+        const checkbox = /** @type {HTMLInputElement | null} */ (card.querySelector('input'));
+        if (checkbox) {
+          checkbox.addEventListener('change', (e) => {
+            const input = /** @type {HTMLInputElement} */ (e.target);
+            state.toggles[t.id] = input.checked;
+            state.stepIndex = -1;
+            App.stopPlay();
+            App.persistState();
+            App.renderPanels();
+            App.renderMap(false);
+          });
+        }
       } else {
         card.innerHTML = `
           <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${esc(t.label)}</div>
@@ -240,21 +258,24 @@
           <div class="choice-list"></div>
         `;
         const list = card.querySelector('.choice-list');
-        const radioName = `${t.id}_${Math.random().toString(36).slice(2, 6)}`;
-        t.options.forEach((opt) => {
+        const radioName = `${scopePrefix}_${t.id}`;
+        (t.options || []).forEach((opt) => {
           const sel = state.toggles[t.id] === opt.value;
           const lbl = document.createElement('label');
           lbl.className = `choice-opt ${sel ? 'selected' : ''}`;
-          lbl.innerHTML = `<input type="radio" name="${radioName}" value="${esc(opt.value)}" ${sel ? 'checked' : ''} /> <span>${esc(opt.label)}</span>`;
-          lbl.querySelector('input').addEventListener('change', () => {
-            state.toggles[t.id] = opt.value;
-            state.stepIndex = -1;
-            App.stopPlay();
-            App.persistState();
-            App.renderPanels();
-            App.renderMap(false);
-          });
-          list.appendChild(lbl);
+          lbl.innerHTML = `<input type="radio" name="${esc(radioName)}" value="${esc(opt.value)}" ${sel ? 'checked' : ''} /> <span>${esc(opt.label)}</span>`;
+          const radio = /** @type {HTMLInputElement | null} */ (lbl.querySelector('input'));
+          if (radio) {
+            radio.addEventListener('change', () => {
+              state.toggles[t.id] = opt.value;
+              state.stepIndex = -1;
+              App.stopPlay();
+              App.persistState();
+              App.renderPanels();
+              App.renderMap(false);
+            });
+          }
+          if (list) list.appendChild(lbl);
         });
       }
       container.appendChild(card);
@@ -268,7 +289,7 @@
     }
   }
 
-  // Route List Panel Builder
+  /** @param {IndexedRoutedStep} st */
   function buildStepMetaHtml(st) {
     if (st.kind === 'shuttle') {
       return `<span>${App.formatDist(st.length_m)} · Free bus (~5–10 min)</span>`;
@@ -281,7 +302,7 @@
     } else if (st.length_m > 0) {
       parts.push(`<strong>${App.formatDist(st.length_m)}</strong>`);
     }
-    if (st.elev_start != null && st.elev_end != null) {
+    if (st.elev_start != null && st.elev_end != null && st.elev_delta != null) {
       const sign = st.elev_delta > 0 ? '+' : '';
       const grade = st.avg_grade_pct ? ` · ${st.avg_grade_pct}%` : '';
       parts.push(`${st.elev_start}→${st.elev_end}m (${sign}${st.elev_delta}m${grade})`);
@@ -293,7 +314,9 @@
     return `<span>${parts.join(' · ')}</span>${pills}`;
   }
 
+  /** @param {HTMLElement | null} container */
   function buildRouteInto(container) {
+    if (!container || !App.PLAN) return;
     const state = App.state;
     const esc = App.escapeHtml;
     container.innerHTML = '';
@@ -320,7 +343,8 @@
       return;
     }
 
-    const day = App.PLAN.days.find((d) => d.id === state.activeView);
+    const day = App.PLAN.days.find((d) => d.id === state.activeView) || App.PLAN.days[0];
+    if (!day) return;
     const resolved = App.resolveDay(day);
 
     resolved.activeSegments.forEach((seg) => {
@@ -332,7 +356,7 @@
       seg.steps.forEach((st) => {
         const row = document.createElement('div');
         row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
-        row.dataset.stepIdx = st.index;
+        row.dataset.stepIdx = String(st.index);
         const ytUrl = st.videoUrl || '';
         const ytBadge = ytUrl
           ? `<a class="yt-btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${App.formatYtTime(ytUrl)}: ${esc(st.videoTitle || st.name)}">▶</a>`
@@ -340,6 +364,9 @@
         const partialBadge = st.is_partial
           ? `<span class="mini-pill mini-partial" title="Riding ${st.pct_ridden}% of full piste">${st.pct_ridden}%</span>`
           : '';
+        const badgeTypeClass = st.kind === 'lift_download' ? 'lift_download' : st.type;
+        const badgeTypeLabel = st.kind === 'lift_download' ? 'download' : st.type;
+
         row.innerHTML = `
           <span class="step-num">${st.index + 1}</span>
           <div class="step-main">
@@ -347,7 +374,7 @@
               <span class="step-name">${esc(st.name)}</span>
               ${partialBadge}
               ${ytBadge}
-              <span class="step-type type-${st.type}">${st.type}</span>
+              <span class="step-type type-${esc(badgeTypeClass)}">${esc(badgeTypeLabel)}</span>
             </div>
             <div class="step-meta">${buildStepMetaHtml(st)}</div>
           </div>
@@ -385,6 +412,7 @@
   };
 
   App.renderPanels = function () {
+    if (!App.PLAN) return;
     buildOptionsInto(document.getElementById('leftBody'));
     buildRouteInto(document.getElementById('rightBody'));
 
@@ -393,33 +421,38 @@
     const sheetStats = document.getElementById('sheetDayStats');
 
     if (App.state.activeView === 'all') {
-      rightHeader.innerHTML = `
-        <div class="right-header-top">
-          <h2>6-Day Schedule</h2>
-          <span class="meta-pill">Click to open</span>
-        </div>
-      `;
-      sheetHeading.textContent = 'All 6 Days Overview';
-      sheetStats.textContent = '120 pistes · 49 lifts';
+      if (rightHeader) {
+        rightHeader.innerHTML = `
+          <div class="right-header-top">
+            <h2>6-Day Schedule</h2>
+            <span class="meta-pill">Click to open</span>
+          </div>
+        `;
+      }
+      if (sheetHeading) sheetHeading.textContent = 'All 6 Days Overview';
+      if (sheetStats) sheetStats.textContent = '120 pistes · 49 lifts';
     } else {
-      const day = App.PLAN.days.find((d) => d.id === App.state.activeView);
+      const day = App.PLAN.days.find((d) => d.id === App.state.activeView) || App.PLAN.days[0];
+      if (!day) return;
       const resolved = App.resolveDay(day);
       const { lifts, counts, skiKm, vertDrop } = resolved.stats;
-      rightHeader.innerHTML = `
-        <div class="right-header-top">
-          <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
-          <span class="meta-pill">🚠 ${lifts} · 🏂 ${skiKm} km</span>
-        </div>
-        <div class="diff-bar">
-          <span class="diff-chip">↓ ${vertDrop.toLocaleString()}m</span>
-          <span class="diff-chip"><span class="dot" style="background:#16a34a"></span>${counts.green}G</span>
-          <span class="diff-chip"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</span>
-          <span class="diff-chip"><span class="dot" style="background:#dc2626"></span>${counts.red}R</span>
-          <span class="diff-chip"><span class="dot" style="background:#111827"></span>${counts.black}K</span>
-        </div>
-      `;
-      sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
-      sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
+      if (rightHeader) {
+        rightHeader.innerHTML = `
+          <div class="right-header-top">
+            <h2>Day ${day.dayNumber} Route (${resolved.steps.length})</h2>
+            <span class="meta-pill">🚠 ${lifts} · 🏂 ${skiKm} km</span>
+          </div>
+          <div class="diff-bar">
+            <span class="diff-chip">↓ ${vertDrop.toLocaleString()}m</span>
+            <span class="diff-chip"><span class="dot" style="background:#16a34a"></span>${counts.green}G</span>
+            <span class="diff-chip"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</span>
+            <span class="diff-chip"><span class="dot" style="background:#dc2626"></span>${counts.red}R</span>
+            <span class="diff-chip"><span class="dot" style="background:#111827"></span>${counts.black}K</span>
+          </div>
+        `;
+      }
+      if (sheetHeading) sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
+      if (sheetStats) sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
     }
 
     App.renderMobileSheetBody();
@@ -434,4 +467,4 @@
     App.renderPanels();
     App.renderMap(true);
   };
-})(window.TignesApp = window.TignesApp || {});
+})(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));

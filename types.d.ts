@@ -1,0 +1,271 @@
+// Type definitions for Tignes & Val d'Isere 6-Day Snowboard Route Planner
+// Enables full TypeScript checking (// @ts-check & tsc --noEmit) with zero build step.
+
+declare namespace L {
+  type LatLngTuple = [number, number];
+  type LatLngExpression = LatLngTuple | LatLng;
+
+  interface LatLng {
+    lat: number;
+    lng: number;
+    distanceTo(other: LatLngExpression): number;
+  }
+
+  interface LatLngBounds {
+    pad(bufferRatio: number): LatLngBounds;
+  }
+
+  interface Layer {
+    addTo(map: Map | LayerGroup): this;
+    bindPopup(content: string): this;
+    bindTooltip(content: string, options?: { sticky?: boolean }): this;
+    openPopup(): this;
+    setPopupContent(content: string): this;
+  }
+
+  interface Polyline extends Layer {}
+
+  interface CircleMarker extends Layer {
+    setLatLng(latlng: LatLngExpression): this;
+    setRadius(radius: number): this;
+  }
+
+  interface Marker extends Layer {
+    setLatLng(latlng: LatLngExpression): this;
+  }
+
+  interface TileLayer extends Layer {}
+
+  interface LayerGroup {
+    addTo(map: Map): this;
+    clearLayers(): this;
+  }
+
+  interface AttributionControl {
+    addAttribution(text: string): this;
+  }
+
+  interface Map {
+    attributionControl: AttributionControl;
+    removeLayer(layer: Layer): this;
+    fitBounds(
+      bounds: LatLngBounds,
+      options?: {
+        paddingTopLeft?: [number, number];
+        paddingBottomRight?: [number, number];
+        maxZoom?: number;
+        animate?: boolean;
+      }
+    ): this;
+    setView(center: LatLngExpression, zoom?: number, options?: { animate?: boolean }): this;
+    getZoom(): number;
+  }
+
+  function map(id: string, options?: Record<string, unknown>): Map;
+  function tileLayer(urlTemplate: string, options?: Record<string, unknown>): TileLayer;
+  function layerGroup(): LayerGroup;
+  function polyline(latlngs: LatLngExpression[], options?: Record<string, unknown>): Polyline;
+  function circle(latlng: LatLngExpression, options?: Record<string, unknown>): CircleMarker;
+  function circleMarker(latlng: LatLngExpression, options?: Record<string, unknown>): CircleMarker;
+  function marker(latlng: LatLngExpression, options?: Record<string, unknown>): Marker;
+  function divIcon(options: Record<string, unknown>): unknown;
+  function latLng(lat: number, lng: number): LatLng;
+  function latLngBounds(
+    southWestOrPoints: LatLngExpression | LatLngExpression[],
+    northEast?: LatLngExpression
+  ): LatLngBounds;
+}
+
+interface ToggleOption {
+  value: string;
+  label: string;
+}
+
+interface ToggleDef {
+  id: string;
+  label: string;
+  kind: 'boolean' | 'choice';
+  category?: 'black' | 'bonus' | 'variant' | 'return';
+  default: boolean | string;
+  description: string;
+  options?: ToggleOption[];
+}
+
+interface RoutedStep {
+  name: string;
+  kind: 'piste' | 'lift' | 'lift_download' | 'shuttle';
+  type: string;
+  length_m: number;
+  full_length_m: number;
+  pct_ridden: number;
+  is_partial: boolean;
+  elev_start: number | null;
+  elev_end: number | null;
+  elev_delta: number | null;
+  avg_grade_pct: number | null;
+  coords: L.LatLngTuple[];
+  junction_start: L.LatLngTuple | null;
+  junction_end: L.LatLngTuple | null;
+  videoUrl: string;
+  videoTitle: string;
+  autoBridged?: boolean;
+}
+
+interface IndexedRoutedStep extends RoutedStep {
+  index: number;
+  segmentLabel: string;
+  segmentTag: string;
+}
+
+interface RoutedSegment {
+  label: string;
+  tag: string;
+  steps: RoutedStep[];
+}
+
+interface IndexedRoutedSegment {
+  label: string;
+  tag: string;
+  steps: IndexedRoutedStep[];
+}
+
+interface DayPlan {
+  id: string;
+  dayNumber: number;
+  title: string;
+  subtitle: string;
+  bestWeather: string;
+  freeTime: string;
+  color: string;
+  tips: string[];
+  toggles: ToggleDef[];
+  routedCombos: Record<string, string[]>;
+}
+
+interface PlanData {
+  meta: Record<string, unknown>;
+  days: DayPlan[];
+  routedSegments: Record<string, RoutedSegment>;
+}
+
+interface BackgroundPiste {
+  name: string;
+  diff: string;
+  geom: L.LatLngTuple[];
+}
+
+interface BackgroundLift {
+  name: string;
+  kind: string;
+  geom: L.LatLngTuple[];
+}
+
+interface GeomData {
+  background: {
+    pistes: BackgroundPiste[];
+    lifts: BackgroundLift[];
+  };
+  hubs?: Record<string, { point: L.LatLngTuple }>;
+}
+
+interface HubDef {
+  id: string;
+  label: string;
+  isBase?: boolean;
+  coord: L.LatLngTuple;
+}
+
+interface DayStats {
+  lifts: number;
+  totalPistes: number;
+  counts: { green: number; blue: number; red: number; black: number };
+  skiKm: string;
+  vertDrop: number;
+}
+
+interface ResolvedDay {
+  activeSegments: IndexedRoutedSegment[];
+  inactiveSegments: RoutedSegment[];
+  steps: IndexedRoutedStep[];
+  stats: DayStats;
+}
+
+interface AppState {
+  activeView: string;
+  basemap: 'ign' | 'sat' | 'topo';
+  toggles: Record<string, boolean | string>;
+  showBg: boolean;
+  showGhosts: boolean;
+  showLeftPanel: boolean;
+  showRightPanel: boolean;
+  mobileSheet: 'peek' | 'half' | 'full';
+  mobileSheetTab: 'options' | 'route';
+  stepIndex: number;
+  playTimer: ReturnType<typeof setInterval> | null;
+  resolvedSteps: IndexedRoutedStep[];
+  gpsWatchId: number | null;
+  gpsCenteredOnce: boolean;
+  lastGpsLatLng: L.LatLng | null;
+}
+
+interface TignesAppNamespace {
+  STORAGE_KEY: string;
+  TRANSPARENT_TILE: string;
+  RESORT_BOUNDS: L.LatLngBounds;
+  TIGNES_CENTER: L.LatLng;
+  TYPE_COLOR: Record<string, string>;
+  BG_DIFF_COLOR: Record<string, string>;
+  HUBS: HubDef[];
+
+  PLAN: PlanData | undefined;
+  GEOM: GeomData | undefined;
+  DEFAULT_TOGGLES: Record<string, boolean | string>;
+  TOGGLE_DEFS: Record<string, ToggleDef>;
+  state: AppState;
+
+  map: L.Map;
+  gpsLayer: L.LayerGroup;
+  stepLayerIndex: Map<number, L.Polyline>;
+
+  isMobile(): boolean;
+  formatDist(m: number | null | undefined): string;
+  formatYtTime(url: string | null | undefined): string;
+  escapeHtml(str: unknown): string;
+  showToast(msg: string, ms?: number): void;
+
+  loadSavedState(): void;
+  persistState(): void;
+  getComboKey(day: DayPlan): string;
+  resolveDay(day: DayPlan): ResolvedDay;
+  shareCurrentPlan(): Promise<void>;
+
+  initMap(): void;
+  setBasemap(key: 'ign' | 'sat' | 'topo'): void;
+  getFitPadding(): { paddingTopLeft: [number, number]; paddingBottomRight: [number, number] };
+  buildBackgroundLayer(): void;
+  buildHubMarkers(): void;
+  renderMap(fit?: boolean): void;
+  highlightStepOnMap(st: IndexedRoutedStep | undefined, panTo?: boolean): void;
+  highlightCurrentStep(panTo?: boolean): void;
+
+  stopGps(silent?: boolean): void;
+  recenterOnGps(): void;
+  toggleGps(): void;
+
+  syncToolbarStates(): void;
+  updatePlaybackUI(): void;
+  stopPlay(): void;
+  setMobileSheet(mode: 'peek' | 'half' | 'full'): void;
+  openSheetTab(tab: 'options' | 'route'): void;
+  initSheetDrag(): void;
+  renderTabs(): void;
+  renderMobileSheetBody(): void;
+  renderPanels(): void;
+  selectView(viewId: string): void;
+}
+
+interface Window {
+  TIGNES_PLAN?: PlanData;
+  TIGNES_GEOM?: GeomData;
+  TignesApp: TignesAppNamespace;
+}

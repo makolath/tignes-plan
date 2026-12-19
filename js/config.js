@@ -1,3 +1,5 @@
+// @ts-check
+/** @param {TignesAppNamespace} App */
 (function (App) {
   'use strict';
 
@@ -64,13 +66,14 @@
       .replace(/"/g, '&quot;');
   };
 
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let toastTimer = null;
   App.showToast = function (msg, ms = 3200) {
     const el = document.getElementById('appToast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
-    clearTimeout(toastTimer);
+    if (toastTimer !== null) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), ms);
   };
-})(window.TignesApp = window.TignesApp || {});
+})(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));

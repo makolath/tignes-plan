@@ -403,7 +403,8 @@ body {
 .mini-partial { background: #e0f2fe; color: #0369a1; }
 .mini-flat { background: #fef3c7; color: #92400e; }
 
-.type-shuttle { background: #ccfbf1; color: #115e59; }
+.type-shuttle,
+.type-lift_download { background: #ccfbf1; color: #115e59; }
 
 .step-type {
   font-size: 10px;

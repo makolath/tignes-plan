@@ -1,9 +1,17 @@
+// @ts-check
+/** @param {TignesAppNamespace} App */
 (function (App) {
   'use strict';
 
+  /** @type {L.Marker | null} */
   let gpsMarker = null;
+  /** @type {L.CircleMarker | null} */
   let gpsCircle = null;
 
+  /**
+   * @param {number} acc
+   * @param {number | null} alt
+   */
   function formatGpsPopup(acc, alt) {
     const altHtml =
       typeof alt === 'number' && !Number.isNaN(alt)
@@ -57,7 +65,7 @@
         state.lastGpsLatLng = latlng;
 
         const popupHtml = formatGpsPopup(acc, alt);
-        if (!gpsMarker) {
+        if (!gpsMarker || !gpsCircle) {
           gpsCircle = L.circle(latlng, {
             radius: pos.coords.accuracy || 20,
             color: '#2563eb',
@@ -101,6 +109,7 @@
       },
       (err) => {
         App.stopGps(true);
+        /** @type {Record<number, string>} */
         const reasons = {
           1: 'Location permission denied — enable GPS in browser settings',
           2: 'GPS position unavailable right now',
@@ -112,4 +121,4 @@
     );
     App.syncToolbarStates();
   };
-})(window.TignesApp = window.TignesApp || {});
+})(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));

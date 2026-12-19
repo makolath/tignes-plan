@@ -1,3 +1,5 @@
+// @ts-check
+/** @param {TignesAppNamespace} App */
 (function (App) {
   'use strict';
 
@@ -6,8 +8,11 @@
   App.PLAN = PLAN;
   App.GEOM = GEOM;
 
+  /** @type {Record<string, boolean | string>} */
   const DEFAULT_TOGGLES = {};
+  /** @type {Record<string, ToggleDef>} */
   const TOGGLE_DEFS = {};
+
   if (PLAN && PLAN.days) {
     PLAN.days.forEach((d) => {
       d.toggles.forEach((t) => {
@@ -28,8 +33,8 @@
     showGhosts: true,
     showLeftPanel: true,
     showRightPanel: true,
-    mobileSheet: 'peek',       // 'peek' | 'half' | 'full'
-    mobileSheetTab: 'options', // 'options' | 'route'
+    mobileSheet: 'peek',
+    mobileSheetTab: 'options',
     stepIndex: -1,
     playTimer: null,
     resolvedSteps: [],
@@ -49,14 +54,21 @@
         if (saved.activeView === 'all' || PLAN.days.some((d) => d.id === saved.activeView)) {
           state.activeView = saved.activeView;
         }
-        if (saved.basemap && ['ign', 'sat', 'topo'].includes(saved.basemap)) {
+        if (saved.basemap === 'ign' || saved.basemap === 'sat' || saved.basemap === 'topo') {
           state.basemap = saved.basemap;
         }
         if (typeof saved.showBg === 'boolean') state.showBg = saved.showBg;
         if (typeof saved.showGhosts === 'boolean') state.showGhosts = saved.showGhosts;
         if (saved.toggles && typeof saved.toggles === 'object') {
           Object.keys(DEFAULT_TOGGLES).forEach((k) => {
-            if (k in saved.toggles) state.toggles[k] = saved.toggles[k];
+            if (!(k in saved.toggles)) return;
+            const def = TOGGLE_DEFS[k];
+            const val = saved.toggles[k];
+            if (def.kind === 'boolean' && typeof val === 'boolean') {
+              state.toggles[k] = val;
+            } else if (def.kind === 'choice' && def.options && def.options.some((o) => o.value === val)) {
+              state.toggles[k] = val;
+            }
           });
         }
       }
@@ -83,6 +95,7 @@
   };
 
   App.persistState = function () {
+    if (!PLAN) return;
     const state = App.state;
     try {
       localStorage.setItem(
@@ -105,7 +118,7 @@
         if (state.toggles[t.id] !== t.default) {
           params.set(
             t.id,
-            t.kind === 'boolean' ? (state.toggles[t.id] ? '1' : '0') : state.toggles[t.id]
+            t.kind === 'boolean' ? (state.toggles[t.id] ? '1' : '0') : String(state.toggles[t.id])
           );
         }
       });
@@ -116,14 +129,32 @@
   };
 
   App.getComboKey = function (day) {
-    return day.toggles.map((t) => `${t.id}=${App.state.toggles[t.id]}`).join('|');
+    return day.toggles.map((t) => `${t.id}=${String(App.state.toggles[t.id])}`).join('|');
   };
 
+  /**
+   * Resolve active & inactive segments for a day, with safe fallback to default toggles
+   * if a stored combination key is ever missing after future plan edits.
+   * @param {DayPlan} day
+   * @returns {ResolvedDay}
+   */
   App.resolveDay = function (day) {
+    if (!PLAN) {
+      return {
+        activeSegments: [],
+        inactiveSegments: [],
+        steps: [],
+        stats: { lifts: 0, totalPistes: 0, counts: { green: 0, blue: 0, red: 0, black: 0 }, skiKm: '0.0', vertDrop: 0 },
+      };
+    }
+
     const key = App.getComboKey(day);
-    const segIds = (day.routedCombos && day.routedCombos[key]) || [];
+    const defKey = day.toggles.map((t) => `${t.id}=${String(t.default)}`).join('|');
+    const segIds =
+      (day.routedCombos && (day.routedCombos[key] || day.routedCombos[defKey])) || [];
     const activeIdSet = new Set(segIds);
 
+    /** @type {Set<string>} */
     const inactiveIdSet = new Set();
     if (day.routedCombos) {
       Object.values(day.routedCombos).forEach((ids) => {
@@ -136,7 +167,9 @@
       .map((sid) => PLAN.routedSegments[sid])
       .filter(Boolean);
 
+    /** @type {IndexedRoutedSegment[]} */
     const activeSegments = [];
+    /** @type {IndexedRoutedStep[]} */
     const steps = [];
     let lifts = 0;
     let skiMeters = 0;
@@ -146,8 +179,10 @@
     segIds.forEach((sid) => {
       const seg = PLAN.routedSegments[sid];
       if (!seg) return;
+      /** @type {IndexedRoutedStep[]} */
       const segSteps = [];
       seg.steps.forEach((rawStep) => {
+        /** @type {IndexedRoutedStep} */
         const stepObj = {
           ...rawStep,
           index: steps.length,
@@ -161,10 +196,12 @@
           lifts++;
         } else if (rawStep.kind === 'piste') {
           skiMeters += rawStep.length_m || 0;
-          if (rawStep.elev_delta && rawStep.elev_delta < 0) {
+          if (rawStep.elev_delta != null && rawStep.elev_delta < 0) {
             vertDrop += Math.abs(rawStep.elev_delta);
           }
-          if (counts[rawStep.type] !== undefined) counts[rawStep.type]++;
+          if (rawStep.type === 'green' || rawStep.type === 'blue' || rawStep.type === 'red' || rawStep.type === 'black') {
+            counts[rawStep.type]++;
+          }
         }
       });
       if (segSteps.length) {
@@ -188,6 +225,7 @@
   };
 
   App.shareCurrentPlan = async function () {
+    if (!PLAN) return;
     App.persistState();
     const url = window.location.href;
     const day = PLAN.days.find((d) => d.id === App.state.activeView);
@@ -207,4 +245,4 @@
       App.showToast('Copy the URL from your browser address bar');
     }
   };
-})(window.TignesApp = window.TignesApp || {});
+})(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));

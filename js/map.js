@@ -1,20 +1,36 @@
+// @ts-check
+/** @param {TignesAppNamespace} App */
 (function (App) {
   'use strict';
 
+  /** @type {L.Map} */
   let map;
+  /** @type {Record<'ign' | 'sat' | 'topo', L.TileLayer>} */
   let basemaps;
+  /** @type {L.TileLayer} */
   let currentBasemap;
+  /** @type {L.LayerGroup} */
   let bgLayer;
+  /** @type {L.LayerGroup} */
   let ghostLayer;
+  /** @type {L.LayerGroup} */
   let routeCasingLayer;
+  /** @type {L.LayerGroup} */
   let routeLayer;
+  /** @type {L.LayerGroup} */
   let arrowLayer;
+  /** @type {L.LayerGroup} */
   let junctionLayer;
+  /** @type {L.LayerGroup} */
   let hitLayer;
+  /** @type {L.LayerGroup} */
   let highlightLayer;
+  /** @type {L.LayerGroup} */
   let hubLayer;
+  /** @type {L.LayerGroup} */
   let gpsLayer;
 
+  /** @type {Map<number, L.Polyline>} */
   const stepLayerIndex = new Map();
   App.stepLayerIndex = stepLayerIndex;
 
@@ -97,7 +113,7 @@
 
   App.buildBackgroundLayer = function () {
     bgLayer.clearLayers();
-    if (!App.state.showBg) return;
+    if (!App.state.showBg || !App.GEOM) return;
 
     App.GEOM.background.pistes.forEach((p) => {
       L.polyline(p.geom, {
@@ -132,7 +148,9 @@
     });
   };
 
+  /** @param {IndexedRoutedStep[]} steps */
   function getBoundsForSteps(steps) {
+    /** @type {L.LatLngTuple[]} */
     const pts = [];
     steps.forEach((st) => {
       if (st.coords) st.coords.forEach((pt) => pts.push(pt));
@@ -140,9 +158,15 @@
     return pts.length ? L.latLngBounds(pts) : null;
   }
 
+  /**
+   * @param {L.LatLngTuple[]} coords
+   * @param {number} frac
+   * @returns {{ latlng: L.LatLngTuple; deg: number } | null}
+   */
   function getPointAndBearingAtFraction(coords, frac) {
     if (!coords || coords.length < 2) return null;
     let total = 0;
+    /** @type {number[]} */
     const lens = [];
     const cosLat = Math.cos((Math.PI * 45.46) / 180);
     for (let i = 0; i < coords.length - 1; i++) {
@@ -170,6 +194,11 @@
     return null;
   }
 
+  /**
+   * @param {L.LatLngTuple[]} coords
+   * @param {string} color
+   * @param {number} lengthM
+   */
   function addDirectionArrows(coords, color, lengthM) {
     if (!coords || coords.length < 2 || lengthM < 180) return;
     const fracs = lengthM > 1400 ? [0.33, 0.67] : [0.5];
@@ -189,6 +218,7 @@
   App.renderMap = function (fit = false) {
     const state = App.state;
     const PLAN = App.PLAN;
+    if (!PLAN) return;
     const esc = App.escapeHtml;
 
     ghostLayer.clearLayers();
@@ -201,6 +231,7 @@
     stepLayerIndex.clear();
 
     if (state.activeView === 'all') {
+      /** @type {IndexedRoutedStep[]} */
       const allSteps = [];
       PLAN.days.forEach((day) => {
         const res = App.resolveDay(day);
@@ -228,7 +259,8 @@
       return;
     }
 
-    const day = PLAN.days.find((d) => d.id === state.activeView);
+    const day = PLAN.days.find((d) => d.id === state.activeView) || PLAN.days[0];
+    if (!day) return;
     const resolved = App.resolveDay(day);
     state.resolvedSteps = resolved.steps;
 
@@ -309,7 +341,7 @@
         ? `<strong>Section:</strong> ${lenKm} km of ${fullKm} km (${st.pct_ridden}%)`
         : `<strong>Length:</strong> ${lenKm} km`;
       const elevLine =
-        st.elev_start != null && st.elev_end != null
+        st.elev_start != null && st.elev_end != null && st.elev_delta != null
           ? `<strong>Elevation:</strong> ${st.elev_start}m → ${st.elev_end}m (${st.elev_delta > 0 ? '+' : ''}${st.elev_delta}m${st.avg_grade_pct ? ` · ${st.avg_grade_pct}% avg` : ''})`
           : '';
 
@@ -416,4 +448,4 @@
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   };
-})(window.TignesApp = window.TignesApp || {});
+})(window.TignesApp = /** @type {TignesAppNamespace} */ (window.TignesApp || {}));
