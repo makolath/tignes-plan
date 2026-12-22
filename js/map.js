@@ -29,6 +29,8 @@
   let hubLayer;
   /** @type {L.LayerGroup} */
   let gpsLayer;
+  /** @type {L.Renderer} */
+  let bgRenderer;
 
   /** @type {Map<number, L.Polyline>} */
   const stepLayerIndex = new Map();
@@ -76,6 +78,7 @@
     };
 
     currentBasemap = basemaps[App.state.basemap].addTo(map);
+    bgRenderer = L.canvas({ padding: 0.5, tolerance: 12 });
 
     bgLayer = L.layerGroup().addTo(map);
     ghostLayer = L.layerGroup().addTo(map);
@@ -100,6 +103,27 @@
         App.updatePlaybackUI();
       }
     });
+
+    // Delegated click handler for interactive buttons inside Leaflet popups
+    const mapEl = document.getElementById('map');
+    if (mapEl) {
+      mapEl.addEventListener('click', (e) => {
+        const target = /** @type {HTMLElement | null} */ (e.target);
+        if (!target) return;
+        const jumpStepBtn = /** @type {HTMLElement | null} */ (target.closest('[data-jump-step]'));
+        if (jumpStepBtn) {
+          e.stopPropagation();
+          const idx = parseInt(jumpStepBtn.dataset.jumpStep || '', 10);
+          if (!Number.isNaN(idx)) App.focusStep(idx, true);
+          return;
+        }
+        const jumpDayBtn = /** @type {HTMLElement | null} */ (target.closest('[data-jump-day]'));
+        if (jumpDayBtn && jumpDayBtn.dataset.jumpDay) {
+          e.stopPropagation();
+          App.selectView(jumpDayBtn.dataset.jumpDay);
+        }
+      });
+    }
   };
 
   App.setBasemap = function (key) {
@@ -138,6 +162,7 @@
     App.GEOM.background.pistes.forEach((p) => {
       const color = App.BG_DIFF_COLOR[p.diff] || '#64748b';
       L.polyline(p.geom, {
+        renderer: bgRenderer,
         color: '#ffffff',
         weight: 4.5,
         opacity: 0.52,
@@ -146,6 +171,7 @@
       }).addTo(bgLayer);
 
       const line = L.polyline(p.geom, {
+        renderer: bgRenderer,
         color,
         weight: 2.8,
         opacity: 0.72,
@@ -161,17 +187,23 @@
     });
 
     App.GEOM.background.lifts.forEach((l) => {
+      const rawKind = String(l.kind || 'lift').toLowerCase();
+      const isDrag = App.DRAG_LIFT_KINDS.has(rawKind);
       const line = L.polyline(l.geom, {
-        color: '#475569',
-        weight: 2.1,
-        dashArray: '5 5',
-        opacity: 0.68,
+        renderer: bgRenderer,
+        color: isDrag ? '#b45309' : '#475569',
+        weight: isDrag ? 2.3 : 2.1,
+        dashArray: isDrag ? '3 5' : '5 5',
+        opacity: isDrag ? 0.8 : 0.68,
       }).addTo(bgLayer);
       const title = l.name || 'Ski lift';
-      const kind = String(l.kind || 'lift').replace(/_/g, ' ');
-      line.bindPopup(`<div style="font-size:12px"><strong>${esc(title)}</strong><br/>${esc(kind)}</div>`);
+      const kind = rawKind.replace(/_/g, ' ');
+      const dragBadge = isDrag
+        ? `<div class="popup-drag-warn">⚠️ Drag lift (${esc(kind)}) — avoid on snowboard</div>`
+        : `${esc(kind)}`;
+      line.bindPopup(`<div style="font-size:12px"><strong>${esc(title)}</strong><br/>${dragBadge}</div>`);
       if (!App.isMobile()) {
-        line.bindTooltip(`${esc(title)} (${esc(kind)})`, { sticky: true });
+        line.bindTooltip(isDrag ? `⚠️ ${esc(title)} (${esc(kind)} — drag lift)` : `${esc(title)} (${esc(kind)})`, { sticky: true });
       }
     });
   };
@@ -288,8 +320,18 @@
             opacity: 0.9,
             interactive: false,
           }).addTo(routeLayer);
-          const hit = L.polyline(st.coords, { color: day.color, weight: 18, opacity: 0 }).addTo(hitLayer);
-          hit.bindTooltip(`<strong>Day ${day.dayNumber}:</strong> ${esc(st.name)} (${esc(st.type)})`, { sticky: true });
+          const hit = L.polyline(st.coords, {
+            color: day.color,
+            weight: 18,
+            opacity: 0,
+            bubblingMouseEvents: false,
+          }).addTo(hitLayer);
+          hit.bindPopup(
+            `<div style="font-size:12px"><strong>Day ${day.dayNumber}: ${esc(st.name)}</strong> (${esc(st.type)})<div style="margin-top:6px"><button class="popup-day-btn" data-jump-day="${esc(day.id)}">Open Day ${day.dayNumber}</button></div></div>`
+          );
+          if (!App.isMobile()) {
+            hit.bindTooltip(`<strong>Day ${day.dayNumber}:</strong> ${esc(st.name)} (${esc(st.type)})`, { sticky: true });
+          }
         });
       });
       if (fit) {
@@ -320,6 +362,16 @@
         });
       });
     }
+
+    // Index repeated occurrences of the same piste/lift within the day
+    /** @type {Map<string, number[]>} */
+    const occurrencesByKey = new Map();
+    resolved.steps.forEach((st, idx) => {
+      const k = `${st.kind}|${st.name}`;
+      const arr = occurrencesByKey.get(k);
+      if (arr) arr.push(idx);
+      else occurrencesByKey.set(k, [idx]);
+    });
 
     // 2. Active sliced OSM route steps + flow arrows + turn-off junctions
     resolved.steps.forEach((st, idx) => {
@@ -386,6 +438,12 @@
           ? `<strong>Elevation:</strong> ${st.elev_start}m → ${st.elev_end}m (${st.elev_delta > 0 ? '+' : ''}${st.elev_delta}m${st.avg_grade_pct ? ` · ${st.avg_grade_pct}% avg` : ''})`
           : '';
 
+      const occ = occurrencesByKey.get(`${st.kind}|${st.name}`) || [idx];
+      const otherOcc = occ.filter((i) => i !== idx);
+      const alsoLine = otherOcc.length
+        ? `<div class="popup-also">Also ridden: ${otherOcc.map((i) => `<button class="popup-jump-btn" data-jump-step="${i}">Step #${i + 1}</button>`).join(' ')}</div>`
+        : '';
+
       const popupHtml = `<div style="min-width:210px;max-width:270px">
         <div style="font-weight:800;font-size:13.5px">${esc(st.name)}${st.is_partial ? ' <span style="font-size:10.5px;color:#2563eb">(partial)</span>' : ''}</div>
         <div style="margin-top:3px;font-size:11.5px;color:#475569">
@@ -394,28 +452,34 @@
         <div style="margin-top:4px;font-size:11.5px;color:#0f172a;line-height:1.45">
           ${lenLine}${elevLine ? '<br/>' + elevLine : ''}
         </div>
+        ${alsoLine}
         ${videoLine}
       </div>`;
 
-      // Wide 22px invisible touch hitbox for effortless mobile tapping
+      // Wide 22px invisible touch hitbox with bubblingMouseEvents:false so map.on('click') doesn't undo selection
       const hit = L.polyline(st.coords, {
         color,
         weight: 22,
         opacity: 0,
         lineCap: 'round',
         lineJoin: 'round',
+        bubblingMouseEvents: false,
       }).addTo(hitLayer);
 
       hit.bindPopup(popupHtml);
-      hit.on('click', () => {
-        App.stopPlay();
-        state.stepIndex = idx;
-        App.highlightCurrentStep(false);
-        App.updatePlaybackUI();
+      hit.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        let targetIdx = idx;
+        if (occ.length > 1) {
+          const curPos = occ.indexOf(state.stepIndex);
+          targetIdx = curPos === -1 ? occ[0] : occ[(curPos + 1) % occ.length];
+        }
+        App.focusStep(targetIdx, false, targetIdx !== idx ? e.latlng : false);
       });
       if (!App.isMobile()) {
         const partialTag = st.is_partial ? ` · ${st.pct_ridden}% (${lenKm}km)` : ` · ${lenKm}km`;
-        hit.bindTooltip(`#${idx + 1} ${esc(st.name)} (${esc(st.type)}${partialTag})`, { sticky: true });
+        const stepTag = occ.length > 1 ? occ.map((i) => `#${i + 1}`).join('/') : `#${idx + 1}`;
+        hit.bindTooltip(`${stepTag} ${esc(st.name)} (${esc(st.type)}${partialTag})`, { sticky: true });
       }
 
       stepLayerIndex.set(idx, hit);
@@ -479,6 +543,92 @@
     if (panTo) {
       map.fitBounds(L.latLngBounds(st.coords), { ...App.getFitPadding(), maxZoom: 15, animate: true });
     }
+  };
+
+  App.focusStep = function (idx, panTo = true, openPopupAt) {
+    const state = App.state;
+    if (idx < 0 || idx >= state.resolvedSteps.length) return;
+    App.stopPlay();
+    state.stepIndex = idx;
+    App.highlightCurrentStep(panTo);
+    App.updatePlaybackUI();
+    if (openPopupAt === false) return;
+    const layer = stepLayerIndex.get(idx);
+    if (layer) {
+      if (openPopupAt) {
+        setTimeout(() => layer.openPopup(openPopupAt), 0);
+      } else {
+        layer.openPopup();
+      }
+    }
+  };
+
+  App.focusSearchFeature = function (feature) {
+    if (!feature || !feature.coords || feature.coords.length < 2) return;
+    const state = App.state;
+    const esc = App.escapeHtml;
+    App.stopPlay();
+
+    // If the searched piste/lift is on today's active route, focus that route step directly!
+    if (state.activeView !== 'all') {
+      const matchIdx = state.resolvedSteps.findIndex(
+        (st) =>
+          st.name.toLowerCase() === feature.name.toLowerCase() &&
+          ((feature.kind === 'lift' && (st.kind === 'lift' || st.kind === 'lift_download')) ||
+            (feature.kind === 'piste' && st.kind === 'piste'))
+      );
+      if (matchIdx >= 0) {
+        App.focusStep(matchIdx, true);
+        return;
+      }
+    }
+
+    // Otherwise highlight the feature geometry on the map and show a rich popup with Day jump buttons
+    state.stepIndex = -1;
+    App.highlightCurrentStep(false);
+    App.updatePlaybackUI();
+
+    highlightLayer.clearLayers();
+    const lineColor = feature.isDrag ? '#b45309' : '#2563eb';
+    L.polyline(feature.coords, {
+      color: '#facc15',
+      weight: 12,
+      opacity: 0.9,
+      lineCap: 'round',
+      interactive: false,
+    }).addTo(highlightLayer);
+    const hl = L.polyline(feature.coords, {
+      color: lineColor,
+      weight: feature.kind === 'lift' ? 3.5 : 5,
+      dashArray: feature.kind === 'lift' ? '7 5' : null,
+      opacity: 1,
+      lineCap: 'round',
+      bubblingMouseEvents: false,
+    }).addTo(highlightLayer);
+
+    const dayBtns = feature.dayIds.length
+      ? `<div class="popup-also">In plan: ${feature.dayIds
+          .map((did) => {
+            const num = did.replace(/^day/, '');
+            return `<button class="popup-day-btn" data-jump-day="${esc(did)}">Day ${esc(num)}</button>`;
+          })
+          .join(' ')}</div>`
+      : `<div style="margin-top:4px;font-size:11px;color:#64748b">Not in the 6-day itinerary</div>`;
+    const dragWarn = feature.isDrag
+      ? `<div class="popup-drag-warn">⚠️ Drag lift — avoid on snowboard</div>`
+      : '';
+
+    hl.bindPopup(
+      `<div style="min-width:190px;max-width:260px">
+        <div style="font-weight:800;font-size:13.5px">${esc(feature.name)}</div>
+        <div style="margin-top:2px;font-size:11.5px;color:#475569">${esc(feature.subtitle)}</div>
+        ${dragWarn}
+        ${dayBtns}
+      </div>`
+    );
+
+    map.fitBounds(L.latLngBounds(feature.coords), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+    hl.openPopup();
   };
 
   App.highlightCurrentStep = function (panTo = true) {

@@ -30,6 +30,8 @@
     expert: '#0f172a',
   };
 
+  App.DRAG_LIFT_KINDS = new Set(['t-bar', 'platter', 'drag_lift', 'rope_tow', 'j-bar']);
+
   App.HUBS = [
     { id: 'Tignes 2100', label: 'Tignes Le Lac (Base)', isBase: true, coord: [45.4689, 6.9067] },
     { id: 'Val Claret', label: 'Val Claret', coord: [45.4545, 6.8995] },

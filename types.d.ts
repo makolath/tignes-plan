@@ -15,13 +15,21 @@ declare namespace L {
     pad(bufferRatio: number): LatLngBounds;
   }
 
+  interface LeafletMouseEvent {
+    latlng: LatLng;
+    originalEvent?: Event;
+  }
+
+  interface Renderer {}
+
   interface Layer {
     addTo(map: Map | LayerGroup): this;
     bindPopup(content: string): this;
     bindTooltip(content: string, options?: { sticky?: boolean }): this;
-    openPopup(): this;
+    openPopup(latlng?: LatLngExpression): this;
+    closePopup(): this;
     setPopupContent(content: string): this;
-    on(event: string, fn: (e?: unknown) => void): this;
+    on(event: string, fn: (e: LeafletMouseEvent) => void): this;
   }
 
   interface Polyline extends Layer {}
@@ -64,6 +72,7 @@ declare namespace L {
   }
 
   function map(id: string, options?: Record<string, unknown>): Map;
+  function canvas(options?: { padding?: number; tolerance?: number }): Renderer;
   function tileLayer(urlTemplate: string, options?: Record<string, unknown>): TileLayer;
   function layerGroup(): LayerGroup;
   function polyline(latlngs: LatLngExpression[], options?: Record<string, unknown>): Polyline;
@@ -76,6 +85,9 @@ declare namespace L {
     southWestOrPoints: LatLngExpression | LatLngExpression[],
     northEast?: LatLngExpression
   ): LatLngBounds;
+  namespace DomEvent {
+    function stopPropagation(e: unknown): void;
+  }
 }
 
 interface ToggleOption {
@@ -210,6 +222,17 @@ interface AppState {
   lastGpsLatLng: L.LatLng | null;
 }
 
+interface SearchFeature {
+  name: string;
+  kind: 'piste' | 'lift';
+  subtitle: string;
+  badgeClass: string;
+  badgeLabel: string;
+  isDrag?: boolean;
+  dayIds: string[];
+  coords: L.LatLngTuple[];
+}
+
 interface TignesAppNamespace {
   STORAGE_KEY: string;
   TRANSPARENT_TILE: string;
@@ -217,6 +240,7 @@ interface TignesAppNamespace {
   TIGNES_CENTER: L.LatLng;
   TYPE_COLOR: Record<string, string>;
   BG_DIFF_COLOR: Record<string, string>;
+  DRAG_LIFT_KINDS: Set<string>;
   HUBS: HubDef[];
 
   PLAN: PlanData | undefined;
@@ -236,9 +260,18 @@ interface TignesAppNamespace {
   showToast(msg: string, ms?: number): void;
 
   loadSavedState(): void;
+  applyHashState(): boolean;
   persistState(): void;
   getComboKey(day: DayPlan): string;
   resolveDay(day: DayPlan): ResolvedDay;
+  computeAllDaysTotals(): {
+    uniquePistes: number;
+    uniqueLifts: number;
+    totalPistesAllCombos: number;
+    totalLiftsAllCombos: number;
+    skiKm: string;
+    vertDrop: number;
+  };
   shareCurrentPlan(): Promise<void>;
 
   initMap(): void;
@@ -247,6 +280,8 @@ interface TignesAppNamespace {
   buildBackgroundLayer(): void;
   buildHubMarkers(): void;
   renderMap(fit?: boolean): void;
+  focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
+  focusSearchFeature(feature: SearchFeature): void;
   highlightStepOnMap(st: IndexedRoutedStep | undefined, panTo?: boolean): void;
   highlightCurrentStep(panTo?: boolean): void;
 
@@ -255,6 +290,7 @@ interface TignesAppNamespace {
   toggleGps(): void;
 
   syncToolbarStates(): void;
+  syncSidebarDom(): void;
   updateStatsPill(): void;
   updatePlaybackUI(): void;
   stopPlay(): void;
@@ -265,6 +301,9 @@ interface TignesAppNamespace {
   renderMobileSheetBody(): void;
   renderPanels(): void;
   selectView(viewId: string): void;
+  initSearch(): void;
+  closeSearch(): void;
+  precacheOfflineTiles(btn: HTMLButtonElement): Promise<void>;
 }
 
 interface Window {
