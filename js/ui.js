@@ -63,6 +63,34 @@
     }
   };
 
+  App.syncSidebarDom = function () {
+    const state = App.state;
+    const btnToggleLeft = document.getElementById('btnToggleLeft');
+    const leftPanel = document.getElementById('leftPanel');
+    const btnToggleRight = document.getElementById('btnToggleRight');
+    const rightPanel = document.getElementById('rightPanel');
+    const appRoot = document.getElementById('appRoot');
+
+    if (leftPanel && appRoot && btnToggleLeft) {
+      leftPanel.classList.toggle('collapsed', !state.showLeftPanel);
+      appRoot.classList.toggle('left-collapsed', !state.showLeftPanel);
+      btnToggleLeft.innerHTML = state.showLeftPanel ? '&#9664;' : '&#9654;';
+      btnToggleLeft.setAttribute('aria-expanded', String(state.showLeftPanel));
+      btnToggleLeft.title = state.showLeftPanel
+        ? 'Hide Days & Alternatives sidebar'
+        : 'Show Days & Alternatives sidebar';
+    }
+    if (rightPanel && appRoot && btnToggleRight) {
+      rightPanel.classList.toggle('collapsed', !state.showRightPanel);
+      appRoot.classList.toggle('right-collapsed', !state.showRightPanel);
+      btnToggleRight.innerHTML = state.showRightPanel ? '&#9654;' : '&#9664;';
+      btnToggleRight.setAttribute('aria-expanded', String(state.showRightPanel));
+      btnToggleRight.title = state.showRightPanel
+        ? 'Hide Route List sidebar'
+        : 'Show Route List sidebar';
+    }
+  };
+
   // Mobile Bottom Sheet
   App.setMobileSheet = function (mode) {
     const state = App.state;
@@ -71,8 +99,16 @@
     if (root) root.dataset.sheet = mode;
     const optBtn = document.getElementById('btnSheetOptions');
     const routeBtn = document.getElementById('btnSheetRoute');
-    if (optBtn) optBtn.classList.toggle('active', state.mobileSheetTab === 'options');
-    if (routeBtn) routeBtn.classList.toggle('active', state.mobileSheetTab === 'route');
+    if (optBtn) {
+      const isActive = state.mobileSheetTab === 'options';
+      optBtn.classList.toggle('active', isActive);
+      optBtn.setAttribute('aria-pressed', String(isActive));
+    }
+    if (routeBtn) {
+      const isActive = state.mobileSheetTab === 'route';
+      routeBtn.classList.toggle('active', isActive);
+      routeBtn.setAttribute('aria-pressed', String(isActive));
+    }
   };
 
   App.openSheetTab = function (tab) {
@@ -143,14 +179,18 @@
     container.innerHTML = '';
     App.PLAN.days.forEach((d) => {
       const btn = document.createElement('button');
-      btn.className = `day-tab ${App.state.activeView === d.id ? 'active' : ''}`;
+      const isActive = App.state.activeView === d.id;
+      btn.className = `day-tab ${isActive ? 'active' : ''}`;
+      btn.setAttribute('aria-pressed', String(isActive));
       btn.textContent = `D${d.dayNumber}`;
       btn.title = `Day ${d.dayNumber}: ${d.title}`;
       btn.onclick = () => App.selectView(d.id);
       container.appendChild(btn);
     });
     const allBtn = document.createElement('button');
-    allBtn.className = `day-tab ${App.state.activeView === 'all' ? 'active' : ''}`;
+    const isAll = App.state.activeView === 'all';
+    allBtn.className = `day-tab ${isAll ? 'active' : ''}`;
+    allBtn.setAttribute('aria-pressed', String(isAll));
     allBtn.textContent = 'All';
     allBtn.title = 'Overlay all 6 days';
     allBtn.onclick = () => App.selectView('all');
@@ -158,8 +198,11 @@
   }
 
   App.renderTabs = function () {
-    buildDayTabsInto(document.getElementById('desktopDayTabs'));
-    buildDayTabsInto(document.getElementById('mobileDayTabs'));
+    if (App.isMobile()) {
+      buildDayTabsInto(document.getElementById('mobileDayTabs'));
+    } else {
+      buildDayTabsInto(document.getElementById('desktopDayTabs'));
+    }
   };
 
   /** @param {HTMLElement | null} container */
@@ -170,12 +213,13 @@
     container.innerHTML = '';
 
     if (state.activeView === 'all') {
+      const totals = App.computeAllDaysTotals();
       container.innerHTML = `
         <h2 class="day-title">All 6 Days Overview</h2>
         <p class="day-subtitle">All 6 days are overlaid on the map using your selected alternatives. Pick any day to customize its route options.</p>
         <div class="meta-pills">
-          <span class="meta-pill">🏂 120 / 120 non-drag pistes</span>
-          <span class="meta-pill">🚠 49 / 49 non-drag lifts</span>
+          <span class="meta-pill">🏂 ${totals.uniquePistes} unique pistes · ${totals.skiKm} km</span>
+          <span class="meta-pill">🚠 ${totals.uniqueLifts} unique lifts · ↓ ${totals.vertDrop.toLocaleString()}m</span>
           <span class="meta-pill">🚫 0 T-bars / buttons</span>
         </div>
       `;
@@ -420,13 +464,14 @@
     const rightPill = rightHeader ? rightHeader.querySelector('[data-right-pill]') : null;
 
     if (state.activeView === 'all') {
+      const totals = App.computeAllDaysTotals();
       if (sheetHeading) sheetHeading.textContent = 'All 6 Days Overview';
       if (sheetStats) {
-        sheetStats.textContent = '120 pistes · 49 lifts';
+        sheetStats.textContent = `${totals.skiKm}km · ↓${totals.vertDrop.toLocaleString()}m`;
         sheetStats.classList.remove('is-focused');
       }
       if (rightPill) {
-        rightPill.textContent = 'Click to open';
+        rightPill.textContent = `${totals.skiKm} km · ↓${totals.vertDrop.toLocaleString()}m`;
         rightPill.classList.remove('is-focused');
       }
       return;
@@ -477,6 +522,13 @@
 
   App.renderPanels = function () {
     if (!App.PLAN) return;
+
+    if (App.isMobile()) {
+      App.updateStatsPill();
+      App.renderMobileSheetBody();
+      return;
+    }
+
     buildOptionsInto(document.getElementById('leftBody'));
     buildRouteInto(document.getElementById('rightBody'));
 
@@ -514,7 +566,6 @@
     }
 
     App.updateStatsPill();
-    App.renderMobileSheetBody();
   };
 
   App.selectView = function (viewId) {

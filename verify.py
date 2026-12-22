@@ -47,7 +47,20 @@ def check_html_and_assets():
             if dom_id not in html_ids:
                 missing_ids.append(f"{jf.name}: #{dom_id}")
     assert not missing_ids, f"DOM IDs referenced in JS but missing from index.html: {missing_ids}"
-    print("[OK] HTML structure, local assets, manifest, sw.js precache, and DOM IDs verified")
+    # Verify tiles_manifest.json exists and every listed tile is present on disk
+    tiles_manifest_path = ROOT / "tiles_manifest.json"
+    assert tiles_manifest_path.exists(), "Missing tiles_manifest.json"
+    tiles_manifest = json.loads(tiles_manifest_path.read_text(encoding="utf-8"))
+    tile_count = 0
+    for key in ("ign", "sat"):
+        entries = tiles_manifest.get(key, [])
+        assert len(entries) > 0, f"Empty tiles_manifest entry for {key}"
+        for rel in entries:
+            tp = ROOT / rel
+            assert tp.exists() and tp.stat().st_size > 0, f"Missing static tile in manifest: {rel}"
+            tile_count += 1
+
+    print(f"[OK] HTML structure, local assets, manifest, sw.js precache, DOM IDs, and {tile_count} static tiles verified")
 
 def check_js_syntax():
     js_files = sorted((ROOT / "js").glob("*.js")) + [ROOT / "sw.js", ROOT / "map_data.js"]
@@ -91,9 +104,16 @@ function product(arrays) {
   return arrays.reduce((acc, cur) => acc.flatMap((a) => cur.map((b) => [...a, b])), [[]]);
 }
 
+const DRAG_TYPES = new Set(['t bar', 'button', 't-bar', 'platter', 'drag_lift', 'rope_tow']);
+
 for (const day of PLAN.days) {
   const keys = day.toggles.map((t) => t.id);
   const domains = day.toggles.map((t) => (t.kind === 'boolean' ? [false, true] : t.options.map((o) => o.value)));
+  for (const [comboKey, segIds] of Object.entries(day.routedCombos || {})) {
+    for (const sid of segIds) {
+      if (!PLAN.routedSegments[sid]) throw new Error(`Dangling segment ref ${sid} on ${day.id} (${comboKey})`);
+    }
+  }
   for (const combo of product(domains)) {
     totalCombos++;
     keys.forEach((k, i) => { App.state.toggles[k] = combo[i]; });
@@ -103,10 +123,19 @@ for (const day of PLAN.days) {
       totalSteps++;
       if (!st.coords || st.coords.length < 2) throw new Error(`Missing coords on ${day.id}: ${st.name}`);
       if (st.elev_start == null || st.elev_end == null) throw new Error(`Missing elevation on ${day.id}: ${st.name}`);
-      if (st.type === 't bar' || st.type === 'button') throw new Error(`Drag lift found on ${day.id}: ${st.name}`);
+      if (DRAG_TYPES.has(String(st.type || '').toLowerCase())) throw new Error(`Drag lift found on ${day.id}: ${st.name}`);
+      if (st.name === '(connector)') throw new Error(`Raw unnamed connector left on ${day.id}`);
+      if (st.kind === 'piste' && st.elev_delta != null && st.elev_delta > 15) {
+        throw new Error(`Uphill piste on ${day.id}: ${st.name} (+${st.elev_delta}m)`);
+      }
       if (st.is_partial) totalPartials++;
     }
   }
+}
+
+const totals = App.computeAllDaysTotals();
+if (!totals.uniquePistes || !totals.uniqueLifts || Number(totals.skiKm) <= 0) {
+  throw new Error(`Invalid dynamic All-days totals: ${JSON.stringify(totals)}`);
 }
 
 // Verify bad URL hash falls back gracefully to day1

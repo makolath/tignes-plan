@@ -269,38 +269,54 @@
     };
   });
 
-  // Desktop sidebar collapse arrows (zero map jump)
+  // Desktop sidebar collapse arrows (zero map jump, persisted in localStorage)
   const btnToggleLeft = document.getElementById('btnToggleLeft');
-  const leftPanel = document.getElementById('leftPanel');
-  const appRoot = document.getElementById('appRoot');
-  if (btnToggleLeft && leftPanel && appRoot) {
+  if (btnToggleLeft) {
     btnToggleLeft.onclick = () => {
       state.showLeftPanel = !state.showLeftPanel;
-      leftPanel.classList.toggle('collapsed', !state.showLeftPanel);
-      appRoot.classList.toggle('left-collapsed', !state.showLeftPanel);
-      btnToggleLeft.innerHTML = state.showLeftPanel ? '&#9664;' : '&#9654;';
-      btnToggleLeft.title = state.showLeftPanel
-        ? 'Hide Days & Alternatives sidebar'
-        : 'Show Days & Alternatives sidebar';
+      App.syncSidebarDom();
+      App.persistState();
     };
   }
 
   const btnToggleRight = document.getElementById('btnToggleRight');
-  const rightPanel = document.getElementById('rightPanel');
-  if (btnToggleRight && rightPanel && appRoot) {
+  if (btnToggleRight) {
     btnToggleRight.onclick = () => {
       state.showRightPanel = !state.showRightPanel;
-      rightPanel.classList.toggle('collapsed', !state.showRightPanel);
-      appRoot.classList.toggle('right-collapsed', !state.showRightPanel);
-      btnToggleRight.innerHTML = state.showRightPanel ? '&#9654;' : '&#9664;';
-      btnToggleRight.title = state.showRightPanel
-        ? 'Hide Route List sidebar'
-        : 'Show Route List sidebar';
+      App.syncSidebarDom();
+      App.persistState();
     };
+  }
+
+  // Live URL hash updates (e.g., pasting a friend's shared link into an open tab)
+  window.addEventListener('hashchange', () => {
+    if (App.applyHashState()) {
+      App.stopPlay();
+      state.stepIndex = -1;
+      App.renderTabs();
+      App.renderPanels();
+      App.renderMap(true);
+    }
+  });
+
+  // Sync rendered panels, tabs, and map tooltips cleanly when crossing mobile/desktop breakpoint
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(min-width: 961px)');
+    const onBreakpointChange = () => {
+      App.closeSearch();
+      closeLayersPopover();
+      App.syncSidebarDom();
+      App.renderTabs();
+      App.renderPanels();
+      App.buildBackgroundLayer();
+      App.renderMap(false);
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onBreakpointChange);
   }
 
   // Boot UI & Map
   App.initSearch();
+  App.syncSidebarDom();
   App.syncToolbarStates();
   App.buildBackgroundLayer();
   App.buildHubMarkers();

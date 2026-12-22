@@ -59,6 +59,8 @@
         }
         if (typeof saved.showBg === 'boolean') state.showBg = saved.showBg;
         if (typeof saved.showGhosts === 'boolean') state.showGhosts = saved.showGhosts;
+        if (typeof saved.showLeftPanel === 'boolean') state.showLeftPanel = saved.showLeftPanel;
+        if (typeof saved.showRightPanel === 'boolean') state.showRightPanel = saved.showRightPanel;
         if (saved.toggles && typeof saved.toggles === 'object') {
           Object.keys(DEFAULT_TOGGLES).forEach((k) => {
             if (!(k in saved.toggles)) return;
@@ -74,24 +76,40 @@
       }
     } catch (_) {}
 
-    // URL hash overrides localStorage (#day=day4&d4_bellevarde=face_black)
+    App.applyHashState();
+  };
+
+  App.applyHashState = function () {
+    if (!PLAN) return false;
+    const state = App.state;
     const hash = window.location.hash.replace(/^#/, '');
-    if (hash) {
-      const params = new URLSearchParams(hash);
-      const dayParam = params.get('day');
-      if (dayParam && (dayParam === 'all' || PLAN.days.some((d) => d.id === dayParam))) {
+    if (!hash) return false;
+    let changed = false;
+    const params = new URLSearchParams(hash);
+    const dayParam = params.get('day');
+    if (dayParam && (dayParam === 'all' || PLAN.days.some((d) => d.id === dayParam))) {
+      if (state.activeView !== dayParam) {
         state.activeView = dayParam;
+        changed = true;
       }
-      params.forEach((val, key) => {
-        const def = TOGGLE_DEFS[key];
-        if (!def) return;
-        if (def.kind === 'boolean') {
-          state.toggles[key] = val === '1' || val === 'true';
-        } else if (def.options && def.options.some((o) => o.value === val)) {
-          state.toggles[key] = val;
-        }
-      });
     }
+    params.forEach((val, key) => {
+      const def = TOGGLE_DEFS[key];
+      if (!def) return;
+      if (def.kind === 'boolean') {
+        const next = val === '1' || val === 'true';
+        if (state.toggles[key] !== next) {
+          state.toggles[key] = next;
+          changed = true;
+        }
+      } else if (def.options && def.options.some((o) => o.value === val)) {
+        if (state.toggles[key] !== val) {
+          state.toggles[key] = val;
+          changed = true;
+        }
+      }
+    });
+    return changed;
   };
 
   App.persistState = function () {
@@ -105,6 +123,8 @@
           basemap: state.basemap,
           showBg: state.showBg,
           showGhosts: state.showGhosts,
+          showLeftPanel: state.showLeftPanel,
+          showRightPanel: state.showRightPanel,
           toggles: state.toggles,
         })
       );
@@ -221,6 +241,50 @@
         skiKm: (skiMeters / 1000).toFixed(1),
         vertDrop: Math.round(vertDrop),
       },
+    };
+  };
+
+  App.computeAllDaysTotals = function () {
+    /** @type {Set<string>} */
+    const activePistes = new Set();
+    /** @type {Set<string>} */
+    const activeLifts = new Set();
+    /** @type {Set<string>} */
+    const allPistes = new Set();
+    /** @type {Set<string>} */
+    const allLifts = new Set();
+    let skiMeters = 0;
+    let vertDrop = 0;
+
+    if (PLAN) {
+      PLAN.days.forEach((day) => {
+        const res = App.resolveDay(day);
+        res.steps.forEach((st) => {
+          if (st.kind === 'piste') {
+            skiMeters += st.length_m || 0;
+            if (st.elev_delta != null && st.elev_delta < 0) vertDrop += Math.abs(st.elev_delta);
+            if (st.name && !st.name.startsWith('Link ')) activePistes.add(st.name);
+          } else if (st.kind === 'lift' || st.kind === 'lift_download') {
+            if (st.name) activeLifts.add(st.name);
+          }
+        });
+      });
+
+      Object.values(PLAN.routedSegments || {}).forEach((seg) => {
+        seg.steps.forEach((st) => {
+          if (st.kind === 'piste' && st.name && !st.name.startsWith('Link ')) allPistes.add(st.name);
+          else if ((st.kind === 'lift' || st.kind === 'lift_download') && st.name) allLifts.add(st.name);
+        });
+      });
+    }
+
+    return {
+      uniquePistes: activePistes.size,
+      uniqueLifts: activeLifts.size,
+      totalPistesAllCombos: allPistes.size,
+      totalLiftsAllCombos: allLifts.size,
+      skiKm: (skiMeters / 1000).toFixed(1),
+      vertDrop: Math.round(vertDrop),
     };
   };
 
