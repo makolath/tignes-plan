@@ -791,6 +791,11 @@ body {
   font-size: 12px;
   text-align: center;
 }
+.popover-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .popover-legend-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

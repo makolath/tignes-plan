@@ -58,6 +58,85 @@
     };
   });
 
+  let precacheRunning = false;
+
+  App.precacheOfflineTiles = async function (btn) {
+    if (precacheRunning) return;
+    if (!('caches' in window) || (location.protocol !== 'https:' && location.protocol !== 'http:')) {
+      App.showToast('Offline download works when opened via HTTPS web link', 3600);
+      return;
+    }
+    precacheRunning = true;
+    btn.disabled = true;
+    btn.textContent = '⬇ Checking cached tiles...';
+
+    try {
+      const resp = await fetch('./tiles_manifest.json');
+      if (!resp.ok) throw new Error('Manifest unavailable');
+      /** @type {{ ign?: string[]; sat?: string[] }} */
+      const manifest = await resp.json();
+      const allPaths = [...(manifest.ign || []), ...(manifest.sat || [])];
+      if (!allPaths.length) {
+        App.showToast('No static tiles found to cache');
+        return;
+      }
+
+      const cache = await caches.open('tignes-tiles-v1');
+      /** @type {string[]} */
+      const missing = [];
+      for (const relPath of allPaths) {
+        const hit = await cache.match('./' + relPath);
+        if (!hit) missing.push('./' + relPath);
+      }
+
+      if (!missing.length) {
+        btn.textContent = `✓ Offline Map Ready (${allPaths.length} tiles)`;
+        btn.classList.add('active');
+        App.showToast(`All ${allPaths.length} offline map tiles are already saved!`);
+        return;
+      }
+
+      let done = allPaths.length - missing.length;
+      let failed = 0;
+      const batchSize = 12;
+      for (let i = 0; i < missing.length; i += batchSize) {
+        const chunk = missing.slice(i, i + batchSize);
+        await Promise.all(
+          chunk.map(async (url) => {
+            try {
+              const r = await fetch(url);
+              if (r.ok) {
+                await cache.put(url, r);
+                done++;
+              } else {
+                failed++;
+              }
+            } catch (_) {
+              failed++;
+            }
+          })
+        );
+        const pct = Math.round((done / allPaths.length) * 100);
+        btn.textContent = `⬇ Saving... ${pct}% (${done}/${allPaths.length})`;
+      }
+
+      if (failed === 0) {
+        btn.textContent = `✓ Offline Map Ready (${allPaths.length} tiles)`;
+        btn.classList.add('active');
+        App.showToast(`Saved all ${allPaths.length} map tiles for offline use!`, 4000);
+      } else {
+        btn.textContent = `⬇ Resume Offline Save (${done}/${allPaths.length})`;
+        App.showToast(`Saved ${done}/${allPaths.length} tiles (${failed} failed — retry on Wi-Fi)`, 4200);
+      }
+    } catch (_) {
+      btn.textContent = '⬇ Save Offline Map (IGN + Sat)';
+      App.showToast('Offline download failed — check internet connection', 3600);
+    } finally {
+      btn.disabled = false;
+      precacheRunning = false;
+    }
+  };
+
   // Shared action buttons
   document.querySelectorAll('[data-action]').forEach((el) => {
     const btn = /** @type {HTMLElement} */ (el);
@@ -82,6 +161,8 @@
       } else if (act === 'sharePlan') {
         App.shareCurrentPlan();
         closeLayersPopover();
+      } else if (act === 'precacheTiles') {
+        App.precacheOfflineTiles(/** @type {HTMLButtonElement} */ (btn));
       } else if (act === 'stepPrev') {
         App.stopPlay();
         if (!state.resolvedSteps.length) return;
