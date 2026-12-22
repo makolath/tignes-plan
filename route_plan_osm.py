@@ -7,6 +7,7 @@ import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
+from typing import Callable, Literal, Optional, Union
 
 ROOT = Path(__file__).parent
 GRAPH_PATH = ROOT / "data" / "osm_graph.json"
@@ -30,8 +31,11 @@ def dist_m(a, b):
     dlon = (a[1] - b[1]) * 111320.0 * math.cos(math.radians(45.46))
     return math.hypot(dlat, dlon)
 
-# Explicit alias matching from plan waypoint name -> (kind, set of normalized OSM names, optional lon filter)
-WAYPOINT_RULES = {
+HubRule = tuple[Literal["hub"], str]
+EdgeRule = tuple[Literal["lift", "piste"], set[str], Optional[Callable[[float], bool]]]
+
+# Explicit alias matching from plan waypoint name -> HubRule or EdgeRule
+WAYPOINT_RULES: dict[str, Union[HubRule, EdgeRule]] = {
     "Tignes 2100": ("hub", "hub:Tignes 2100"),
     "Val Claret": ("hub", "hub:Val Claret"),
     "La Daille": ("hub", "hub:La Daille"),
@@ -92,9 +96,10 @@ def load_video_lookup(plan_nodes):
         by_key[(base, is_lift)] = (url, title)
         # Also register alias targets
         rule = WAYPOINT_RULES.get(nid)
-        if rule and rule[0] in ("lift", "piste"):
-            for alias in rule[1]:
-                by_key[(alias, rule[0] == "lift")] = (url, title)
+        if rule and rule[0] != "hub":
+            kind, aliases, _ = rule
+            for alias in aliases:
+                by_key[(alias, kind == "lift")] = (url, title)
     return by_key
 
 def waypoint_matcher(wp_name, plan_nodes):
@@ -420,7 +425,7 @@ def main():
                 req_norms = set()
                 for wn in seg["nodes"]:
                     rule = WAYPOINT_RULES.get(wn)
-                    if rule and rule[0] in ("lift", "piste"):
+                    if rule and rule[0] != "hub":
                         req_norms.update(rule[1])
                     else:
                         req_norms.add(norm(strip_suffix(wn)))
