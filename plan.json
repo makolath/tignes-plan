@@ -177,155 +177,6 @@
     {
       "id": "day2",
       "dayNumber": 2,
-      "title": "Tignes 1800 & Les Brevieres (1550)",
-      "subtitle": "Scenic valley runs through trees to Les Brevieres + relaxed afternoon",
-      "bestWeather": "Snowy / flat light (best tree contrast)",
-      "freeTime": "2.5 - 3 hrs",
-      "color": "#059669",
-      "tips": [
-        "Keep speed up on Myrtilles (Green) — flat cat-track sections near the bottom.",
-        "Les Brevieres village at 1550m is one of the best lunch spots in Tignes.",
-        "100% pure Blue/Red ski-in return to Tignes 2100 via Boisses -> Aiguille Rouge -> Petit Col."
-      ],
-      "toggles": [
-        {
-          "id": "d2_sache",
-          "label": "Black: La Sache Valley Descent",
-          "kind": "choice",
-          "category": "black",
-          "default": "none",
-          "description": "Optionally replace the Poney/Myosotis/Melezes descent with the famous La Sache black.",
-          "options": [
-            {
-              "value": "none",
-              "label": "Skip Black (Blue/Red via Poney & Melezes)"
-            },
-            {
-              "value": "sache_arcosses",
-              "label": "La Sache (Black) -> Arcosses (Red) -> Chardons"
-            },
-            {
-              "value": "sache_pavot",
-              "label": "Full La Sache (Black) -> Pavot (Red)"
-            }
-          ]
-        },
-        {
-          "id": "d2_bonus_1800",
-          "label": "Bonus: Extra Tignes 1800 Colchique & Myrtilles Laps",
-          "kind": "boolean",
-          "category": "bonus",
-          "default": true,
-          "description": "Adds the scenic Myrtilles green valley lap and Tignes 1800 Colchique blue loop."
-        }
-      ],
-      "segments": [
-        {
-          "label": "Climb North to Marais & Corniche",
-          "tag": "core",
-          "nodes": [
-            "Tignes 2100",
-            "Chaudannes",
-            "Petit Col",
-            "Rhododendron",
-            "Marais (Lift)",
-            "Corniche"
-          ]
-        },
-        {
-          "label": "Blue/Red Valley Descent to Les Brevieres",
-          "tag": "core",
-          "when": {
-            "toggle": "d2_sache",
-            "equals": "none"
-          },
-          "nodes": [
-            "Corniche",
-            "Poney",
-            "Myosotis",
-            "Rhododendron",
-            "Airelles",
-            "Melezes",
-            "Chardons",
-            "Pavot",
-            "Brevieres"
-          ]
-        },
-        {
-          "label": "La Sache (Black) -> Arcosses Bypass -> Les Brevieres",
-          "tag": "black",
-          "when": {
-            "toggle": "d2_sache",
-            "equals": "sache_arcosses"
-          },
-          "nodes": [
-            "Corniche",
-            "Sache",
-            "Arcosses",
-            "Chardons",
-            "Pavot",
-            "Brevieres"
-          ]
-        },
-        {
-          "label": "Full La Sache (Black) -> Pavot -> Les Brevieres",
-          "tag": "black",
-          "when": {
-            "toggle": "d2_sache",
-            "equals": "sache_pavot"
-          },
-          "nodes": [
-            "Corniche",
-            "Sache",
-            "Pavot",
-            "Brevieres"
-          ]
-        },
-        {
-          "label": "Les Brevieres & Tignes 1800 Bonus Laps",
-          "tag": "bonus",
-          "when": {
-            "toggle": "d2_bonus_1800",
-            "equals": true
-          },
-          "nodes": [
-            "Brevieres",
-            "Myrtilles",
-            "Brevieres",
-            "Boisses",
-            "Melezes",
-            "Colchique",
-            "Boisses"
-          ]
-        },
-        {
-          "label": "Direct Ascent from Les Brevieres",
-          "tag": "core",
-          "when": {
-            "toggle": "d2_bonus_1800",
-            "equals": false
-          },
-          "nodes": [
-            "Brevieres",
-            "Boisses"
-          ]
-        },
-        {
-          "label": "Return to Tignes Le Lac via Aiguille Rouge",
-          "tag": "core",
-          "nodes": [
-            "Boisses",
-            "Aiguille Rouge",
-            "Bleuets",
-            "Petit Col",
-            "Tignes 2100"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "day3",
-      "dayNumber": 3,
       "title": "Grande Motte Glacier & Val Claret",
       "subtitle": "3,456m glacier summit, motorway carving reds & Double M",
       "bestWeather": "Sunny / clear visibility (swap if cloudy!)",
@@ -338,7 +189,7 @@
       ],
       "toggles": [
         {
-          "id": "d3_campanules",
+          "id": "d2_campanules",
           "label": "Black: Campanules (outbound to Val Claret)",
           "kind": "boolean",
           "category": "black",
@@ -346,7 +197,7 @@
           "description": "Takes Campanules (Black) off Henri instead of skiing Henri directly into Prariond."
         },
         {
-          "id": "d3_descente",
+          "id": "d2_descente",
           "label": "Black: Descente (off Grande Motte Gondola)",
           "kind": "boolean",
           "category": "black",
@@ -354,7 +205,7 @@
           "description": "Replaces Glacier -> Dahu with the steep Descente (Black) straight into Face."
         },
         {
-          "id": "d3_bonus",
+          "id": "d2_bonus",
           "label": "Bonus Laps: Rabotch/Epena & Bollin/Fresse",
           "kind": "boolean",
           "category": "bonus",
@@ -362,7 +213,7 @@
           "description": "Adds a second glacier lap via Rabotch -> Epena and a Fresse bowl cruise."
         },
         {
-          "id": "d3_return",
+          "id": "d2_return",
           "label": "Return to Tignes Le Lac",
           "kind": "choice",
           "category": "return",
@@ -389,7 +240,7 @@
           "label": "Outbound to Val Claret (Blue)",
           "tag": "core",
           "when": {
-            "toggle": "d3_campanules",
+            "toggle": "d2_campanules",
             "equals": false
           },
           "nodes": [
@@ -404,7 +255,7 @@
           "label": "Outbound via Campanules (Black)",
           "tag": "black",
           "when": {
-            "toggle": "d3_campanules",
+            "toggle": "d2_campanules",
             "equals": true
           },
           "nodes": [
@@ -420,7 +271,7 @@
           "label": "Grande Motte Summit via Glacier -> Dahu (Red)",
           "tag": "core",
           "when": {
-            "toggle": "d3_descente",
+            "toggle": "d2_descente",
             "equals": false
           },
           "nodes": [
@@ -440,7 +291,7 @@
           "label": "Grande Motte Summit via Descente (Black)",
           "tag": "black",
           "when": {
-            "toggle": "d3_descente",
+            "toggle": "d2_descente",
             "equals": true
           },
           "nodes": [
@@ -477,7 +328,7 @@
           "label": "Bonus: Rabotch/Epena Glacier Lap & Fresse",
           "tag": "bonus",
           "when": {
-            "toggle": "d3_bonus",
+            "toggle": "d2_bonus",
             "equals": true
           },
           "nodes": [
@@ -502,7 +353,7 @@
           "label": "Return via Free Val Claret Shuttle (No Black)",
           "tag": "return",
           "when": {
-            "toggle": "d3_return",
+            "toggle": "d2_return",
             "equals": "val_claret_shuttle"
           },
           "nodes": [
@@ -514,7 +365,7 @@
           "label": "Return via Tichot -> Grattalu Blue Link (No Black)",
           "tag": "return",
           "when": {
-            "toggle": "d3_return",
+            "toggle": "d2_return",
             "equals": "tichot_grattalu"
           },
           "nodes": [
@@ -535,7 +386,7 @@
           "label": "Return via Tufs -> Crocus (Optional Black)",
           "tag": "black",
           "when": {
-            "toggle": "d3_return",
+            "toggle": "d2_return",
             "equals": "crocus_black"
           },
           "nodes": [
@@ -550,297 +401,184 @@
       ]
     },
     {
-      "id": "day4",
-      "dayNumber": 4,
-      "title": "Borsat, Grand Pre, La Daille & Bellevarde",
-      "subtitle": "First big Val d'Isere crossing — bowls, Funival & Bellevarde face",
-      "bestWeather": "Good visibility",
-      "freeTime": "1.5 - 2.5 hrs",
-      "color": "#ea580c",
+      "id": "day3",
+      "dayNumber": 3,
+      "title": "Tignes 1800 & Les Brevieres (1550)",
+      "subtitle": "Mid-week tree-lined recovery day — 1,000m vertical drop & village charm",
+      "bestWeather": "Snowy / flat light (best tree contrast)",
+      "freeTime": "2.5 - 3 hrs",
+      "color": "#059669",
       "tips": [
-        "Keep speed up entering Genepy G and Verte Mont Blanc to avoid flat spots.",
-        "Funival underground funicular from La Daille is super fast and weatherproof."
+        "Keep speed up on Myrtilles (Green) — flat cat-track sections near the bottom.",
+        "Les Brevieres village at 1550m is one of the best lunch spots in Tignes.",
+        "100% pure Blue/Red ski-in return to Tignes 2100 via Boisses -> Aiguille Rouge -> Petit Col."
       ],
       "toggles": [
         {
-          "id": "d4_bellevarde",
-          "label": "Bellevarde Descent to Val d'Isere",
+          "id": "d3_sache",
+          "label": "Black: La Sache Valley Descent",
           "kind": "choice",
           "category": "black",
-          "default": "santons_red",
-          "description": "Swap the classic red Fontaine Froide -> Santons descent for Epaule du Charvet or iconic Face de Bellevarde.",
+          "default": "none",
+          "description": "Optionally replace the Poney/Myosotis/Melezes descent with the famous La Sache black.",
           "options": [
             {
-              "value": "santons_red",
-              "label": "Red: Fontaine Froide -> Santons Haut"
+              "value": "none",
+              "label": "Skip Black (Blue/Red via Poney & Melezes)"
             },
             {
-              "value": "charvet_black",
-              "label": "Black: Fontaine Froide -> Epaule du Charvet"
+              "value": "sache_arcosses",
+              "label": "La Sache (Black) -> Arcosses (Red) -> Chardons"
             },
             {
-              "value": "face_black",
-              "label": "Black: Face de Bellevarde -> Stade Olympique"
+              "value": "sache_pavot",
+              "label": "Full La Sache (Black) -> Pavot (Red)"
             }
           ]
         },
         {
-          "id": "d4_bonus_daille",
-          "label": "Bonus Laps: Extra La Daille Reds (Raye, Triffollet, Piste G)",
+          "id": "d3_bonus_1800",
+          "label": "Bonus: Extra Tignes 1800 Colchique & Myrtilles Laps",
           "kind": "boolean",
           "category": "bonus",
-          "default": false,
-          "description": "Adds two extra Daille gondola laps covering Raye, Piste G, Semanmille & Triffollet."
-        },
-        {
-          "id": "d4_return",
-          "label": "Return to Tignes Le Lac",
-          "kind": "choice",
-          "category": "return",
-          "default": "val_claret_shuttle",
-          "description": "Choose how to get back to Tignes 2100 without drag lifts.",
-          "options": [
-            {
-              "value": "val_claret_shuttle",
-              "label": "Val Claret + Free Shuttle (No Black)"
-            },
-            {
-              "value": "toviere_download",
-              "label": "Toviere Gondola Download (No Black)"
-            },
-            {
-              "value": "tichot_grattalu",
-              "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
-            },
-            {
-              "value": "crocus_black",
-              "label": "Ski Crocus -> Rosset (Optional Black)"
-            }
-          ]
+          "default": true,
+          "description": "Adds the scenic Myrtilles green valley lap and Tignes 1800 Colchique blue loop."
         }
       ],
       "segments": [
         {
-          "label": "Toviere South -> Grand Pre Bowl -> Bellevarde",
+          "label": "Climb North to Marais & Corniche",
           "tag": "core",
           "nodes": [
             "Tignes 2100",
-            "Toviere",
-            "Creux",
-            "Edelweiss",
-            "Mont Blanc",
-            "Moutons",
-            "Borsat - Lift",
-            "Genepy G",
-            "Grand Pre - Lift",
-            "Club des Sports",
-            "Grand Pre - Lift",
-            "Grand Pre",
-            "Genepy G",
-            "Fontaine Froide - Lift",
-            "Rocher De Bellevarde"
+            "Chaudannes",
+            "Petit Col",
+            "Rhododendron",
+            "Marais (Lift)",
+            "Corniche"
           ]
         },
         {
-          "label": "La Daille Orange / Coupe du Monde & Funival",
+          "label": "Blue/Red Valley Descent to Les Brevieres",
           "tag": "core",
+          "when": {
+            "toggle": "d3_sache",
+            "equals": "none"
+          },
           "nodes": [
-            "Rocher De Bellevarde",
-            "Orange",
-            "Diebold",
-            "Coupe du Monde",
-            "La Daille"
+            "Corniche",
+            "Poney",
+            "Myosotis",
+            "Rhododendron",
+            "Airelles",
+            "Melezes",
+            "Chardons",
+            "Pavot",
+            "Brevieres"
           ]
         },
         {
-          "label": "Bonus: Extra La Daille Gondola Laps",
+          "label": "La Sache (Black) -> Arcosses Bypass -> Les Brevieres",
+          "tag": "black",
+          "when": {
+            "toggle": "d3_sache",
+            "equals": "sache_arcosses"
+          },
+          "nodes": [
+            "Corniche",
+            "Sache",
+            "Arcosses",
+            "Chardons",
+            "Pavot",
+            "Brevieres"
+          ]
+        },
+        {
+          "label": "Full La Sache (Black) -> Pavot -> Les Brevieres",
+          "tag": "black",
+          "when": {
+            "toggle": "d3_sache",
+            "equals": "sache_pavot"
+          },
+          "nodes": [
+            "Corniche",
+            "Sache",
+            "Pavot",
+            "Brevieres"
+          ]
+        },
+        {
+          "label": "Les Brevieres & Tignes 1800 Bonus Laps",
           "tag": "bonus",
           "when": {
-            "toggle": "d4_bonus_daille",
+            "toggle": "d3_bonus_1800",
             "equals": true
           },
           "nodes": [
-            "La Daille",
-            "Daille",
-            "Verte Bottom",
-            "Raye",
-            "La Daille",
-            "Daille",
-            "Diebold",
-            "Piste G",
-            "La Daille"
+            "Brevieres",
+            "Myrtilles",
+            "Brevieres",
+            "Boisses",
+            "Melezes",
+            "Colchique",
+            "Boisses"
           ]
         },
         {
-          "label": "Funival back to Rocher de Bellevarde",
-          "tag": "core",
-          "nodes": [
-            "La Daille",
-            "Funival",
-            "Rocher De Bellevarde"
-          ]
-        },
-        {
-          "label": "Bellevarde -> Val d'Isere via Santons (Red)",
+          "label": "Direct Ascent from Les Brevieres",
           "tag": "core",
           "when": {
-            "toggle": "d4_bellevarde",
-            "equals": "santons_red"
+            "toggle": "d3_bonus_1800",
+            "equals": false
           },
           "nodes": [
-            "Rocher De Bellevarde",
-            "Fontaine Froide",
-            "Santons Haut",
-            "Traversee du Rogoney",
-            "Val D'Isere"
+            "Brevieres",
+            "Boisses"
           ]
         },
         {
-          "label": "Bellevarde -> Val d'Isere via Epaule du Charvet (Black)",
-          "tag": "black",
-          "when": {
-            "toggle": "d4_bellevarde",
-            "equals": "charvet_black"
-          },
-          "nodes": [
-            "Rocher De Bellevarde",
-            "Fontaine Froide",
-            "Epaule du Charvet",
-            "Santons Haut",
-            "Traversee du Rogoney",
-            "Val D'Isere"
-          ]
-        },
-        {
-          "label": "Bellevarde -> Val d'Isere via Face de Bellevarde (Black)",
-          "tag": "black",
-          "when": {
-            "toggle": "d4_bellevarde",
-            "equals": "face_black"
-          },
-          "nodes": [
-            "Rocher De Bellevarde",
-            "Face de Bellevarde",
-            "Stade Olympique",
-            "Val D'Isere"
-          ]
-        },
-        {
-          "label": "Joseray Lap & Cross Back over Bellevarde",
+          "label": "Return to Tignes Le Lac via Aiguille Rouge",
           "tag": "core",
           "nodes": [
-            "Val D'Isere",
-            "Bellevarde Experess",
-            "Joseray",
-            "Val D'Isere",
-            "Olympique",
-            "Rocher De Bellevarde",
-            "3J",
-            "Verte Mont Blanc",
-            "Tommeuses"
-          ]
-        },
-        {
-          "label": "Return via Crocus (Black Ski-In)",
-          "tag": "black",
-          "when": {
-            "toggle": "d4_return",
-            "equals": "crocus_black"
-          },
-          "nodes": [
-            "Tommeuses",
-            "Henri",
-            "Crocus",
-            "Rosset",
+            "Boisses",
+            "Aiguille Rouge",
+            "Bleuets",
+            "Petit Col",
             "Tignes 2100"
           ]
-        },
-        {
-          "label": "Return via Toviere Gondola Download (No Black)",
-          "tag": "return",
-          "when": {
-            "toggle": "d4_return",
-            "equals": "toviere_download"
-          },
-          "nodes": [
-            "Tommeuses",
-            "Toviere",
-            "Tignes 2100"
-          ],
-          "note": "Walk/glide ~50m at Toviere top from Tommeuses to Toviere gondola and ride down to Tignes Le Lac."
-        },
-        {
-          "label": "Return via Val Claret + Free Shuttle (No Black)",
-          "tag": "return",
-          "when": {
-            "toggle": "d4_return",
-            "equals": "val_claret_shuttle"
-          },
-          "nodes": [
-            "Tommeuses",
-            "Henri",
-            "Prariond",
-            "Val Claret",
-            "Tignes 2100"
-          ],
-          "note": "Ski Prariond (Blue) into Val Claret and catch the free Tignes shuttle bus (~5-10 min) to Tignes Le Lac."
-        },
-        {
-          "label": "Return via Val Claret -> Tichot -> Grattalu Blue Link (No Black)",
-          "tag": "return",
-          "when": {
-            "toggle": "d4_return",
-            "equals": "tichot_grattalu"
-          },
-          "nodes": [
-            "Tommeuses",
-            "Henri",
-            "Prariond",
-            "Val Claret",
-            "Tichot",
-            "Grattalu - Lift",
-            "Grattalu",
-            "Lac",
-            "Grand Huit",
-            "Perce Neige",
-            "Anemone",
-            "Gentiane",
-            "Combe",
-            "Tignes 2100"
-          ],
-          "note": "Uses the real-world blue glide from Tichot top to Grattalu chairlift (not listed in CSV)."
         }
       ]
     },
     {
-      "id": "day5",
-      "dayNumber": 5,
-      "title": "Far East Expedition: Leissieres, Fornet & Pisaillas",
-      "subtitle": "The epic scenic tour to 3,189m Pisaillas Glacier & the Roller Coaster lift",
+      "id": "day4",
+      "dayNumber": 4,
+      "title": "Val d'Isere Glacier: Pisaillas, Le Fornet & Leissieres",
+      "subtitle": "Direct morning crossing to 3,189m Pisaillas Glacier, Le Fornet & the Roller Coaster lift",
       "bestWeather": "Clearest, sunniest day (start ~09:00!)",
-      "freeTime": "1 - 2 hrs (be on Vallon de Iseran by 14:30)",
+      "freeTime": "1.5 - 2.5 hrs (be on Vallon de Iseran by 14:30)",
       "color": "#dc2626",
       "tips": [
-        "Start early (~09:00) and leave Le Fornet / Vallon de Iseran by ~14:30-15:00 to comfortably make Tommeuses.",
+        "Farthest day from Tignes Le Lac — go straight out via Toviere -> Marmottes -> Solaise -> Laisinant with no detours.",
         "Do NOT drop into Pays Desert (Blue) — it exits only to a button lift.",
-        "Stay seated on the Leissieres chairlift over the ridge ('The Roller Coaster')!"
+        "Stay seated on the Leissieres chairlift over the ridge ('The Roller Coaster')!",
+        "Default return downloads Toviere gondola straight into Tignes Le Lac to save legs after the big glacier tour."
       ],
       "toggles": [
         {
-          "id": "d5_outbound",
-          "label": "Outbound Route to Fornet Valley",
+          "id": "d4_outbound",
+          "label": "Outbound Route from Solaise to Pisaillas",
           "kind": "choice",
           "category": "variant",
           "default": "laisinant_red",
-          "description": "Choose your scenic approach from Solaise into the Fornet/Iseran valley.",
+          "description": "Direct approach from Solaise top into the Fornet/Pisaillas glacier valley (skips Datcha/Fourche detours).",
           "options": [
             {
               "value": "laisinant_red",
-              "label": "Fastest: Laisinant -> Table d'orientation (Red)"
+              "label": "Direct: Piste L -> Laisinant -> Table d'orientation (Red)"
             },
             {
               "value": "laisinant_blue",
-              "label": "Easier: Laisinant -> Arollay -> Vallon (Blue)"
+              "label": "Easier: Piste L -> Laisinant -> Arollay -> Vallon (Blue)"
             },
             {
               "value": "leissieres_out",
@@ -849,28 +587,28 @@
           ]
         },
         {
-          "id": "d5_bonus_pyramides",
+          "id": "d4_bonus_pyramides",
           "label": "Bonus Lap: Pre Chemin & Petit Bois (Fornet)",
           "kind": "boolean",
           "category": "bonus",
           "default": false,
-          "description": "Adds an extra loop on Pyramides - Lift and Petit Bois red before lunch/return."
+          "description": "Adds an extra loop on Pyramides - Lift and Petit Bois red before heading back."
         },
         {
-          "id": "d5_return",
+          "id": "d4_return",
           "label": "Return to Tignes Le Lac",
           "kind": "choice",
           "category": "return",
-          "default": "val_claret_shuttle",
-          "description": "Choose how to get back to Tignes 2100 without drag lifts.",
+          "default": "toviere_download",
+          "description": "Fastest direct download straight into Tignes Le Lac by default, or pick a ski-in/shuttle alternative.",
           "options": [
+            {
+              "value": "toviere_download",
+              "label": "Toviere Gondola Download (Fastest, No Black)"
+            },
             {
               "value": "val_claret_shuttle",
               "label": "Val Claret + Free Shuttle (No Black)"
-            },
-            {
-              "value": "toviere_download",
-              "label": "Toviere Gondola Download (No Black)"
             },
             {
               "value": "tichot_grattalu",
@@ -885,7 +623,7 @@
       ],
       "segments": [
         {
-          "label": "Fast Transit: Tignes -> Val d'Isere -> Solaise (2 lifts)",
+          "label": "Direct Outbound: Tignes -> Val d'Isere -> Solaise (3 lifts)",
           "tag": "core",
           "nodes": [
             "Tignes 2100",
@@ -900,19 +638,18 @@
             "Traversee du Rogoney",
             "Val D'Isere",
             "Solaise",
-            "Le Parc",
-            "Glacier 2"
+            "Le Parc"
           ]
         },
         {
-          "label": "Approach via Laisinant -> Table d'orientation",
+          "label": "Direct Approach: Laisinant -> Table d'orientation",
           "tag": "core",
           "when": {
-            "toggle": "d5_outbound",
+            "toggle": "d4_outbound",
             "equals": "laisinant_red"
           },
           "nodes": [
-            "Glacier 2",
+            "Le Parc",
             "Piste L",
             "Laisinant",
             "Table d'orientation",
@@ -920,14 +657,14 @@
           ]
         },
         {
-          "label": "Approach via Laisinant -> Arollay (Blue)",
+          "label": "Easier Approach: Laisinant -> Arollay (Blue)",
           "tag": "core",
           "when": {
-            "toggle": "d5_outbound",
+            "toggle": "d4_outbound",
             "equals": "laisinant_blue"
           },
           "nodes": [
-            "Glacier 2",
+            "Le Parc",
             "Piste L",
             "Laisinant",
             "Arollay",
@@ -939,11 +676,11 @@
           "label": "Approach via Leissieres Roller Coaster -> Pont Abatte",
           "tag": "core",
           "when": {
-            "toggle": "d5_outbound",
+            "toggle": "d4_outbound",
             "equals": "leissieres_out"
           },
           "nodes": [
-            "Glacier 2",
+            "Le Parc",
             "Glacier - Lift",
             "Plan Milet",
             "Leissieres - E",
@@ -973,7 +710,7 @@
           "label": "Bonus Fornet Lap: Pre Chemin & Petit Bois",
           "tag": "bonus",
           "when": {
-            "toggle": "d5_bonus_pyramides",
+            "toggle": "d4_bonus_pyramides",
             "equals": true
           },
           "nodes": [
@@ -997,51 +734,35 @@
             "Iserane",
             "Leissieres - E",
             "Leissieres - W",
-            "Glacier 2",
+            "Plan Milet",
             "Germain Mattis",
             "Traversee du Laisinant",
             "Val D'Isere",
             "Olympique",
             "Rocher De Bellevarde",
             "Diebold",
-            "Verte Mont Blanc",
+            "Creux",
             "Tommeuses"
-          ]
-        },
-        {
-          "label": "Return via Crocus (Black Ski-In)",
-          "tag": "black",
-          "when": {
-            "toggle": "d5_return",
-            "equals": "crocus_black"
-          },
-          "nodes": [
-            "Tommeuses",
-            "Henri",
-            "Crocus",
-            "Rosset",
-            "Tignes 2100"
           ]
         },
         {
           "label": "Return via Toviere Gondola Download (No Black)",
           "tag": "return",
           "when": {
-            "toggle": "d5_return",
+            "toggle": "d4_return",
             "equals": "toviere_download"
           },
           "nodes": [
             "Tommeuses",
             "Toviere",
             "Tignes 2100"
-          ],
-          "note": "Walk/glide ~50m at Toviere top from Tommeuses to Toviere gondola and ride down to Tignes Le Lac."
+          ]
         },
         {
           "label": "Return via Val Claret + Free Shuttle (No Black)",
           "tag": "return",
           "when": {
-            "toggle": "d5_return",
+            "toggle": "d4_return",
             "equals": "val_claret_shuttle"
           },
           "nodes": [
@@ -1050,14 +771,13 @@
             "Prariond",
             "Val Claret",
             "Tignes 2100"
-          ],
-          "note": "Ski Prariond (Blue) into Val Claret and catch the free Tignes shuttle bus (~5-10 min) to Tignes Le Lac."
+          ]
         },
         {
           "label": "Return via Val Claret -> Tichot -> Grattalu Blue Link (No Black)",
           "tag": "return",
           "when": {
-            "toggle": "d5_return",
+            "toggle": "d4_return",
             "equals": "tichot_grattalu"
           },
           "nodes": [
@@ -1075,8 +795,298 @@
             "Gentiane",
             "Combe",
             "Tignes 2100"
-          ],
-          "note": "Uses the real-world blue glide from Tichot top to Grattalu chairlift (not listed in CSV)."
+          ]
+        },
+        {
+          "label": "Return via Crocus (Black Ski-In)",
+          "tag": "black",
+          "when": {
+            "toggle": "d4_return",
+            "equals": "crocus_black"
+          },
+          "nodes": [
+            "Tommeuses",
+            "Henri",
+            "Crocus",
+            "Rosset",
+            "Tignes 2100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day5",
+      "dayNumber": 5,
+      "title": "Borsat, Grand Pre & La Daille (Bellevarde)",
+      "subtitle": "Wide-open bowls, La Daille carving reds & Funival — zero Santons or Tommeuses repeat",
+      "bestWeather": "Good visibility",
+      "freeTime": "2 - 3 hrs",
+      "color": "#ea580c",
+      "tips": [
+        "Stays on the sunny Grand Pre & La Daille bowls by default so you don't repeat the narrow Santons canyon.",
+        "Keep speed up entering Genepy G and Verte Top to avoid flat spots on a snowboard.",
+        "Funival underground funicular from La Daille is super fast and weatherproof.",
+        "Toggle the optional Bellevarde Face / Joseray side-trip if your group wants a Val d'Isere village lap."
+      ],
+      "toggles": [
+        {
+          "id": "d5_bonus_daille",
+          "label": "Bonus Lap: La Daille Piste G (via Daille Gondola)",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds an extra Daille gondola lap covering Diebold -> Piste G back to La Daille."
+        },
+        {
+          "id": "d5_bellevarde",
+          "label": "Optional Val d'Isere Side-Trip (Bellevarde -> Joseray)",
+          "kind": "choice",
+          "category": "black",
+          "default": "none",
+          "description": "Optionally drop from Rocher de Bellevarde into Val d'Isere and add a Joseray lap before returning.",
+          "options": [
+            {
+              "value": "none",
+              "label": "None: Stay on Grand Pre & La Daille (No Santons repeat)"
+            },
+            {
+              "value": "santons_red",
+              "label": "Red: Fontaine Froide -> Santons -> Joseray"
+            },
+            {
+              "value": "charvet_black",
+              "label": "Black: Epaule du Charvet -> Joseray"
+            },
+            {
+              "value": "face_black",
+              "label": "Black: Face de Bellevarde -> Joseray"
+            }
+          ]
+        },
+        {
+          "id": "d5_return",
+          "label": "Return to Tignes Le Lac",
+          "kind": "choice",
+          "category": "return",
+          "default": "borsat_shuttle",
+          "description": "Defaults to the scenic Borsat -> Isolee -> Val Claret return (distinct from Tommeuses).",
+          "options": [
+            {
+              "value": "borsat_shuttle",
+              "label": "Borsat -> Isolee -> Val Claret + Shuttle (No Black)"
+            },
+            {
+              "value": "toviere_download",
+              "label": "3J -> Tommeuses -> Toviere Download (No Black)"
+            },
+            {
+              "value": "tichot_grattalu",
+              "label": "Borsat -> Val Claret -> Tichot -> Grattalu Blues (No Black)"
+            },
+            {
+              "value": "crocus_black",
+              "label": "3J -> Tommeuses -> Crocus -> Rosset (Optional Black)"
+            }
+          ]
+        }
+      ],
+      "segments": [
+        {
+          "label": "Toviere South -> Grand Pre Bowl -> Bellevarde",
+          "tag": "core",
+          "nodes": [
+            "Tignes 2100",
+            "Toviere",
+            "Creux",
+            "Edelweiss",
+            "Mont Blanc",
+            "Moutons",
+            "Borsat - Lift",
+            "Genepy G",
+            "Grand Pre - Lift",
+            "Club des Sports",
+            "Grand Pre - Lift",
+            "Grand Pre",
+            "Genepy G",
+            "Fontaine Froide - Lift",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "La Daille: Orange, Coupe du Monde & Raye",
+          "tag": "core",
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Orange",
+            "Diebold",
+            "Coupe du Monde",
+            "La Daille",
+            "Daille",
+            "Verte Bottom",
+            "Raye",
+            "La Daille"
+          ]
+        },
+        {
+          "label": "Bonus: Extra La Daille Gondola Lap (Piste G)",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d5_bonus_daille",
+            "equals": true
+          },
+          "nodes": [
+            "La Daille",
+            "Daille",
+            "Diebold",
+            "Piste G",
+            "La Daille"
+          ]
+        },
+        {
+          "label": "Funival back to Rocher de Bellevarde",
+          "tag": "core",
+          "nodes": [
+            "La Daille",
+            "Funival",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "Side-Trip: Santons (Red) -> Val d'Isere -> Joseray",
+          "tag": "variant",
+          "when": {
+            "toggle": "d5_bellevarde",
+            "equals": "santons_red"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Fontaine Froide",
+            "Santons Haut",
+            "Traversee du Rogoney",
+            "Val D'Isere",
+            "Bellevarde Experess",
+            "Joseray",
+            "Val D'Isere",
+            "Olympique",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "Side-Trip: Epaule du Charvet (Black) -> Joseray",
+          "tag": "black",
+          "when": {
+            "toggle": "d5_bellevarde",
+            "equals": "charvet_black"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Fontaine Froide",
+            "Epaule du Charvet",
+            "Santons Haut",
+            "Traversee du Rogoney",
+            "Val D'Isere",
+            "Bellevarde Experess",
+            "Joseray",
+            "Val D'Isere",
+            "Olympique",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "Side-Trip: Face de Bellevarde (Black) -> Joseray",
+          "tag": "black",
+          "when": {
+            "toggle": "d5_bellevarde",
+            "equals": "face_black"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Face de Bellevarde",
+            "Stade Olympique",
+            "Val D'Isere",
+            "Bellevarde Experess",
+            "Joseray",
+            "Val D'Isere",
+            "Olympique",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "Return via Borsat -> Isolee -> Val Claret + Shuttle (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "borsat_shuttle"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Verte Top",
+            "Borsat - Lift",
+            "Isolee",
+            "Prariond",
+            "Val Claret",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Tommeuses -> Toviere Gondola Download (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "toviere_download"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "3J",
+            "Verte Mont Blanc",
+            "Tommeuses",
+            "Toviere",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Borsat -> Val Claret -> Tichot -> Grattalu Blues (No Black)",
+          "tag": "return",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "tichot_grattalu"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Verte Top",
+            "Borsat - Lift",
+            "Isolee",
+            "Prariond",
+            "Val Claret",
+            "Tichot",
+            "Grattalu - Lift",
+            "Grattalu",
+            "Lac",
+            "Grand Huit",
+            "Perce Neige",
+            "Anemone",
+            "Gentiane",
+            "Combe",
+            "Tignes 2100"
+          ]
+        },
+        {
+          "label": "Return via Tommeuses -> Crocus (Black Ski-In)",
+          "tag": "black",
+          "when": {
+            "toggle": "d5_return",
+            "equals": "crocus_black"
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "3J",
+            "Verte Mont Blanc",
+            "Tommeuses",
+            "Henri",
+            "Crocus",
+            "Rosset",
+            "Tignes 2100"
+          ]
         }
       ]
     },
@@ -1114,20 +1124,20 @@
           "label": "Return to Tignes Le Lac",
           "kind": "choice",
           "category": "return",
-          "default": "val_claret_shuttle",
+          "default": "toviere_download",
           "description": "Choose how to get back to Tignes 2100 without drag lifts.",
           "options": [
             {
-              "value": "val_claret_shuttle",
-              "label": "Val Claret + Free Shuttle (No Black)"
-            },
-            {
               "value": "toviere_download",
-              "label": "Toviere Gondola Download (No Black)"
+              "label": "Toviere Gondola Download (Fastest for Free Afternoon)"
             },
             {
               "value": "tichot_grattalu",
-              "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
+              "label": "Val Claret -> Tichot -> Grattalu Blues (Full Ski-In)"
+            },
+            {
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
             },
             {
               "value": "crocus_black",
@@ -1234,12 +1244,12 @@
           ]
         },
         {
-          "label": "Cross Back to Tignes Side for Free Afternoon",
+          "label": "Cross Back via Loyes -> 3J -> Tommeuses",
           "tag": "core",
           "nodes": [
             "Val D'Isere",
-            "Olympique",
-            "Rocher De Bellevarde",
+            "Bellevarde Experess",
+            "Loyes",
             "3J",
             "Verte Mont Blanc",
             "Tommeuses"

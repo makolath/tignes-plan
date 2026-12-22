@@ -143,8 +143,8 @@ const badApp = loadApp('#day=day99&unknown_toggle=1');
 if (badApp.state.activeView !== 'day1') throw new Error('Bad URL hash did not fall back to day1');
 
 // Verify valid URL hash restores specific day & toggle
-const goodApp = loadApp('#day=day4&d4_bellevarde=face_black&d4_bonus_daille=1');
-if (goodApp.state.activeView !== 'day4' || goodApp.state.toggles.d4_bellevarde !== 'face_black' || goodApp.state.toggles.d4_bonus_daille !== true) {
+const goodApp = loadApp('#day=day5&d5_bellevarde=face_black&d5_bonus_daille=1');
+if (goodApp.state.activeView !== 'day5' || goodApp.state.toggles.d5_bellevarde !== 'face_black' || goodApp.state.toggles.d5_bonus_daille !== true) {
   throw new Error('Valid URL hash did not hydrate state');
 }
 
