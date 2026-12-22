@@ -29,6 +29,22 @@
       <button class="mobile-icon-btn" id="btnMobileLayers" title="Map Layers &amp; Legend" aria-label="Map Layers &amp; Legend">⚙</button>
     </header>
 
+    <!-- Mobile Top-Left Circular Search Button & Expandable Search Box -->
+    <button class="mobile-search-fab" id="btnMobileSearch" title="Search pistes &amp; lifts" aria-label="Search pistes and lifts">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+      </svg>
+    </button>
+    <div class="mobile-search-box" id="mobileSearchBox" role="search">
+      <div class="search-input-row">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="mobileSearchInput" placeholder="Search piste or lift..." autocomplete="off" aria-label="Search piste or lift" />
+        <button type="button" class="search-close-btn" id="btnMobileSearchClose" aria-label="Close search">✕</button>
+      </div>
+      <div class="search-results" id="mobileSearchResults"></div>
+    </div>
+
     <div class="layers-popover" id="layersPopover" role="dialog" aria-label="Map Layers">
       <div>
         <div class="popover-group-title">Map Style</div>
@@ -101,6 +117,14 @@
         <p class="header-sub">Base: Tignes Le Lac (2100m) · 0 Drag Lifts</p>
       </div>
       <div class="day-tabs" id="desktopDayTabs"></div>
+      <div class="desktop-search-wrap" id="desktopSearchWrap" role="search">
+        <div class="search-input-row compact">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="desktopSearchInput" placeholder="Find piste or lift... (/)" autocomplete="off" aria-label="Search piste or lift" />
+          <button type="button" class="search-close-btn hidden" id="btnDesktopSearchClear" aria-label="Clear search">✕</button>
+        </div>
+        <div class="search-results" id="desktopSearchResults"></div>
+      </div>
       <div class="panel-body" id="leftBody"></div>
       <button class="edge-toggle edge-toggle-left" id="btnToggleLeft" title="Hide Days &amp; Alternatives sidebar" aria-label="Toggle left sidebar">&#9664;</button>
     </aside>
@@ -161,6 +185,7 @@
   <script src="js/state.js"></script>
   <script src="js/map.js"></script>
   <script src="js/gps.js"></script>
+  <script src="js/search.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>

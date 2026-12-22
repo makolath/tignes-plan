@@ -137,6 +137,48 @@
     }
   };
 
+  function stepPrev() {
+    App.stopPlay();
+    if (!state.resolvedSteps.length) return;
+    state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
+    App.highlightCurrentStep(true);
+    App.updatePlaybackUI();
+  }
+
+  function stepNext() {
+    App.stopPlay();
+    if (!state.resolvedSteps.length) return;
+    state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
+    App.highlightCurrentStep(true);
+    App.updatePlaybackUI();
+  }
+
+  function stepPlayToggle() {
+    if (state.playTimer !== null) {
+      App.stopPlay();
+      return;
+    }
+    if (!state.resolvedSteps.length) return;
+    if (App.isMobile()) App.setMobileSheet('peek');
+    if (state.stepIndex >= state.resolvedSteps.length - 1) {
+      state.stepIndex = -1;
+    }
+    const advance = () => {
+      state.stepIndex += 1;
+      App.highlightCurrentStep(true);
+      if (state.stepIndex >= state.resolvedSteps.length - 1) {
+        App.stopPlay();
+        return;
+      }
+      App.updatePlaybackUI();
+    };
+    advance();
+    if (state.stepIndex < state.resolvedSteps.length - 1) {
+      state.playTimer = setInterval(advance, 1400);
+      App.updatePlaybackUI();
+    }
+  }
+
   // Shared action buttons
   document.querySelectorAll('[data-action]').forEach((el) => {
     const btn = /** @type {HTMLElement} */ (el);
@@ -164,44 +206,58 @@
       } else if (act === 'precacheTiles') {
         App.precacheOfflineTiles(/** @type {HTMLButtonElement} */ (btn));
       } else if (act === 'stepPrev') {
-        App.stopPlay();
-        if (!state.resolvedSteps.length) return;
-        state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
-        App.highlightCurrentStep(true);
-        App.updatePlaybackUI();
+        stepPrev();
       } else if (act === 'stepNext') {
-        App.stopPlay();
-        if (!state.resolvedSteps.length) return;
-        state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
-        App.highlightCurrentStep(true);
-        App.updatePlaybackUI();
+        stepNext();
       } else if (act === 'stepPlay') {
-        if (state.playTimer !== null) {
-          App.stopPlay();
-          return;
-        }
-        if (!state.resolvedSteps.length) return;
-        if (App.isMobile()) App.setMobileSheet('peek');
-        // If already at the last step, restart cleanly from the beginning
-        if (state.stepIndex >= state.resolvedSteps.length - 1) {
-          state.stepIndex = -1;
-        }
-        const advance = () => {
-          state.stepIndex += 1;
-          App.highlightCurrentStep(true);
-          if (state.stepIndex >= state.resolvedSteps.length - 1) {
-            App.stopPlay();
-            return;
-          }
-          App.updatePlaybackUI();
-        };
-        advance();
-        if (state.stepIndex < state.resolvedSteps.length - 1) {
-          state.playTimer = setInterval(advance, 1400);
-          App.updatePlaybackUI();
-        }
+        stepPlayToggle();
       }
     };
+  });
+
+  // Desktop keyboard shortcuts: Left/Right step, Space play/pause, "/" search, Esc clear/close
+  document.addEventListener('keydown', (e) => {
+    const active = /** @type {HTMLElement | null} */ (document.activeElement);
+    const inInput = !!active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+
+    if (e.key === 'Escape') {
+      App.closeSearch();
+      closeLayersPopover();
+      if (inInput && active) {
+        active.blur();
+        return;
+      }
+      if (state.stepIndex >= 0) {
+        App.stopPlay();
+        state.stepIndex = -1;
+        App.highlightCurrentStep(false);
+        App.updatePlaybackUI();
+      }
+      return;
+    }
+
+    if (inInput || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key === '/' && !App.isMobile()) {
+      const deskSearch = /** @type {HTMLInputElement | null} */ (document.getElementById('desktopSearchInput'));
+      if (deskSearch) {
+        e.preventDefault();
+        if (!state.showLeftPanel) {
+          const toggleLeft = document.getElementById('btnToggleLeft');
+          if (toggleLeft) toggleLeft.click();
+        }
+        deskSearch.focus();
+      }
+    } else if (e.key === 'ArrowLeft' && state.activeView !== 'all') {
+      e.preventDefault();
+      stepPrev();
+    } else if (e.key === 'ArrowRight' && state.activeView !== 'all') {
+      e.preventDefault();
+      stepNext();
+    } else if (e.key === ' ' && state.activeView !== 'all') {
+      e.preventDefault();
+      stepPlayToggle();
+    }
   });
 
   // Mobile sheet tabs
@@ -244,6 +300,7 @@
   }
 
   // Boot UI & Map
+  App.initSearch();
   App.syncToolbarStates();
   App.buildBackgroundLayer();
   App.buildHubMarkers();

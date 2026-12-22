@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './js/state.js',
   './js/map.js',
   './js/gps.js',
+  './js/search.js',
   './js/ui.js',
   './js/main.js',
   './vendor/leaflet.css',
