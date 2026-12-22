@@ -32,6 +32,22 @@ def build_background_from_osm(ways):
                 pistes.append({"name": name, "diff": diff, "geom": coords})
     return {"pistes": pistes, "lifts": lifts}
 
+def build_tiles_manifest():
+    manifest = {}
+    for key, folder in (("ign", "ign_topo"), ("sat", "ign_sat")):
+        base = ROOT / "tiles" / folder
+        if base.exists():
+            paths = sorted(
+                p.relative_to(ROOT).as_posix()
+                for p in base.rglob("*.webp")
+            )
+            manifest[key] = paths
+        else:
+            manifest[key] = []
+    out = ROOT / "tiles_manifest.json"
+    out.write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {out} ({out.stat().st_size/1024:.1f} KB; ign={len(manifest['ign'])}, sat={len(manifest['sat'])} tiles)")
+
 def main():
     plan = json.loads(ROUTED_PATH.read_text(encoding="utf-8"))
     ways = json.loads(OSM_WAYS_PATH.read_text(encoding="utf-8"))
@@ -58,6 +74,7 @@ def main():
     out.write_text(js, encoding="utf-8")
     bg = slim_geom["background"]
     print(f"Wrote {out} ({len(js)/1024:.1f} KB; bg: {len(bg['pistes'])} pistes, {len(bg['lifts'])} lifts)")
+    build_tiles_manifest()
 
 if __name__ == "__main__":
     main()

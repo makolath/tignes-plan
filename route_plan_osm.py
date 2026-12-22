@@ -216,6 +216,20 @@ def clean_display_name(name):
     s = re.sub(r"^(TSD6|TCD10|TCD8|TSF3|TS)\s+", "", name or "").strip()
     return s or name
 
+def _append_coords(target_coords, extra_coords, prepend=False):
+    if not extra_coords:
+        return
+    if prepend:
+        if target_coords and dist_m(extra_coords[-1], target_coords[0]) < 1.0:
+            target_coords[:0] = extra_coords[:-1]
+        else:
+            target_coords[:0] = extra_coords
+    else:
+        if target_coords and dist_m(target_coords[-1], extra_coords[0]) < 1.0:
+            target_coords.extend(extra_coords[1:])
+        else:
+            target_coords.extend(extra_coords)
+
 def collapse_edges_to_steps(raw_edges, video_lookup, requested_norms):
     """Merge consecutive atomic OSM sub-edges of the same piste/lift into clean Ridden Steps."""
     steps = []
@@ -224,24 +238,11 @@ def collapse_edges_to_steps(raw_edges, video_lookup, requested_norms):
         if kind in ("walk", "bridge", "hub"):
             continue
         disp = clean_display_name(e["name"])
-        if kind == "piste" and e["name"] == "(connector)":
-            # Absorb tiny unnamed connectors (< 90m) into visual continuity if adjacent, else keep as Connector
-            if e["length_m"] < 90 and steps and steps[-1]["kind"] == "piste":
-                steps[-1]["coords"].extend(e["coords"][1:])
-                steps[-1]["length_m"] = round(steps[-1]["length_m"] + e["length_m"], 1)
-                if e["elev_end"] is not None:
-                    steps[-1]["elev_end"] = e["elev_end"]
-                continue
 
         # Merge consecutive segments of the same piste or same lift (e.g., Funival 2 ways, or 3 sub-edges of Diebold)
         if steps and steps[-1]["kind"] == kind and steps[-1]["norm"] == e["norm"] and e["norm"] != "":
             prev = steps[-1]
-            # Append coords cleanly (avoiding duplicate shared vertex)
-            pts = e["coords"]
-            if prev["coords"] and dist_m(prev["coords"][-1], pts[0]) < 1.0:
-                prev["coords"].extend(pts[1:])
-            else:
-                prev["coords"].extend(pts)
+            _append_coords(prev["coords"], [list(p) for p in e["coords"]], prepend=False)
             prev["length_m"] = round(prev["length_m"] + e["length_m"], 1)
             prev["full_length_m"] = max(prev["full_length_m"], e["full_length_m"])
             if e["elev_end"] is not None:
@@ -274,6 +275,45 @@ def collapse_edges_to_steps(raw_edges, video_lookup, requested_norms):
             "videoTitle": vid_title,
             "autoBridged": (not was_requested) and kind == "piste",
         })
+
+    # Absorb short unnamed connectors (< 130m) and tiny auto-bridged junction slivers (< 55m)
+    # into an adjacent piste so the map track stays 100% continuous while the step list stays crisp.
+    cleaned = []
+    i = 0
+    while i < len(steps):
+        st = steps[i]
+        is_short_conn = st["kind"] == "piste" and st["osmName"] == "(connector)" and st["length_m"] < 130
+        is_tiny_sliver = st["kind"] == "piste" and st["autoBridged"] and st["length_m"] < 55
+        if is_short_conn or is_tiny_sliver:
+            if cleaned and cleaned[-1]["kind"] == "piste":
+                prev = cleaned[-1]
+                _append_coords(prev["coords"], st["coords"], prepend=False)
+                prev["length_m"] = round(prev["length_m"] + st["length_m"], 1)
+                if st["elev_end"] is not None:
+                    prev["elev_end"] = st["elev_end"]
+                i += 1
+                continue
+            if i + 1 < len(steps) and steps[i + 1]["kind"] == "piste":
+                nxt = steps[i + 1]
+                _append_coords(nxt["coords"], st["coords"], prepend=True)
+                nxt["length_m"] = round(nxt["length_m"] + st["length_m"], 1)
+                if st["elev_start"] is not None:
+                    nxt["elev_start"] = st["elev_start"]
+                i += 1
+                continue
+        cleaned.append(st)
+        i += 1
+    steps = cleaned
+
+    # Replace any remaining raw "(connector)" names with clear human-readable link labels
+    for i, st in enumerate(steps):
+        if st["name"] == "(connector)":
+            if i + 1 < len(steps):
+                st["name"] = f"Link → {steps[i + 1]['name']}"
+            elif i > 0:
+                st["name"] = f"Link from {steps[i - 1]['name']}"
+            else:
+                st["name"] = "Piste Link"
 
     # Finalize derived metrics (partial %, vertical drop, avg grade %, turn-off junction)
     for i, st in enumerate(steps):
