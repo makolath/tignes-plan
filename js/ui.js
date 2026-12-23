@@ -252,6 +252,9 @@
         day.toggles.forEach((t) => {
           state.toggles[t.id] = t.default;
         });
+        if (App.DEFAULT_FOOD_CHOICES[day.id]) {
+          state.foodChoices[day.id] = App.DEFAULT_FOOD_CHOICES[day.id];
+        }
         state.stepIndex = -1;
         App.stopPlay();
         App.persistState();
@@ -324,6 +327,49 @@
       }
       container.appendChild(card);
     });
+
+    // Lunch / Food Stop Selector Card (alongside piste alternatives)
+    if (day.foodStops && day.foodStops.length) {
+      const selectedFood = App.getSelectedFoodStop(day);
+      const foodCard = document.createElement('div');
+      foodCard.className = 'toggle-card cat-food is-on';
+      foodCard.innerHTML = `
+        <div class="toggle-label"><span class="tag-badge tag-food">lunch</span> Mountain Food Stop</div>
+        <div class="toggle-desc">Pick a lunch stop on today's route — selected spot stays bright on the map, others stay faded.</div>
+        <div class="choice-list"></div>
+      `;
+      const fList = foodCard.querySelector('.choice-list');
+      const radioName = `${scopePrefix}_food_${day.id}`;
+      day.foodStops.forEach((stop) => {
+        const isSel = !!selectedFood && selectedFood.id === stop.id;
+        const lbl = document.createElement('label');
+        lbl.className = `choice-opt food-opt ${isSel ? 'selected' : ''}`;
+        lbl.innerHTML = `
+          <input type="radio" name="${esc(radioName)}" value="${esc(stop.id)}" ${isSel ? 'checked' : ''} />
+          <span class="food-opt-body">
+            <span class="food-opt-top">
+              <span class="food-opt-name">${esc(stop.name)}</span>
+              <span class="food-opt-price">${esc(stop.price)}</span>
+            </span>
+            <span class="food-opt-sub">${stop.elevation}m · ${esc(stop.vibe)}</span>
+          </span>
+        `;
+        const radio = /** @type {HTMLInputElement | null} */ (lbl.querySelector('input'));
+        if (radio) {
+          radio.addEventListener('change', () => {
+            App.selectFoodStop(day.id, stop.id, true);
+          });
+        }
+        lbl.addEventListener('click', () => {
+          if (isSel) {
+            if (App.isMobile()) App.setMobileSheet('peek');
+            App.focusFoodStop(stop.id, true);
+          }
+        });
+        if (fList) fList.appendChild(lbl);
+      });
+      container.appendChild(foodCard);
+    }
 
     if (day.tips && day.tips.length) {
       const details = document.createElement('details');

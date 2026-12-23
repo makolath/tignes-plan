@@ -120,6 +120,32 @@
       }
     });
 
+    // 4. Index curated mountain food stops
+    App.PLAN.days.forEach((day) => {
+      (day.foodStops || []).forEach((stop) => {
+        const k = `food|${normalizeQuery(stop.name)}`;
+        if (!byKey.has(k)) {
+          byKey.set(k, {
+            name: stop.name,
+            kind: 'food',
+            subtitle: `${stop.elevation}m · ${stop.vibe}`,
+            badgeClass: 'type-food',
+            badgeLabel: '🍴 food',
+            isDrag: false,
+            dayIds: [day.id],
+            coords: [stop.coord],
+            foodStopId: stop.id,
+          });
+        }
+        let dset = daysByKey.get(k);
+        if (!dset) {
+          dset = new Set();
+          daysByKey.set(k, dset);
+        }
+        dset.add(day.id);
+      });
+    });
+
     // Attach sorted dayIds
     const out = Array.from(byKey.entries()).map(([k, feat]) => {
       const dset = daysByKey.get(k);

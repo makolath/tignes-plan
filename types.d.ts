@@ -143,6 +143,21 @@ interface IndexedRoutedSegment {
   steps: IndexedRoutedStep[];
 }
 
+interface FoodStop {
+  id: string;
+  name: string;
+  default?: boolean;
+  coord: L.LatLngTuple;
+  elevation: number;
+  area: string;
+  vibe: string;
+  price: string;
+  booking: string;
+  description: string;
+  tip: string;
+  mapsUrl: string;
+}
+
 interface DayPlan {
   id: string;
   dayNumber: number;
@@ -153,6 +168,7 @@ interface DayPlan {
   color: string;
   tips: string[];
   toggles: ToggleDef[];
+  foodStops?: FoodStop[];
   routedCombos: Record<string, string[]>;
 }
 
@@ -208,6 +224,7 @@ interface AppState {
   activeView: string;
   basemap: 'ign' | 'sat' | 'topo';
   toggles: Record<string, boolean | string>;
+  foodChoices: Record<string, string>;
   showBg: boolean;
   showGhosts: boolean;
   showLeftPanel: boolean;
@@ -224,13 +241,14 @@ interface AppState {
 
 interface SearchFeature {
   name: string;
-  kind: 'piste' | 'lift';
+  kind: 'piste' | 'lift' | 'food';
   subtitle: string;
   badgeClass: string;
   badgeLabel: string;
   isDrag?: boolean;
   dayIds: string[];
   coords: L.LatLngTuple[];
+  foodStopId?: string;
 }
 
 interface TignesAppNamespace {
@@ -246,6 +264,7 @@ interface TignesAppNamespace {
   PLAN: PlanData | undefined;
   GEOM: GeomData | undefined;
   DEFAULT_TOGGLES: Record<string, boolean | string>;
+  DEFAULT_FOOD_CHOICES: Record<string, string>;
   TOGGLE_DEFS: Record<string, ToggleDef>;
   state: AppState;
 
@@ -263,6 +282,8 @@ interface TignesAppNamespace {
   applyHashState(): boolean;
   persistState(): void;
   getComboKey(day: DayPlan): string;
+  getSelectedFoodStop(day: DayPlan): FoodStop | null;
+  selectFoodStop(dayId: string, stopId: string, focusOnMap?: boolean): void;
   resolveDay(day: DayPlan): ResolvedDay;
   computeAllDaysTotals(): {
     uniquePistes: number;
@@ -279,6 +300,8 @@ interface TignesAppNamespace {
   getFitPadding(): { paddingTopLeft: [number, number]; paddingBottomRight: [number, number] };
   buildBackgroundLayer(): void;
   buildHubMarkers(): void;
+  renderFoodMarkers(): void;
+  focusFoodStop(stopId: string, panTo?: boolean): void;
   renderMap(fit?: boolean): void;
   focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
   focusSearchFeature(feature: SearchFeature): void;

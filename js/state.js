@@ -10,6 +10,8 @@
 
   /** @type {Record<string, boolean | string>} */
   const DEFAULT_TOGGLES = {};
+  /** @type {Record<string, string>} */
+  const DEFAULT_FOOD_CHOICES = {};
   /** @type {Record<string, ToggleDef>} */
   const TOGGLE_DEFS = {};
 
@@ -19,16 +21,22 @@
         DEFAULT_TOGGLES[t.id] = t.default;
         TOGGLE_DEFS[t.id] = t;
       });
+      if (d.foodStops && d.foodStops.length) {
+        const defStop = d.foodStops.find((s) => s.default) || d.foodStops[0];
+        DEFAULT_FOOD_CHOICES[d.id] = defStop.id;
+      }
     });
   }
 
   App.DEFAULT_TOGGLES = DEFAULT_TOGGLES;
+  App.DEFAULT_FOOD_CHOICES = DEFAULT_FOOD_CHOICES;
   App.TOGGLE_DEFS = TOGGLE_DEFS;
 
   App.state = {
     activeView: 'day1',
     basemap: 'ign',
     toggles: { ...DEFAULT_TOGGLES },
+    foodChoices: { ...DEFAULT_FOOD_CHOICES },
     showBg: true,
     showGhosts: true,
     showLeftPanel: true,
@@ -73,6 +81,14 @@
             }
           });
         }
+        if (saved.foodChoices && typeof saved.foodChoices === 'object') {
+          PLAN.days.forEach((d) => {
+            const val = saved.foodChoices[d.id];
+            if (val && d.foodStops && d.foodStops.some((s) => s.id === val)) {
+              state.foodChoices[d.id] = val;
+            }
+          });
+        }
       }
     } catch (_) {}
 
@@ -94,6 +110,16 @@
       }
     }
     params.forEach((val, key) => {
+      if (key === 'food') {
+        const activeDay = PLAN.days.find((d) => d.id === state.activeView);
+        if (activeDay && activeDay.foodStops && activeDay.foodStops.some((s) => s.id === val)) {
+          if (state.foodChoices[activeDay.id] !== val) {
+            state.foodChoices[activeDay.id] = val;
+            changed = true;
+          }
+        }
+        return;
+      }
       const def = TOGGLE_DEFS[key];
       if (!def) return;
       if (def.kind === 'boolean') {
@@ -126,6 +152,7 @@
           showLeftPanel: state.showLeftPanel,
           showRightPanel: state.showRightPanel,
           toggles: state.toggles,
+          foodChoices: state.foodChoices,
         })
       );
     } catch (_) {}
@@ -142,10 +169,37 @@
           );
         }
       });
+      if (state.foodChoices[day.id] && state.foodChoices[day.id] !== DEFAULT_FOOD_CHOICES[day.id]) {
+        params.set('food', state.foodChoices[day.id]);
+      }
     }
     try {
       history.replaceState(null, '', '#' + params.toString());
     } catch (_) {}
+  };
+
+  App.getSelectedFoodStop = function (day) {
+    if (!day || !day.foodStops || !day.foodStops.length) return null;
+    const chosenId = App.state.foodChoices[day.id];
+    return day.foodStops.find((s) => s.id === chosenId) || day.foodStops.find((s) => s.default) || day.foodStops[0];
+  };
+
+  App.selectFoodStop = function (dayId, stopId, focusOnMap = true) {
+    if (!PLAN) return;
+    const day = PLAN.days.find((d) => d.id === dayId);
+    if (!day || !day.foodStops || !day.foodStops.some((s) => s.id === stopId)) return;
+    App.state.foodChoices[dayId] = stopId;
+    App.persistState();
+    if (App.state.activeView === dayId) {
+      App.renderPanels();
+      App.renderFoodMarkers();
+      if (focusOnMap) {
+        if (App.isMobile()) App.setMobileSheet('peek');
+        App.focusFoodStop(stopId, true);
+      }
+    } else if (App.state.activeView === 'all') {
+      App.renderFoodMarkers();
+    }
   };
 
   App.getComboKey = function (day) {

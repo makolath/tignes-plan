@@ -109,6 +109,18 @@ const DRAG_TYPES = new Set(['t bar', 'button', 't-bar', 'platter', 'drag_lift', 
 for (const day of PLAN.days) {
   const keys = day.toggles.map((t) => t.id);
   const domains = day.toggles.map((t) => (t.kind === 'boolean' ? [false, true] : t.options.map((o) => o.value)));
+  if (!day.foodStops || day.foodStops.length < 2) {
+    throw new Error(`Expected >= 2 foodStops on ${day.id}`);
+  }
+  for (const fs of day.foodStops) {
+    if (!fs.id || !fs.name || !fs.mapsUrl || !fs.mapsUrl.startsWith('https://')) {
+      throw new Error(`Invalid foodStop metadata on ${day.id}: ${JSON.stringify(fs)}`);
+    }
+    const [lat, lon] = fs.coord || [];
+    if (!(lat >= 45.408 && lat <= 45.515 && lon >= 6.862 && lon <= 7.065)) {
+      throw new Error(`FoodStop coord out of resort bounds on ${day.id}: ${fs.name} (${fs.coord})`);
+    }
+  }
   for (const [comboKey, segIds] of Object.entries(day.routedCombos || {})) {
     for (const sid of segIds) {
       if (!PLAN.routedSegments[sid]) throw new Error(`Dangling segment ref ${sid} on ${day.id} (${comboKey})`);
@@ -142,9 +154,14 @@ if (!totals.uniquePistes || !totals.uniqueLifts || Number(totals.skiKm) <= 0) {
 const badApp = loadApp('#day=day99&unknown_toggle=1');
 if (badApp.state.activeView !== 'day1') throw new Error('Bad URL hash did not fall back to day1');
 
-// Verify valid URL hash restores specific day & toggle
-const goodApp = loadApp('#day=day5&d5_bellevarde=face_black&d5_bonus_daille=1');
-if (goodApp.state.activeView !== 'day5' || goodApp.state.toggles.d5_bellevarde !== 'face_black' || goodApp.state.toggles.d5_bonus_daille !== true) {
+// Verify valid URL hash restores specific day, toggles, and food choice
+const goodApp = loadApp('#day=day5&d5_bellevarde=face_black&d5_bonus_daille=1&food=l_empreinte_avaline');
+if (
+  goodApp.state.activeView !== 'day5' ||
+  goodApp.state.toggles.d5_bellevarde !== 'face_black' ||
+  goodApp.state.toggles.d5_bonus_daille !== true ||
+  goodApp.state.foodChoices.day5 !== 'l_empreinte_avaline'
+) {
   throw new Error('Valid URL hash did not hydrate state');
 }
 

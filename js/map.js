@@ -28,12 +28,16 @@
   /** @type {L.LayerGroup} */
   let hubLayer;
   /** @type {L.LayerGroup} */
+  let foodLayer;
+  /** @type {L.LayerGroup} */
   let gpsLayer;
   /** @type {L.Renderer} */
   let bgRenderer;
 
   /** @type {Map<number, L.Polyline>} */
   const stepLayerIndex = new Map();
+  /** @type {Map<string, L.Marker>} */
+  const foodMarkerIndex = new Map();
   App.stepLayerIndex = stepLayerIndex;
 
   App.initMap = function () {
@@ -89,6 +93,7 @@
     hitLayer = L.layerGroup().addTo(map);
     highlightLayer = L.layerGroup().addTo(map);
     hubLayer = L.layerGroup().addTo(map);
+    foodLayer = L.layerGroup().addTo(map);
     gpsLayer = L.layerGroup().addTo(map);
 
     App.map = map;
@@ -121,6 +126,13 @@
         if (jumpDayBtn && jumpDayBtn.dataset.jumpDay) {
           e.stopPropagation();
           App.selectView(jumpDayBtn.dataset.jumpDay);
+          return;
+        }
+        const selectFoodBtn = /** @type {HTMLElement | null} */ (target.closest('[data-select-food]'));
+        if (selectFoodBtn && selectFoodBtn.dataset.selectFood) {
+          e.stopPropagation();
+          const [did, sid] = selectFoodBtn.dataset.selectFood.split('|');
+          if (did && sid) App.selectFoodStop(did, sid, true);
         }
       });
     }
@@ -288,6 +300,109 @@
     });
   }
 
+  /**
+   * @param {FoodStop} stop
+   * @param {DayPlan} day
+   * @param {boolean} isSelected
+   */
+  function buildFoodPopupHtml(stop, day, isSelected) {
+    const esc = App.escapeHtml;
+    const statusBadge = isSelected
+      ? '<span class="food-status-badge selected">Selected Lunch</span>'
+      : '<span class="food-status-badge alt">Alternative Option</span>';
+    const selectAction = !isSelected
+      ? `<button class="popup-select-food-btn" data-select-food="${esc(day.id)}|${esc(stop.id)}">✓ Set as Day ${day.dayNumber} Lunch</button>`
+      : '';
+    return `<div class="food-popup">
+      <div class="food-popup-head">
+        <span class="food-popup-title">🍴 ${esc(stop.name)}</span>
+        ${statusBadge}
+      </div>
+      <div class="food-popup-meta">
+        <strong>${stop.elevation.toLocaleString()}m</strong> · ${esc(stop.area)}
+      </div>
+      <div class="food-popup-vibe">
+        <span>${esc(stop.vibe)}</span> · <strong>${esc(stop.price)}</strong>
+      </div>
+      <div class="food-popup-desc">${esc(stop.description)}</div>
+      <div class="food-popup-tip">💡 ${esc(stop.tip)}</div>
+      <div class="food-popup-booking">📅 ${esc(stop.booking)}</div>
+      <div class="food-popup-actions">
+        <a class="popup-maps-link" href="${esc(stop.mapsUrl)}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps</a>
+        ${selectAction}
+      </div>
+    </div>`;
+  }
+
+  App.renderFoodMarkers = function () {
+    foodLayer.clearLayers();
+    foodMarkerIndex.clear();
+    const PLAN = App.PLAN;
+    const state = App.state;
+    if (!PLAN) return;
+    const esc = App.escapeHtml;
+
+    if (state.activeView === 'all') {
+      PLAN.days.forEach((day) => {
+        const stop = App.getSelectedFoodStop(day);
+        if (!stop) return;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="food-pin food-pin-compact"><span class="food-pin-dot">🍴</span><span class="food-pin-tag">D${day.dayNumber}: ${esc(stop.name)}</span></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        });
+        const marker = L.marker(stop.coord, { icon, zIndexOffset: 980 }).addTo(foodLayer);
+        marker.bindPopup(buildFoodPopupHtml(stop, day, true));
+        foodMarkerIndex.set(`${day.id}:${stop.id}`, marker);
+      });
+      return;
+    }
+
+    const day = PLAN.days.find((d) => d.id === state.activeView) || PLAN.days[0];
+    if (!day || !day.foodStops || !day.foodStops.length) return;
+    const selected = App.getSelectedFoodStop(day);
+
+    day.foodStops.forEach((stop) => {
+      const isSelected = !!selected && stop.id === selected.id;
+      const html = isSelected
+        ? `<div class="food-pin food-pin-active"><span class="food-pin-dot">🍴</span><span class="food-pin-tag">${esc(stop.name)}</span></div>`
+        : `<div class="food-pin food-pin-faded"><span class="food-pin-dot">🍴</span></div>`;
+      const icon = L.divIcon({
+        className: '',
+        html,
+        iconSize: isSelected ? [32, 32] : [26, 26],
+        iconAnchor: isSelected ? [16, 16] : [13, 13],
+      });
+      const marker = L.marker(stop.coord, {
+        icon,
+        zIndexOffset: isSelected ? 1150 : 760,
+      }).addTo(foodLayer);
+      marker.bindPopup(buildFoodPopupHtml(stop, day, isSelected));
+      if (!App.isMobile()) {
+        marker.bindTooltip(
+          `🍴 ${esc(stop.name)} (${stop.elevation}m${isSelected ? ' · Selected Lunch' : ' · Lunch Alternative'})`,
+          { sticky: true }
+        );
+      }
+      foodMarkerIndex.set(stop.id, marker);
+    });
+  };
+
+  App.focusFoodStop = function (stopId, panTo = true) {
+    const marker = foodMarkerIndex.get(stopId);
+    const PLAN = App.PLAN;
+    if (!PLAN) return;
+    const day = PLAN.days.find((d) => d.id === App.state.activeView);
+    const stop = day && day.foodStops ? day.foodStops.find((s) => s.id === stopId) : null;
+    if (stop && panTo) {
+      map.setView(stop.coord, Math.max(map.getZoom(), 15), { animate: true });
+    }
+    if (marker) {
+      setTimeout(() => marker.openPopup(), panTo ? 220 : 0);
+    }
+  };
+
   App.renderMap = function (fit = false) {
     const state = App.state;
     const PLAN = App.PLAN;
@@ -338,6 +453,7 @@
         const b = getBoundsForSteps(allSteps);
         if (b) map.fitBounds(b, App.getFitPadding());
       }
+      App.renderFoodMarkers();
       App.updatePlaybackUI();
       return;
     }
@@ -491,6 +607,7 @@
     }
 
     if (state.stepIndex >= resolved.steps.length) state.stepIndex = -1;
+    App.renderFoodMarkers();
     App.highlightCurrentStep(false);
     App.updatePlaybackUI();
   };
@@ -564,10 +681,26 @@
   };
 
   App.focusSearchFeature = function (feature) {
-    if (!feature || !feature.coords || feature.coords.length < 2) return;
+    if (!feature || !feature.coords || feature.coords.length < 1) return;
     const state = App.state;
     const esc = App.escapeHtml;
     App.stopPlay();
+
+    // If it's a food stop on the active day, focus its live restaurant marker directly!
+    if (feature.kind === 'food' && feature.foodStopId) {
+      if (feature.dayIds.includes(state.activeView)) {
+        App.focusFoodStop(feature.foodStopId, true);
+        return;
+      }
+      // Switch to the day that has this food stop and focus it
+      if (feature.dayIds.length) {
+        App.selectView(feature.dayIds[0]);
+        setTimeout(() => App.focusFoodStop(feature.foodStopId || '', true), 120);
+        return;
+      }
+    }
+
+    if (feature.coords.length < 2) return;
 
     // If the searched piste/lift is on today's active route, focus that route step directly!
     if (state.activeView !== 'all') {
