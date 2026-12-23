@@ -214,6 +214,58 @@ body {
 .tag-variant { background: #dbeafe; color: #1e40af; }
 .tag-return { background: #ccfbf1; color: #115e59; }
 .tag-food { background: #fef3c7; color: #b45309; }
+.tag-scenic { background: #ede9fe; color: #6d28d9; }
+
+.toggle-card.cat-scenic {
+  border-color: #ddd6fe;
+  background: #faf5ff;
+}
+.scenic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+.scenic-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.scenic-item-btn:hover {
+  background: #f5f3ff;
+  border-color: #a78bfa;
+}
+.scenic-item-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.scenic-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+  min-width: 0;
+  flex: 1;
+}
+.scenic-item-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+.scenic-item-sub {
+  font-size: 10.5px;
+  color: #6d28d9;
+  font-weight: 600;
+}
 
 .toggle-card.cat-food.is-on {
   border-color: #fcd34d;
@@ -491,6 +543,7 @@ body {
 .type-peak { background: #e2e8f0; color: #0f172a; }
 .type-drag { background: #fef3c7; color: #92400e; }
 .type-food { background: #fef3c7; color: #b45309; }
+.type-scenic { background: #ede9fe; color: #6d28d9; }
 
 .yt-btn {
   display: inline-flex;
@@ -742,6 +795,57 @@ body {
 .popup-select-food-btn:hover {
   background: #f59e0b;
   color: #fff;
+}
+
+/* Scenic Photo Spot Map Pins & Popups */
+.scenic-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.scenic-pin-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #7c3aed;
+  color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 3px 10px rgba(109, 40, 217, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.14s ease;
+}
+.scenic-pin:hover .scenic-pin-dot {
+  transform: scale(1.1);
+}
+.scenic-popup {
+  min-width: 225px;
+  max-width: 280px;
+}
+.scenic-cat-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #c4b5fd;
+}
+.scenic-popup-tip {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #5b21b6;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 5px;
+  padding: 4.5px 6.5px;
+  line-height: 1.38;
 }
 
 /* Toolbars & Buttons */

@@ -146,6 +146,30 @@
       });
     });
 
+    // 5. Index iconic scenic photo spots
+    (App.PLAN.scenicSpots || []).forEach((spot) => {
+      const k = `scenic|${normalizeQuery(spot.name)}`;
+      if (!byKey.has(k)) {
+        byKey.set(k, {
+          name: spot.name,
+          kind: 'scenic',
+          subtitle: `${spot.elevation}m · ${spot.category}`,
+          badgeClass: 'type-scenic',
+          badgeLabel: '📷 photo',
+          isDrag: false,
+          dayIds: [...spot.dayIds],
+          coords: [spot.coord],
+          scenicSpotId: spot.id,
+        });
+      }
+      let dset = daysByKey.get(k);
+      if (!dset) {
+        dset = new Set();
+        daysByKey.set(k, dset);
+      }
+      spot.dayIds.forEach((did) => dset.add(did));
+    });
+
     // Attach sorted dayIds
     const out = Array.from(byKey.entries()).map(([k, feat]) => {
       const dset = daysByKey.get(k);

@@ -39,6 +39,7 @@
     foodChoices: { ...DEFAULT_FOOD_CHOICES },
     showBg: true,
     showGhosts: true,
+    showScenic: true,
     showLeftPanel: true,
     showRightPanel: true,
     mobileSheet: 'peek',
@@ -67,6 +68,7 @@
         }
         if (typeof saved.showBg === 'boolean') state.showBg = saved.showBg;
         if (typeof saved.showGhosts === 'boolean') state.showGhosts = saved.showGhosts;
+        if (typeof saved.showScenic === 'boolean') state.showScenic = saved.showScenic;
         if (typeof saved.showLeftPanel === 'boolean') state.showLeftPanel = saved.showLeftPanel;
         if (typeof saved.showRightPanel === 'boolean') state.showRightPanel = saved.showRightPanel;
         if (saved.toggles && typeof saved.toggles === 'object') {
@@ -149,6 +151,7 @@
           basemap: state.basemap,
           showBg: state.showBg,
           showGhosts: state.showGhosts,
+          showScenic: state.showScenic,
           showLeftPanel: state.showLeftPanel,
           showRightPanel: state.showRightPanel,
           toggles: state.toggles,

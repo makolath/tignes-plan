@@ -194,6 +194,11 @@
         App.persistState();
         App.syncToolbarStates();
         App.renderMap(false);
+      } else if (act === 'toggleScenic') {
+        state.showScenic = !state.showScenic;
+        App.persistState();
+        App.syncToolbarStates();
+        App.renderScenicMarkers();
       } else if (act === 'fitDay') {
         App.renderMap(true);
       } else if (act === 'toggleGps') {

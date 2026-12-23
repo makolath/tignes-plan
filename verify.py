@@ -153,6 +153,23 @@ if (!totals.uniquePistes || !totals.uniqueLifts || Number(totals.skiKm) <= 0) {
   throw new Error(`Invalid dynamic All-days totals: ${JSON.stringify(totals)}`);
 }
 
+if (!PLAN.scenicSpots || PLAN.scenicSpots.length < 10) {
+  throw new Error(`Expected >= 10 scenicSpots, got ${(PLAN.scenicSpots || []).length}`);
+}
+const validDayIds = new Set(PLAN.days.map((d) => d.id));
+for (const sp of PLAN.scenicSpots) {
+  if (!sp.id || !sp.name || !sp.mapsUrl || !sp.mapsUrl.startsWith('https://')) {
+    throw new Error(`Invalid scenicSpot metadata: ${JSON.stringify(sp)}`);
+  }
+  const [lat, lon] = sp.coord || [];
+  if (!(lat >= 45.408 && lat <= 45.515 && lon >= 6.862 && lon <= 7.065)) {
+    throw new Error(`ScenicSpot coord out of resort bounds: ${sp.name} (${sp.coord})`);
+  }
+  if (!sp.dayIds || !sp.dayIds.length || !sp.dayIds.every((id) => validDayIds.has(id))) {
+    throw new Error(`Invalid scenicSpot dayIds: ${sp.name} (${sp.dayIds})`);
+  }
+}
+
 // Verify bad URL hash falls back gracefully to day1
 const badApp = loadApp('#day=day99&unknown_toggle=1');
 if (badApp.state.activeView !== 'day1') throw new Error('Bad URL hash did not fall back to day1');

@@ -173,9 +173,23 @@ interface DayPlan {
   routedCombos: Record<string, string[]>;
 }
 
+interface ScenicSpot {
+  id: string;
+  name: string;
+  category: string;
+  dayIds: string[];
+  coord: L.LatLngTuple;
+  elevation: number;
+  area: string;
+  description: string;
+  photoTip: string;
+  mapsUrl: string;
+}
+
 interface PlanData {
   meta: Record<string, unknown>;
   days: DayPlan[];
+  scenicSpots?: ScenicSpot[];
   routedSegments: Record<string, RoutedSegment>;
 }
 
@@ -228,6 +242,7 @@ interface AppState {
   foodChoices: Record<string, string>;
   showBg: boolean;
   showGhosts: boolean;
+  showScenic: boolean;
   showLeftPanel: boolean;
   showRightPanel: boolean;
   mobileSheet: 'peek' | 'half' | 'full';
@@ -242,7 +257,7 @@ interface AppState {
 
 interface SearchFeature {
   name: string;
-  kind: 'piste' | 'lift' | 'food';
+  kind: 'piste' | 'lift' | 'food' | 'scenic';
   subtitle: string;
   badgeClass: string;
   badgeLabel: string;
@@ -250,6 +265,7 @@ interface SearchFeature {
   dayIds: string[];
   coords: L.LatLngTuple[];
   foodStopId?: string;
+  scenicSpotId?: string;
 }
 
 interface TignesAppNamespace {
@@ -303,6 +319,8 @@ interface TignesAppNamespace {
   buildHubMarkers(): void;
   renderFoodMarkers(): void;
   focusFoodStop(stopId: string, panTo?: boolean): void;
+  renderScenicMarkers(): void;
+  focusScenicSpot(spotId: string, panTo?: boolean): void;
   renderMap(fit?: boolean): void;
   focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
   focusSearchFeature(feature: SearchFeature): void;

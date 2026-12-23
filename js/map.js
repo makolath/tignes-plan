@@ -30,6 +30,8 @@
   /** @type {L.LayerGroup} */
   let foodLayer;
   /** @type {L.LayerGroup} */
+  let scenicLayer;
+  /** @type {L.LayerGroup} */
   let gpsLayer;
   /** @type {L.Renderer} */
   let bgRenderer;
@@ -38,6 +40,8 @@
   const stepLayerIndex = new Map();
   /** @type {Map<string, L.Marker>} */
   const foodMarkerIndex = new Map();
+  /** @type {Map<string, L.Marker>} */
+  const scenicMarkerIndex = new Map();
   App.stepLayerIndex = stepLayerIndex;
 
   App.initMap = function () {
@@ -94,6 +98,7 @@
     highlightLayer = L.layerGroup().addTo(map);
     hubLayer = L.layerGroup().addTo(map);
     foodLayer = L.layerGroup().addTo(map);
+    scenicLayer = L.layerGroup().addTo(map);
     gpsLayer = L.layerGroup().addTo(map);
 
     App.map = map;
@@ -412,6 +417,87 @@
     }
   };
 
+  /** @param {ScenicSpot} spot */
+  function buildScenicPopupHtml(spot) {
+    const esc = App.escapeHtml;
+    const activeView = App.state.activeView;
+    const showDays = activeView === 'all' || !spot.dayIds.includes(activeView);
+    const dayBtns =
+      showDays && spot.dayIds.length
+        ? `<div class="popup-also">Visited on: ${spot.dayIds
+            .map((did) => {
+              const num = did.replace(/^day/, '');
+              return `<button class="popup-day-btn" data-jump-day="${esc(did)}">Day ${esc(num)}</button>`;
+            })
+            .join(' ')}</div>`
+        : '';
+    return `<div class="scenic-popup">
+      <div class="food-popup-head">
+        <span class="food-popup-title">📷 ${esc(spot.name)}</span>
+        <span class="scenic-cat-badge">${esc(spot.category)}</span>
+      </div>
+      <div class="food-popup-meta">
+        <strong>${spot.elevation.toLocaleString()}m</strong> · ${esc(spot.area)}
+      </div>
+      <div class="food-popup-desc">${esc(spot.description)}</div>
+      <div class="scenic-popup-tip">📸 ${esc(spot.photoTip)}</div>
+      ${dayBtns}
+      <div class="food-popup-actions">
+        <a class="popup-maps-link" href="${esc(spot.mapsUrl)}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps</a>
+      </div>
+    </div>`;
+  }
+
+  App.renderScenicMarkers = function () {
+    scenicLayer.clearLayers();
+    scenicMarkerIndex.clear();
+    const PLAN = App.PLAN;
+    const state = App.state;
+    if (!PLAN || !state.showScenic || !PLAN.scenicSpots || !PLAN.scenicSpots.length) return;
+    const esc = App.escapeHtml;
+
+    const spots =
+      state.activeView === 'all'
+        ? PLAN.scenicSpots
+        : PLAN.scenicSpots.filter((s) => s.dayIds.includes(state.activeView));
+
+    spots.forEach((spot) => {
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="scenic-pin"><span class="scenic-pin-dot">📷</span></div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+      const marker = L.marker(spot.coord, { icon, zIndexOffset: 1080 }).addTo(scenicLayer);
+      marker.bindPopup(buildScenicPopupHtml(spot));
+      if (!App.isMobile()) {
+        marker.bindTooltip(`📷 ${esc(spot.name)} (${spot.elevation}m · ${esc(spot.category)})`, { sticky: true });
+      }
+      scenicMarkerIndex.set(spot.id, marker);
+    });
+  };
+
+  App.focusScenicSpot = function (spotId, panTo = true) {
+    const PLAN = App.PLAN;
+    if (!PLAN || !PLAN.scenicSpots) return;
+    const spot = PLAN.scenicSpots.find((s) => s.id === spotId);
+    if (!spot) return;
+
+    if (!App.state.showScenic) {
+      App.state.showScenic = true;
+      App.persistState();
+      App.syncToolbarStates();
+      App.renderScenicMarkers();
+    }
+    const marker = scenicMarkerIndex.get(spotId);
+    if (panTo) {
+      map.setView(spot.coord, Math.max(map.getZoom(), 15), { animate: true });
+    }
+    if (marker) {
+      setTimeout(() => marker.openPopup(), panTo ? 220 : 0);
+    }
+  };
+
   App.renderMap = function (fit = false) {
     const state = App.state;
     const PLAN = App.PLAN;
@@ -463,6 +549,7 @@
         if (b) map.fitBounds(b, App.getFitPadding());
       }
       App.renderFoodMarkers();
+      App.renderScenicMarkers();
       App.updatePlaybackUI();
       return;
     }
@@ -617,6 +704,7 @@
 
     if (state.stepIndex >= resolved.steps.length) state.stepIndex = -1;
     App.renderFoodMarkers();
+    App.renderScenicMarkers();
     App.highlightCurrentStep(false);
     App.updatePlaybackUI();
   };
@@ -705,6 +793,19 @@
       if (feature.dayIds.length) {
         App.selectView(feature.dayIds[0]);
         setTimeout(() => App.focusFoodStop(feature.foodStopId || '', true), 120);
+        return;
+      }
+    }
+
+    // If it's a scenic photo spot, jump to its day (or stay on All) and open its pin!
+    if (feature.kind === 'scenic' && feature.scenicSpotId) {
+      if (state.activeView === 'all' || feature.dayIds.includes(state.activeView)) {
+        App.focusScenicSpot(feature.scenicSpotId, true);
+        return;
+      }
+      if (feature.dayIds.length) {
+        App.selectView(feature.dayIds[0]);
+        setTimeout(() => App.focusScenicSpot(feature.scenicSpotId || '', true), 120);
         return;
       }
     }

@@ -15,6 +15,9 @@
     document.querySelectorAll('[data-action="toggleGhosts"]').forEach((b) => {
       b.classList.toggle('active', state.showGhosts);
     });
+    document.querySelectorAll('[data-action="toggleScenic"]').forEach((b) => {
+      b.classList.toggle('active', state.showScenic);
+    });
     const gpsActive = state.gpsWatchId !== null;
     document.querySelectorAll('[data-action="toggleGps"]').forEach((b) => {
       b.classList.toggle('gps-active', gpsActive);
@@ -373,6 +376,37 @@
         if (fList) fList.appendChild(lbl);
       });
       container.appendChild(foodCard);
+    }
+
+    // Scenic / Iconic Photo Spots on today's route
+    const dayScenic = (App.PLAN.scenicSpots || []).filter((s) => s.dayIds.includes(day.id));
+    if (dayScenic.length) {
+      const scenicCard = document.createElement('div');
+      scenicCard.className = 'toggle-card cat-scenic';
+      scenicCard.innerHTML = `
+        <div class="toggle-label"><span class="tag-badge tag-scenic">photo</span> Iconic Photo Spots (${dayScenic.length})</div>
+        <div class="toggle-desc">Tap any viewpoint to locate it on the map and see photo tips.</div>
+        <div class="scenic-list"></div>
+      `;
+      const sList = scenicCard.querySelector('.scenic-list');
+      dayScenic.forEach((spot) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scenic-item-btn';
+        btn.innerHTML = `
+          <span class="scenic-item-icon">📷</span>
+          <span class="scenic-item-body">
+            <span class="scenic-item-name">${esc(spot.name)}</span>
+            <span class="scenic-item-sub">${spot.elevation.toLocaleString()}m · ${esc(spot.category)}</span>
+          </span>
+        `;
+        btn.onclick = () => {
+          if (App.isMobile()) App.setMobileSheet('peek');
+          App.focusScenicSpot(spot.id, true);
+        };
+        if (sList) sList.appendChild(btn);
+      });
+      container.appendChild(scenicCard);
     }
 
     if (day.tips && day.tips.length) {
