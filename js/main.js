@@ -235,10 +235,11 @@
         active.blur();
         return;
       }
-      if (state.stepIndex >= 0 || state.activeDescentId >= 0) {
+      if (state.stepIndex >= 0 || state.activeDescentId >= 0 || state.focusedResortPisteId) {
         App.stopPlay();
         state.stepIndex = -1;
         state.activeDescentId = -1;
+        state.focusedResortPisteId = null;
         App.highlightCurrentStep(false);
         App.updatePlaybackUI();
       }
@@ -257,13 +258,13 @@
         }
         deskSearch.focus();
       }
-    } else if (e.key === 'ArrowLeft' && state.activeView !== 'all') {
+    } else if (e.key === 'ArrowLeft' && state.activeView !== 'all' && state.activeView !== 'full') {
       e.preventDefault();
       stepPrev();
-    } else if (e.key === 'ArrowRight' && state.activeView !== 'all') {
+    } else if (e.key === 'ArrowRight' && state.activeView !== 'all' && state.activeView !== 'full') {
       e.preventDefault();
       stepNext();
-    } else if (e.key === ' ' && state.activeView !== 'all') {
+    } else if (e.key === ' ' && state.activeView !== 'all' && state.activeView !== 'full') {
       e.preventDefault();
       stepPlayToggle();
     }
@@ -299,10 +300,15 @@
 
   // Live URL hash updates (e.g., pasting a friend's shared link into an open tab)
   window.addEventListener('hashchange', () => {
+    const prevView = state.activeView;
     if (App.applyHashState()) {
       App.stopPlay();
       state.stepIndex = -1;
       state.activeDescentId = -1;
+      state.focusedResortPisteId = null;
+      if (prevView === 'full' || state.activeView === 'full') {
+        App.buildBackgroundLayer();
+      }
       App.renderTabs();
       App.renderPanels();
       App.renderMap(true);

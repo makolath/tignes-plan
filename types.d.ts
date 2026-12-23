@@ -251,6 +251,15 @@ interface ResolvedDay {
   stats: DayStats;
 }
 
+interface ResortPiste {
+  id: string;
+  name: string;
+  type: 'green' | 'blue' | 'red' | 'black';
+  length_m: number;
+  geoms: L.LatLngTuple[][];
+  dayIds: string[];
+}
+
 interface AppState {
   activeView: string;
   basemap: 'ign' | 'sat' | 'topo';
@@ -265,6 +274,8 @@ interface AppState {
   mobileSheetTab: 'options' | 'route';
   stepIndex: number;
   activeDescentId: number;
+  focusedResortPisteId: string | null;
+  fullPisteFilter: 'all' | 'green' | 'blue' | 'red' | 'black';
   playTimer: ReturnType<typeof setInterval> | null;
   resolvedSteps: IndexedRoutedStep[];
   resolvedDescents: DescentGroup[];
@@ -319,6 +330,7 @@ interface TignesAppNamespace {
   getComboKey(day: DayPlan): string;
   getSelectedFoodStop(day: DayPlan): FoodStop | null;
   selectFoodStop(dayId: string, stopId: string, focusOnMap?: boolean): void;
+  getFullResortPistes(): ResortPiste[];
   resolveDay(day: DayPlan): ResolvedDay;
   computeAllDaysTotals(): {
     uniquePistes: number;
@@ -342,9 +354,11 @@ interface TignesAppNamespace {
   renderMap(fit?: boolean): void;
   focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
   focusDescent(descentId: number, panTo?: boolean): void;
+  focusResortPiste(pisteId: string, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
   focusSearchFeature(feature: SearchFeature): void;
   highlightStepOnMap(st: IndexedRoutedStep | undefined, panTo?: boolean): void;
   highlightDescentOnMap(descent: DescentGroup | undefined, panTo?: boolean): void;
+  highlightResortPisteOnMap(piste: ResortPiste | undefined, panTo?: boolean): void;
   highlightCurrentStep(panTo?: boolean): void;
 
   stopGps(silent?: boolean): void;

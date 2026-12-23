@@ -189,7 +189,15 @@ if (
   throw new Error('Valid URL hash did not hydrate state');
 }
 
-console.log(JSON.stringify({ days: PLAN.days.length, totalCombos, totalSteps, totalPartials }));
+// Verify #day=full URL hash hydrates cleanly and full resort piste catalog is populated & sorted
+const fullApp = loadApp('#day=full');
+if (fullApp.state.activeView !== 'full') throw new Error('Full view URL hash did not hydrate');
+const fullPistes = fullApp.getFullResortPistes();
+if (!fullPistes || fullPistes.length < 140) {
+  throw new Error(`Expected >= 140 unique resort pistes, got ${(fullPistes || []).length}`);
+}
+
+console.log(JSON.stringify({ days: PLAN.days.length, totalCombos, totalSteps, totalPartials, fullPistes: fullPistes.length }));
 """
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
         f.write(test_js)

@@ -37,7 +37,7 @@
     const mobileMini = document.getElementById('mobileStepMini');
     const mobilePlay = mobileMini ? mobileMini.querySelector('[data-action="stepPlay"]') : null;
 
-    if (state.activeView === 'all') {
+    if (state.activeView === 'all' || state.activeView === 'full') {
       if (bar) bar.style.display = 'none';
       if (mobileMini) mobileMini.classList.add('hidden');
       return;
@@ -198,9 +198,18 @@
     allBtn.className = `day-tab ${isAll ? 'active' : ''}`;
     allBtn.setAttribute('aria-pressed', String(isAll));
     allBtn.textContent = 'All';
-    allBtn.title = 'Overlay all 6 days';
+    allBtn.title = 'Overlay all 6 planned days';
     allBtn.onclick = () => App.selectView('all');
     container.appendChild(allBtn);
+
+    const fullBtn = document.createElement('button');
+    const isFull = App.state.activeView === 'full';
+    fullBtn.className = `day-tab ${isFull ? 'active' : ''}`;
+    fullBtn.setAttribute('aria-pressed', String(isFull));
+    fullBtn.textContent = 'Full';
+    fullBtn.title = 'Full Resort Map, Info & Alphabetical Piste List';
+    fullBtn.onclick = () => App.selectView('full');
+    container.appendChild(fullBtn);
   }
 
   App.renderTabs = function () {
@@ -217,6 +226,65 @@
     const state = App.state;
     const esc = App.escapeHtml;
     container.innerHTML = '';
+
+    if (state.activeView === 'full') {
+      const allPistes = App.getFullResortPistes();
+      const foodCount = App.PLAN.days.reduce((acc, d) => acc + (d.foodStops ? d.foodStops.length : 0), 0);
+      const scenicCount = (App.PLAN.scenicSpots || []).length;
+      const sectors = [
+        { name: 'Tignes Le Lac (Base)', elev: '2,100m', note: 'Home base · Palafour, Toviere & Almes', coord: [45.4689, 6.9067], zoom: 14 },
+        { name: 'Val Claret & Grande Motte', elev: '2,100 – 3,456m', note: 'Glacier summit, Funiculaire & Double M', coord: [45.436, 6.890], zoom: 13 },
+        { name: 'Tignes 1800 & Les Brevieres', elev: '1,550 – 1,800m', note: 'Tree-lined runs, La Sache & Tignes Dam', coord: [45.498, 6.918], zoom: 14 },
+        { name: 'La Daille & Bellevarde', elev: '1,785 – 2,827m', note: 'Funival, Olympic Face, Grand Pre & Folie Douce', coord: [45.445, 6.952], zoom: 14 },
+        { name: "Val d'Isere & Solaise Bowl", elev: '1,850 – 2,903m', note: 'Solaise plateau, Arcelle, Cugnai & Lac Ouillette', coord: [45.431, 6.994], zoom: 14 },
+        { name: 'Le Fornet & Pisaillas Glacier', elev: '1,930 – 3,189m', note: 'Far east glacier, Mangard & Leissieres lift', coord: [45.435, 7.032], zoom: 13 },
+      ];
+
+      container.innerHTML = `
+        <h2 class="day-title">Tignes – Val d'Isère</h2>
+        <p class="day-subtitle">Combined French Alps ski domain (formerly Espace Killy) spanning two high-altitude valleys and two glaciers.</p>
+        <div class="meta-pills">
+          <span class="meta-pill">⛰ 1,550m – 3,456m</span>
+          <span class="meta-pill">📏 300 km pistes</span>
+          <span class="meta-pill">🧊 2 Glaciers</span>
+          <span class="meta-pill">↓ 1,906m max drop</span>
+        </div>
+        <div class="resort-info-card">
+          <div class="resort-info-title">Domain Highlights</div>
+          <ul class="resort-info-list">
+            <li><strong>High &amp; snow-sure:</strong> Over 60% of the ski area sits above 2,200m, linking Grande Motte (3,456m) and Pisaillas (3,189m).</li>
+            <li><strong>On this map:</strong> ${allPistes.length} named pistes, 75 lifts (drag lifts flagged amber), ${foodCount} mountain restaurants (🍴), and ${scenicCount} iconic photo spots (📷).</li>
+            <li><strong>Lift hours (January):</strong> ~09:00–16:30. Start crossing back between Val d'Isère and Tignes by ~15:15–15:30 to comfortably make Tommeuses / Tovière / Borsat.</li>
+            <li><strong>Free shuttles:</strong> Frequent free buses link Tignes Le Lac ↔ Val Claret ↔ Lavachet ↔ Tignes 1800, plus Val d'Isère village ↔ La Daille ↔ Le Fornet.</li>
+            <li><strong>Emergency:</strong> Dial <strong>112</strong> anywhere on the mountain.</li>
+          </ul>
+        </div>
+        <div class="section-title"><span>Jump to Resort Sector</span></div>
+        <div class="sector-grid" data-sector-grid="1"></div>
+      `;
+
+      const grid = container.querySelector('[data-sector-grid]');
+      if (grid) {
+        sectors.forEach((sec) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sector-btn';
+          btn.innerHTML = `
+            <span class="sector-btn-top">
+              <span class="sector-btn-name">${esc(sec.name)}</span>
+              <span class="sector-btn-elev">${esc(sec.elev)}</span>
+            </span>
+            <span class="sector-btn-note">${esc(sec.note)}</span>
+          `;
+          btn.onclick = () => {
+            if (App.isMobile()) App.setMobileSheet('peek');
+            App.map.setView(/** @type {L.LatLngTuple} */ (sec.coord), sec.zoom, { animate: true });
+          };
+          grid.appendChild(btn);
+        });
+      }
+      return;
+    }
 
     if (state.activeView === 'all') {
       const totals = App.computeAllDaysTotals();
@@ -455,6 +523,71 @@
     const esc = App.escapeHtml;
     container.innerHTML = '';
 
+    if (state.activeView === 'full') {
+      const allPistes = App.getFullResortPistes();
+      const filter = state.fullPisteFilter || 'all';
+      const filtered = filter === 'all' ? allPistes : allPistes.filter((p) => p.type === filter);
+
+      if (App.isMobile()) {
+        const counts = { green: 0, blue: 0, red: 0, black: 0 };
+        allPistes.forEach((p) => counts[p.type]++);
+        const bar = document.createElement('div');
+        bar.className = 'filter-chip-row';
+        const defs = [
+          { key: 'all', label: `All (${allPistes.length})`, dot: '' },
+          { key: 'green', label: `${counts.green}`, dot: '#16a34a' },
+          { key: 'blue', label: `${counts.blue}`, dot: '#2563eb' },
+          { key: 'red', label: `${counts.red}`, dot: '#dc2626' },
+          { key: 'black', label: `${counts.black}`, dot: '#111827' },
+        ];
+        defs.forEach((d) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `filter-chip ${filter === d.key ? 'active' : ''}`;
+          btn.innerHTML = `${d.dot ? `<span class="dot" style="background:${d.dot}"></span>` : ''}${d.label}`;
+          btn.onclick = () => {
+            state.fullPisteFilter = /** @type {'all' | 'green' | 'blue' | 'red' | 'black'} */ (d.key);
+            App.renderPanels();
+          };
+          bar.appendChild(btn);
+        });
+        container.appendChild(bar);
+      }
+
+      const grp = document.createElement('div');
+      grp.className = 'seg-group';
+      filtered.forEach((piste) => {
+        const row = document.createElement('div');
+        row.className = `step-item ${state.focusedResortPisteId === piste.id ? 'active-step' : ''}`;
+        row.dataset.resortPisteId = piste.id;
+        const planTag = piste.dayIds.length
+          ? `<span class="mini-pill mini-partial">${piste.dayIds.map((d) => `D${d.replace(/^day/, '')}`).join('·')}</span>`
+          : '';
+        row.innerHTML = `
+          <div class="step-main">
+            <div class="step-top-row">
+              <span class="step-name piste-${esc(piste.type)}" title="${esc(piste.type)} piste">${esc(piste.name)}</span>
+              ${planTag}
+              <span class="resort-piste-len">${App.formatDist(piste.length_m)}</span>
+            </div>
+          </div>
+        `;
+        row.onmouseenter = () => {
+          if (!App.isMobile()) App.highlightResortPisteOnMap(piste, false);
+        };
+        row.onmouseleave = () => {
+          if (!App.isMobile()) App.highlightCurrentStep(false);
+        };
+        row.onclick = () => {
+          if (App.isMobile()) App.setMobileSheet('peek');
+          App.focusResortPiste(piste.id, true);
+        };
+        grp.appendChild(row);
+      });
+      container.appendChild(grp);
+      return;
+    }
+
     if (state.activeView === 'all') {
       App.PLAN.days.forEach((d) => {
         const res = App.resolveDay(d);
@@ -623,6 +756,36 @@
     const rightHeader = document.getElementById('rightHeader');
     const rightPill = rightHeader ? rightHeader.querySelector('[data-right-pill]') : null;
 
+    if (state.activeView === 'full') {
+      const allPistes = App.getFullResortPistes();
+      const focusedPiste = state.focusedResortPisteId
+        ? allPistes.find((p) => p.id === state.focusedResortPisteId)
+        : null;
+      if (focusedPiste) {
+        const pillText = `${App.formatDist(focusedPiste.length_m)} · ${focusedPiste.type}`;
+        if (sheetHeading) sheetHeading.textContent = focusedPiste.name;
+        if (sheetStats) {
+          sheetStats.textContent = pillText;
+          sheetStats.classList.add('is-focused');
+        }
+        if (rightPill) {
+          rightPill.textContent = pillText;
+          rightPill.classList.add('is-focused');
+        }
+        return;
+      }
+      if (sheetHeading) sheetHeading.textContent = "Tignes – Val d'Isère (Full)";
+      if (sheetStats) {
+        sheetStats.textContent = `${allPistes.length} pistes · 300 km`;
+        sheetStats.classList.remove('is-focused');
+      }
+      if (rightPill) {
+        rightPill.textContent = `${allPistes.length} pistes · A–Z`;
+        rightPill.classList.remove('is-focused');
+      }
+      return;
+    }
+
     if (state.activeView === 'all') {
       const totals = App.computeAllDaysTotals();
       if (sheetHeading) sheetHeading.textContent = 'All 6 Days Overview';
@@ -715,7 +878,37 @@
 
     const rightHeader = document.getElementById('rightHeader');
 
-    if (App.state.activeView === 'all') {
+    if (App.state.activeView === 'full') {
+      const allPistes = App.getFullResortPistes();
+      const counts = { green: 0, blue: 0, red: 0, black: 0 };
+      allPistes.forEach((p) => counts[p.type]++);
+      const filter = App.state.fullPisteFilter || 'all';
+      if (rightHeader) {
+        rightHeader.innerHTML = `
+          <div class="right-header-top">
+            <h2>All Pistes (${allPistes.length})</h2>
+            <span class="meta-pill" data-right-pill="1">${allPistes.length} pistes · A–Z</span>
+          </div>
+          <div class="filter-chip-row" data-desktop-piste-filters="1">
+            <button type="button" class="filter-chip ${filter === 'all' ? 'active' : ''}" data-piste-filter="all">All</button>
+            <button type="button" class="filter-chip ${filter === 'green' ? 'active' : ''}" data-piste-filter="green"><span class="dot" style="background:#16a34a"></span>${counts.green}G</button>
+            <button type="button" class="filter-chip ${filter === 'blue' ? 'active' : ''}" data-piste-filter="blue"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</button>
+            <button type="button" class="filter-chip ${filter === 'red' ? 'active' : ''}" data-piste-filter="red"><span class="dot" style="background:#dc2626"></span>${counts.red}R</button>
+            <button type="button" class="filter-chip ${filter === 'black' ? 'active' : ''}" data-piste-filter="black"><span class="dot" style="background:#111827"></span>${counts.black}K</button>
+          </div>
+        `;
+        rightHeader.querySelectorAll('[data-piste-filter]').forEach((el) => {
+          const btn = /** @type {HTMLElement} */ (el);
+          btn.onclick = () => {
+            const val = btn.dataset.pisteFilter;
+            if (val === 'all' || val === 'green' || val === 'blue' || val === 'red' || val === 'black') {
+              App.state.fullPisteFilter = val;
+              App.renderPanels();
+            }
+          };
+        });
+      }
+    } else if (App.state.activeView === 'all') {
       if (rightHeader) {
         rightHeader.innerHTML = `
           <div class="right-header-top">
@@ -750,11 +943,16 @@
   };
 
   App.selectView = function (viewId) {
+    const prevView = App.state.activeView;
     App.stopPlay();
     App.state.activeView = viewId;
     App.state.stepIndex = -1;
     App.state.activeDescentId = -1;
+    App.state.focusedResortPisteId = null;
     App.persistState();
+    if (prevView === 'full' || viewId === 'full') {
+      App.buildBackgroundLayer();
+    }
     App.renderTabs();
     App.renderPanels();
     App.renderMap(true);

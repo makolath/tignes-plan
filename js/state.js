@@ -46,6 +46,8 @@
     mobileSheetTab: 'options',
     stepIndex: -1,
     activeDescentId: -1,
+    focusedResortPisteId: null,
+    fullPisteFilter: 'all',
     playTimer: null,
     resolvedSteps: [],
     resolvedDescents: [],
@@ -62,7 +64,11 @@
       const raw = localStorage.getItem(App.STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw);
-        if (saved.activeView === 'all' || PLAN.days.some((d) => d.id === saved.activeView)) {
+        if (
+          saved.activeView === 'all' ||
+          saved.activeView === 'full' ||
+          PLAN.days.some((d) => d.id === saved.activeView)
+        ) {
           state.activeView = saved.activeView;
         }
         if (saved.basemap === 'ign' || saved.basemap === 'sat' || saved.basemap === 'topo') {
@@ -107,7 +113,7 @@
     let changed = false;
     const params = new URLSearchParams(hash);
     const dayParam = params.get('day');
-    if (dayParam && (dayParam === 'all' || PLAN.days.some((d) => d.id === dayParam))) {
+    if (dayParam && (dayParam === 'all' || dayParam === 'full' || PLAN.days.some((d) => d.id === dayParam))) {
       if (state.activeView !== dayParam) {
         state.activeView = dayParam;
         changed = true;
@@ -202,9 +208,115 @@
         if (App.isMobile()) App.setMobileSheet('peek');
         App.focusFoodStop(stopId, true);
       }
-    } else if (App.state.activeView === 'all') {
+    } else if (App.state.activeView === 'all' || App.state.activeView === 'full') {
       App.renderFoodMarkers();
     }
+  };
+
+  /** @type {ResortPiste[] | null} */
+  let cachedResortPistes = null;
+
+  /** @param {string} s */
+  function normalizePisteKey(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/œ/gi, 'oe')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  /** @param {L.LatLngTuple[]} coords */
+  function polylineLengthM(coords) {
+    if (!coords || coords.length < 2) return 0;
+    const cosLat = Math.cos((Math.PI * 45.46) / 180);
+    let total = 0;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const dlat = (coords[i + 1][0] - coords[i][0]) * 111320;
+      const dlon = (coords[i + 1][1] - coords[i][1]) * 111320 * cosLat;
+      total += Math.hypot(dlat, dlon);
+    }
+    return total;
+  }
+
+  App.getFullResortPistes = function () {
+    if (cachedResortPistes) return cachedResortPistes;
+    if (!GEOM || !GEOM.background) return [];
+
+    /** @type {Map<string, Set<string>>} */
+    const daysByKey = new Map();
+    if (PLAN) {
+      PLAN.days.forEach((day) => {
+        const segIds = new Set();
+        Object.values(day.routedCombos || {}).forEach((ids) => ids.forEach((sid) => segIds.add(sid)));
+        segIds.forEach((sid) => {
+          const seg = PLAN.routedSegments[sid];
+          if (!seg) return;
+          seg.steps.forEach((st) => {
+            if (st.kind !== 'piste' || !st.name || st.name.startsWith('Link ')) return;
+            const k = normalizePisteKey(st.name);
+            let dset = daysByKey.get(k);
+            if (!dset) {
+              dset = new Set();
+              daysByKey.set(k, dset);
+            }
+            dset.add(day.id);
+          });
+        });
+      });
+    }
+
+    /** @type {Record<string, 'green' | 'blue' | 'red' | 'black'>} */
+    const diffToType = {
+      novice: 'green',
+      easy: 'blue',
+      intermediate: 'red',
+      advanced: 'black',
+      expert: 'black',
+    };
+    const diffRank = { green: 1, blue: 2, red: 3, black: 4 };
+
+    /** @type {Map<string, ResortPiste>} */
+    const byKey = new Map();
+    GEOM.background.pistes.forEach((p) => {
+      const rawName = (p.name || '').trim();
+      if (!rawName || !p.geom || p.geom.length < 2) return;
+      const k = normalizePisteKey(rawName);
+      if (!k) return;
+      const pType = diffToType[p.diff] || 'blue';
+      const len = polylineLengthM(p.geom);
+      const existing = byKey.get(k);
+      if (!existing) {
+        const dset = daysByKey.get(k);
+        byKey.set(k, {
+          id: k,
+          name: rawName,
+          type: pType,
+          length_m: len,
+          geoms: [p.geom],
+          dayIds: dset ? Array.from(dset).sort() : [],
+        });
+      } else {
+        existing.geoms.push(p.geom);
+        existing.length_m += len;
+        // Prefer accented display spelling if one variant has diacritics
+        if (/[^\u0000-\u007f]/.test(rawName) && !/[^\u0000-\u007f]/.test(existing.name)) {
+          existing.name = rawName;
+        }
+        if (diffRank[pType] > diffRank[existing.type]) {
+          existing.type = pType;
+        }
+      }
+    });
+
+    const list = Array.from(byKey.values()).map((p) => ({
+      ...p,
+      length_m: Math.round(p.length_m),
+    }));
+    list.sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+    cachedResortPistes = list;
+    return list;
   };
 
   App.getComboKey = function (day) {

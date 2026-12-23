@@ -42,6 +42,8 @@
   const foodMarkerIndex = new Map();
   /** @type {Map<string, L.Marker>} */
   const scenicMarkerIndex = new Map();
+  /** @type {Map<string, L.Polyline>} */
+  const resortPisteLayerIndex = new Map();
   App.stepLayerIndex = stepLayerIndex;
 
   App.initMap = function () {
@@ -104,12 +106,13 @@
     App.map = map;
     App.gpsLayer = gpsLayer;
 
-    // Tapping empty map space clears focused step or descent back to full-day summary stats
+    // Tapping empty map space clears focused step, descent, or resort piste back to summary stats
     map.on('click', () => {
-      if (App.state.stepIndex >= 0 || App.state.activeDescentId >= 0) {
+      if (App.state.stepIndex >= 0 || App.state.activeDescentId >= 0 || App.state.focusedResortPisteId) {
         App.stopPlay();
         App.state.stepIndex = -1;
         App.state.activeDescentId = -1;
+        App.state.focusedResortPisteId = null;
         App.highlightCurrentStep(false);
         App.updatePlaybackUI();
       }
@@ -165,7 +168,7 @@
 
   App.buildBackgroundLayer = function () {
     bgLayer.clearLayers();
-    if (!App.state.showBg || !App.GEOM) return;
+    if (App.state.activeView === 'full' || !App.state.showBg || !App.GEOM) return;
 
     const esc = App.escapeHtml;
     /** @type {Record<string, string>} */
@@ -373,6 +376,29 @@
       return;
     }
 
+    if (state.activeView === 'full') {
+      PLAN.days.forEach((day) => {
+        const selected = App.getSelectedFoodStop(day);
+        (day.foodStops || []).forEach((stop) => {
+          const isSel = !!selected && stop.id === selected.id;
+          const icon = L.divIcon({
+            className: '',
+            html: '<div class="food-pin food-pin-compact"><span class="food-pin-dot">🍴</span></div>',
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+          });
+          const marker = L.marker(stop.coord, { icon, zIndexOffset: 980 }).addTo(foodLayer);
+          marker.bindPopup(buildFoodPopupHtml(stop, day, isSel));
+          if (!App.isMobile()) {
+            const ratingTag = typeof stop.rating === 'number' ? ` · ★ ${stop.rating.toFixed(1)}` : '';
+            marker.bindTooltip(`🍴 ${esc(stop.name)}${ratingTag} (Day ${day.dayNumber})`, { sticky: true });
+          }
+          foodMarkerIndex.set(`${day.id}:${stop.id}`, marker);
+        });
+      });
+      return;
+    }
+
     const day = PLAN.days.find((d) => d.id === state.activeView) || PLAN.days[0];
     if (!day || !day.foodStops || !day.foodStops.length) return;
     const selected = App.getSelectedFoodStop(day);
@@ -458,7 +484,7 @@
     const esc = App.escapeHtml;
 
     const spots =
-      state.activeView === 'all'
+      state.activeView === 'all' || state.activeView === 'full'
         ? PLAN.scenicSpots
         : PLAN.scenicSpots.filter((s) => s.dayIds.includes(state.activeView));
 
@@ -513,6 +539,130 @@
     hitLayer.clearLayers();
     highlightLayer.clearLayers();
     stepLayerIndex.clear();
+    resortPisteLayerIndex.clear();
+
+    if (state.activeView === 'full') {
+      state.resolvedSteps = [];
+      state.resolvedDescents = [];
+      const resortPistes = App.getFullResortPistes();
+      const pisteById = new Map(resortPistes.map((p) => [p.id, p]));
+
+      // Draw unnamed pistes subtly first
+      if (App.GEOM && App.GEOM.background) {
+        App.GEOM.background.pistes.forEach((p) => {
+          if (p.name && p.name.trim()) return;
+          const color = App.BG_DIFF_COLOR[p.diff] || '#64748b';
+          L.polyline(p.geom, {
+            renderer: bgRenderer,
+            color: '#ffffff',
+            weight: 4.5,
+            opacity: 0.55,
+            lineCap: 'round',
+            interactive: false,
+          }).addTo(routeCasingLayer);
+          L.polyline(p.geom, {
+            renderer: bgRenderer,
+            color,
+            weight: 2.5,
+            opacity: 0.65,
+            lineCap: 'round',
+            interactive: false,
+          }).addTo(routeLayer);
+        });
+
+        // Draw all lifts (chairlifts/gondolas vivid + drag lifts amber warning)
+        App.GEOM.background.lifts.forEach((l) => {
+          const rawKind = String(l.kind || 'lift').toLowerCase();
+          const isDrag = App.DRAG_LIFT_KINDS.has(rawKind);
+          const color = isDrag
+            ? '#b45309'
+            : rawKind === 'gondola' || rawKind === 'cable_car' || rawKind === 'funicular'
+              ? '#ea580c'
+              : '#7c3aed';
+          const line = L.polyline(l.geom, {
+            renderer: bgRenderer,
+            color,
+            weight: isDrag ? 2.1 : 2.4,
+            dashArray: isDrag ? '3 5' : '6 5',
+            opacity: isDrag ? 0.78 : 0.72,
+            bubblingMouseEvents: false,
+          }).addTo(routeLayer);
+          const title = l.name || 'Ski lift';
+          const kindLabel = rawKind.replace(/_/g, ' ');
+          const dragBadge = isDrag
+            ? `<div class="popup-drag-warn">⚠️ Drag lift (${esc(kindLabel)}) — avoid on snowboard</div>`
+            : `${esc(kindLabel)}`;
+          line.bindPopup(`<div style="font-size:12px"><strong>${esc(title)}</strong><br/>${dragBadge}</div>`);
+          if (!App.isMobile()) {
+            line.bindTooltip(isDrag ? `⚠️ ${esc(title)} (${esc(kindLabel)})` : `${esc(title)} (${esc(kindLabel)})`, { sticky: true });
+          }
+        });
+      }
+
+      // Draw all named resort pistes vividly with click-to-highlight
+      resortPistes.forEach((piste) => {
+        const color = App.TYPE_COLOR[piste.type] || '#2563eb';
+        const dayBtns = piste.dayIds.length
+          ? `<div class="popup-also">In 6-day plan: ${piste.dayIds
+              .map((did) => `<button class="popup-day-btn" data-jump-day="${esc(did)}">Day ${esc(did.replace(/^day/, ''))}</button>`)
+              .join(' ')}</div>`
+          : '<div style="margin-top:4px;font-size:11px;color:#64748b">Off-plan resort piste (free exploration)</div>';
+        const popupHtml = `<div style="min-width:190px;max-width:260px">
+          <div style="font-weight:800;font-size:13.5px">${esc(piste.name)}</div>
+          <div style="margin-top:2px;font-size:11.5px;color:#475569;text-transform:capitalize">
+            ${esc(piste.type)} piste · <strong>${App.formatDist(piste.length_m)}</strong>
+          </div>
+          ${dayBtns}
+        </div>`;
+
+        piste.geoms.forEach((coords, gIdx) => {
+          L.polyline(coords, {
+            renderer: bgRenderer,
+            color: '#ffffff',
+            weight: 6.2,
+            opacity: 0.82,
+            lineCap: 'round',
+            lineJoin: 'round',
+            interactive: false,
+          }).addTo(routeCasingLayer);
+
+          const line = L.polyline(coords, {
+            renderer: bgRenderer,
+            color,
+            weight: 3.4,
+            opacity: 0.92,
+            lineCap: 'round',
+            lineJoin: 'round',
+            bubblingMouseEvents: false,
+          }).addTo(routeLayer);
+
+          line.bindPopup(popupHtml);
+          line.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            App.focusResortPiste(piste.id, false, false);
+          });
+          if (!App.isMobile()) {
+            line.bindTooltip(`${esc(piste.name)} (${esc(piste.type)} · ${App.formatDist(piste.length_m)})`, { sticky: true });
+          }
+          if (gIdx === 0 || !resortPisteLayerIndex.has(piste.id)) {
+            resortPisteLayerIndex.set(piste.id, line);
+          }
+        });
+      });
+
+      if (state.focusedResortPisteId && !pisteById.has(state.focusedResortPisteId)) {
+        state.focusedResortPisteId = null;
+      }
+
+      if (fit) {
+        map.fitBounds(App.RESORT_BOUNDS, App.getFitPadding());
+      }
+      App.renderFoodMarkers();
+      App.renderScenicMarkers();
+      App.highlightCurrentStep(false);
+      App.updatePlaybackUI();
+      return;
+    }
 
     if (state.activeView === 'all') {
       state.resolvedSteps = [];
@@ -868,6 +1018,57 @@
     App.updatePlaybackUI();
   };
 
+  App.highlightResortPisteOnMap = function (piste, panTo = false) {
+    highlightLayer.clearLayers();
+    if (!piste || !piste.geoms.length) return;
+    /** @type {L.LatLngTuple[]} */
+    const allPts = [];
+    const color = App.TYPE_COLOR[piste.type] || '#2563eb';
+    piste.geoms.forEach((coords) => {
+      coords.forEach((pt) => allPts.push(pt));
+      L.polyline(coords, {
+        color: '#facc15',
+        weight: 13,
+        opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(highlightLayer);
+      L.polyline(coords, {
+        color,
+        weight: 5,
+        opacity: 1,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(highlightLayer);
+    });
+    if (panTo && allPts.length) {
+      map.fitBounds(L.latLngBounds(allPts), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+    }
+  };
+
+  App.focusResortPiste = function (pisteId, panTo = true, openPopupAt) {
+    const state = App.state;
+    const piste = App.getFullResortPistes().find((p) => p.id === pisteId);
+    if (!piste) return;
+    App.stopPlay();
+    state.stepIndex = -1;
+    state.activeDescentId = -1;
+    state.focusedResortPisteId = pisteId;
+    App.highlightCurrentStep(panTo);
+    App.updatePlaybackUI();
+    if (openPopupAt === false) return;
+    const layer = resortPisteLayerIndex.get(pisteId);
+    if (layer) {
+      if (openPopupAt) {
+        setTimeout(() => layer.openPopup(openPopupAt), 0);
+      } else {
+        layer.openPopup();
+      }
+    }
+  };
+
   App.focusSearchFeature = function (feature) {
     if (!feature || !feature.coords || feature.coords.length < 1) return;
     const state = App.state;
@@ -888,9 +1089,9 @@
       }
     }
 
-    // If it's a scenic photo spot, jump to its day (or stay on All) and open its pin!
+    // If it's a scenic photo spot, jump to its day (or stay on All/Full) and open its pin!
     if (feature.kind === 'scenic' && feature.scenicSpotId) {
-      if (state.activeView === 'all' || feature.dayIds.includes(state.activeView)) {
+      if (state.activeView === 'all' || state.activeView === 'full' || feature.dayIds.includes(state.activeView)) {
         App.focusScenicSpot(feature.scenicSpotId, true);
         return;
       }
@@ -970,6 +1171,24 @@
     const state = App.state;
     document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
     document.querySelectorAll('.descent-block.active-descent').forEach((el) => el.classList.remove('active-descent'));
+
+    if (state.activeView === 'full') {
+      if (state.focusedResortPisteId) {
+        const piste = App.getFullResortPistes().find((p) => p.id === state.focusedResortPisteId);
+        if (piste) {
+          App.highlightResortPisteOnMap(piste, panTo);
+          document.querySelectorAll(`.step-item[data-resort-piste-id="${CSS.escape(piste.id)}"]`).forEach((el) => {
+            el.classList.add('active-step');
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+          App.updateStatsPill();
+          return;
+        }
+      }
+      highlightLayer.clearLayers();
+      App.updateStatsPill();
+      return;
+    }
 
     if (state.activeDescentId >= 0 && state.activeDescentId < state.resolvedDescents.length) {
       const descent = state.resolvedDescents[state.activeDescentId];
