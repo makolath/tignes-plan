@@ -352,12 +352,16 @@
         if (!stop) return;
         const icon = L.divIcon({
           className: '',
-          html: `<div class="food-pin food-pin-compact"><span class="food-pin-dot">🍴</span><span class="food-pin-tag">D${day.dayNumber}: ${esc(stop.name)}</span></div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14],
+          html: '<div class="food-pin food-pin-compact"><span class="food-pin-dot">🍴</span></div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13],
         });
         const marker = L.marker(stop.coord, { icon, zIndexOffset: 980 }).addTo(foodLayer);
         marker.bindPopup(buildFoodPopupHtml(stop, day, true));
+        if (!App.isMobile()) {
+          const ratingTag = typeof stop.rating === 'number' ? ` · ★ ${stop.rating.toFixed(1)}` : '';
+          marker.bindTooltip(`Day ${day.dayNumber}: 🍴 ${esc(stop.name)}${ratingTag}`, { sticky: true });
+        }
         foodMarkerIndex.set(`${day.id}:${stop.id}`, marker);
       });
       return;
