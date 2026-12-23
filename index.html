@@ -147,19 +147,21 @@
     </div>
 
     <div class="desktop-bottom">
-      <div class="playback-bar" id="playbackBar">
-        <div class="mode-toggle" role="group" aria-label="Playback granularity">
-          <button type="button" class="mode-btn active" data-step-mode="runs" title="Step lift by lift and full descent">Runs</button>
-          <button type="button" class="mode-btn" data-step-mode="steps" title="Step piste sub-section by sub-section">Steps</button>
+      <div class="pb-status-pill" id="pbStatus">Click any run or press Play</div>
+      <div class="desktop-bottom-controls">
+        <div class="playback-bar" id="playbackBar">
+          <div class="mode-toggle" role="group" aria-label="Playback granularity">
+            <button type="button" class="mode-btn active" data-step-mode="runs" title="Step lift by lift and full descent">Runs</button>
+            <button type="button" class="mode-btn" data-step-mode="steps" title="Step piste sub-section by sub-section">Steps</button>
+          </div>
+          <button class="pb-btn" data-action="stepPrev">◀ Prev</button>
+          <button class="pb-btn primary pb-play-btn" data-action="stepPlay" id="desktopPlayBtn">▶ Play</button>
+          <button class="pb-btn" data-action="stepNext">Next ▶</button>
         </div>
-        <button class="pb-btn" data-action="stepPrev">◀ Prev</button>
-        <button class="pb-btn primary" data-action="stepPlay" id="desktopPlayBtn">▶ Play</button>
-        <button class="pb-btn" data-action="stepNext">Next ▶</button>
-        <span class="pb-status" id="pbStatus">Click any run or press Play</span>
-      </div>
-      <div class="toolbar-card">
-        <button class="tool-btn" data-action="toggleGps" id="desktopGpsBtn" title="Show live GPS position on the mountain">📍 GPS</button>
-        <button class="tool-btn hidden" data-action="recenterGps" title="Center map on your GPS position">🎯</button>
+        <div class="toolbar-card">
+          <button class="tool-btn" data-action="toggleGps" id="desktopGpsBtn" title="Show live GPS position on the mountain">📍 GPS</button>
+          <button class="tool-btn hidden" data-action="recenterGps" title="Center map on your GPS position">🎯</button>
+        </div>
       </div>
     </div>
 

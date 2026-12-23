@@ -58,10 +58,12 @@
 
     if (state.activeView === 'all' || state.activeView === 'full') {
       if (bar) bar.style.display = 'none';
+      if (status) status.style.display = 'none';
       if (mobileMini) mobileMini.classList.add('hidden');
       return;
     }
     if (bar) bar.style.display = 'flex';
+    if (status) status.style.display = 'block';
     if (mobileMini) mobileMini.classList.remove('hidden');
     if (deskPlay) deskPlay.textContent = state.playTimer ? '⏸ Pause' : '▶ Play';
     if (mobilePlay) mobilePlay.textContent = state.playTimer ? '⏸' : '▶';
