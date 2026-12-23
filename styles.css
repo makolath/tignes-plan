@@ -582,6 +582,10 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.step-name.piste-green { color: #15803d; font-weight: 700; }
+.step-name.piste-blue { color: #1d4ed8; font-weight: 700; }
+.step-name.piste-red { color: #dc2626; font-weight: 700; }
+.step-name.piste-black { color: #0f172a; font-weight: 800; }
 
 .step-meta {
   font-size: 10.5px;

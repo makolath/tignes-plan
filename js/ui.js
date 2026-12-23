@@ -493,17 +493,23 @@
       const partialBadge = st.is_partial
         ? `<span class="mini-pill mini-partial" title="Riding ${st.pct_ridden}% of full piste">${st.pct_ridden}%</span>`
         : '';
+      const isPiste = st.kind === 'piste';
       const badgeTypeClass = st.kind === 'lift_download' ? 'lift_download' : st.type;
       const badgeTypeLabel = st.kind === 'lift_download' ? 'download' : st.type;
+      const nameClass = isPiste ? `step-name piste-${esc(st.type)}` : 'step-name';
+      const nameTitle = isPiste ? ` title="${esc(st.type)} piste"` : '';
+      const typeBadgeHtml = isPiste
+        ? ''
+        : `<span class="step-type type-${esc(badgeTypeClass)}">${esc(badgeTypeLabel)}</span>`;
 
       row.innerHTML = `
         <span class="step-num">${st.index + 1}</span>
         <div class="step-main">
           <div class="step-top-row">
-            <span class="step-name">${esc(st.name)}</span>
+            <span class="${nameClass}"${nameTitle}>${esc(st.name)}</span>
             ${partialBadge}
             ${ytBadge}
-            <span class="step-type type-${esc(badgeTypeClass)}">${esc(badgeTypeLabel)}</span>
+            ${typeBadgeHtml}
           </div>
           <div class="step-meta">${buildStepMetaHtml(st)}</div>
         </div>
