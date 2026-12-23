@@ -11,8 +11,16 @@ declare namespace L {
     distanceTo(other: LatLngExpression): number;
   }
 
+  interface Point {
+    x: number;
+    y: number;
+    add(other: Point): Point;
+  }
+
   interface LatLngBounds {
     pad(bufferRatio: number): LatLngBounds;
+    contains(other: LatLngBounds | LatLngExpression): boolean;
+    getCenter(): LatLng;
   }
 
   interface LeafletMouseEvent {
@@ -69,6 +77,11 @@ declare namespace L {
     setView(center: LatLngExpression, zoom?: number, options?: { animate?: boolean }): this;
     closePopup(): this;
     getZoom(): number;
+    getSize(): Point;
+    getBoundsZoom(bounds: LatLngBounds, inside?: boolean, padding?: Point): number;
+    containerPointToLatLng(point: [number, number] | Point): LatLng;
+    project(latlng: LatLngExpression, zoom?: number): Point;
+    unproject(point: Point, zoom?: number): LatLng;
     on(event: string, fn: (e?: unknown) => void): this;
   }
 
@@ -82,6 +95,7 @@ declare namespace L {
   function marker(latlng: LatLngExpression, options?: Record<string, unknown>): Marker;
   function divIcon(options: Record<string, unknown>): unknown;
   function latLng(lat: number, lng: number): LatLng;
+  function point(x: number, y: number): Point;
   function latLngBounds(
     southWestOrPoints: LatLngExpression | LatLngExpression[],
     northEast?: LatLngExpression

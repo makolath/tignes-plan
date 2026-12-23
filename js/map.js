@@ -242,6 +242,37 @@
     });
   };
 
+  /**
+   * Keep the current zoom level (never zooming in abruptly on Prev/Next/Play);
+   * only zoom out if the target bounds don't fit at the current zoom, and only pan
+   * if the target bounds aren't already fully visible inside the padded viewport.
+   * @param {L.LatLngBounds} bounds
+   */
+  function focusBoundsStable(bounds) {
+    const pad = App.getFitPadding();
+    const [pl, pt] = pad.paddingTopLeft;
+    const [pr, pb] = pad.paddingBottomRight;
+    const curZoom = map.getZoom();
+    const fitZoom = map.getBoundsZoom(bounds, false, L.point(pl + pr, pt + pb));
+    const targetZoom = Math.min(curZoom, fitZoom);
+
+    const size = map.getSize();
+    if (targetZoom === curZoom && size.x - pr > pl && size.y - pb > pt) {
+      const nw = map.containerPointToLatLng([pl, pt]);
+      const se = map.containerPointToLatLng([size.x - pr, size.y - pb]);
+      if (L.latLngBounds(nw, se).contains(bounds)) {
+        return;
+      }
+    }
+
+    const centerPx = map.project(bounds.getCenter(), targetZoom);
+    const shiftedCenter = map.unproject(
+      centerPx.add(L.point((pr - pl) / 2, (pb - pt) / 2)),
+      targetZoom
+    );
+    map.setView(shiftedCenter, targetZoom, { animate: true });
+  }
+
   /** @param {IndexedRoutedStep[]} steps */
   function getBoundsForSteps(steps) {
     /** @type {L.LatLngTuple[]} */
@@ -982,7 +1013,7 @@
     }
 
     if (panTo) {
-      map.fitBounds(L.latLngBounds(st.coords), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+      focusBoundsStable(L.latLngBounds(st.coords));
     }
   };
 
@@ -1075,7 +1106,7 @@
     }
 
     if (panTo && allPts.length) {
-      map.fitBounds(L.latLngBounds(allPts), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+      focusBoundsStable(L.latLngBounds(allPts));
     }
   };
 
@@ -1116,7 +1147,7 @@
       }).addTo(highlightLayer);
     });
     if (panTo && allPts.length) {
-      map.fitBounds(L.latLngBounds(allPts), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+      focusBoundsStable(L.latLngBounds(allPts));
     }
   };
 
