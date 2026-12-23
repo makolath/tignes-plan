@@ -326,14 +326,93 @@
     }
 
     if (state.activeView === 'all') {
-      const totals = App.computeAllDaysTotals();
+      const t = App.computeAllDaysTotals();
+      const totalDiffKm = Math.max(0.1, t.diffKm.green + t.diffKm.blue + t.diffKm.red + t.diffKm.black);
+      const rawPctG = (t.diffKm.green / totalDiffKm) * 100;
+      const rawPctB = (t.diffKm.blue / totalDiffKm) * 100;
+      const rawPctR = (t.diffKm.red / totalDiffKm) * 100;
+      const rawPctK = (t.diffKm.black / totalDiffKm) * 100;
+      const pctG = Math.round(rawPctG);
+      const pctB = Math.round(rawPctB);
+      const pctR = Math.round(rawPctR);
+      const pctK = Math.round(rawPctK);
+      const elevRange =
+        t.minElev != null && t.maxElev != null
+          ? `${t.minElev.toLocaleString()}m – ${t.maxElev.toLocaleString()}m`
+          : '1,550m – 3,456m';
+
       container.innerHTML = `
-        <h2 class="day-title">All 6 Days Overview</h2>
-        <p class="day-subtitle">All 6 days are overlaid on the map using your selected alternatives. Pick any day to customize its route options.</p>
-        <div class="meta-pills">
-          <span class="meta-pill">🏂 ${totals.uniquePistes} unique pistes · ${totals.skiKm} km</span>
-          <span class="meta-pill">🚠 ${totals.uniqueLifts} unique lifts · ↓ ${totals.vertDrop.toLocaleString()}m</span>
-          <span class="meta-pill">🚫 0 T-bars / buttons</span>
+        <h2 class="day-title">All 6 Days Coverage</h2>
+        <p class="day-subtitle">Live totals and resort coverage calculated from your currently selected alternatives across all 6 days.</p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val">${t.skiKm} km</div>
+            <div class="kpi-lbl">Total Ski Distance</div>
+            <div class="kpi-sub">~${t.avgKmPerDay} km / day</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${t.descentCount} runs</div>
+            <div class="kpi-lbl">Full Descents</div>
+            <div class="kpi-sub">${t.pisteStepCount} piste sections</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">↓ ${t.vertDrop.toLocaleString()}m</div>
+            <div class="kpi-lbl">Total Descent</div>
+            <div class="kpi-sub">~${t.avgDropPerDay.toLocaleString()}m / day</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">↑ ${t.vertAscent.toLocaleString()}m</div>
+            <div class="kpi-lbl">Total Lift Ascent</div>
+            <div class="kpi-sub">${t.liftRides} lift rides · 0 drag</div>
+          </div>
+        </div>
+
+        <div class="coverage-card">
+          <div class="resort-info-title">Resort Coverage (Selected Plan)</div>
+          <div class="cov-row">
+            <div class="cov-head">
+              <span>All Resort Pistes</span>
+              <strong>${t.matchedResortPistes} / ${t.resortTotalPistes} (${t.pisteCoveragePct}%)</strong>
+            </div>
+            <div class="cov-track"><div class="cov-fill cov-blue" style="width:${t.pisteCoveragePct}%"></div></div>
+          </div>
+          <div class="cov-row">
+            <div class="cov-head">
+              <span>Green – Red Pistes</span>
+              <strong>${t.matchedNonBlackPistes} / ${t.resortNonBlackPistes} (${t.nonBlackCoveragePct}%)</strong>
+            </div>
+            <div class="cov-track"><div class="cov-fill cov-green" style="width:${t.nonBlackCoveragePct}%"></div></div>
+          </div>
+          <div class="cov-row">
+            <div class="cov-head">
+              <span>Non-Drag Lifts</span>
+              <strong>${t.matchedNonDragLifts} / ${t.resortNonDragLifts} (${t.liftCoveragePct}%)</strong>
+            </div>
+            <div class="cov-track"><div class="cov-fill cov-purple" style="width:${t.liftCoveragePct}%"></div></div>
+          </div>
+        </div>
+
+        <div class="coverage-card">
+          <div class="resort-info-title">Difficulty Mix (by Ski Distance)</div>
+          <div class="diff-stack-bar" title="Green ${pctG}% · Blue ${pctB}% · Red ${pctR}% · Black ${pctK}%">
+            ${t.diffKm.green > 0 ? `<span style="width:${rawPctG.toFixed(2)}%;background:#16a34a"></span>` : ''}
+            ${t.diffKm.blue > 0 ? `<span style="width:${rawPctB.toFixed(2)}%;background:#2563eb"></span>` : ''}
+            ${t.diffKm.red > 0 ? `<span style="width:${rawPctR.toFixed(2)}%;background:#dc2626"></span>` : ''}
+            ${t.diffKm.black > 0 ? `<span style="width:${rawPctK.toFixed(2)}%;background:#111827"></span>` : ''}
+          </div>
+          <div class="diff-legend-grid">
+            <div class="diff-leg-item"><span class="dot" style="background:#16a34a"></span><span>Green</span><strong>${t.diffKm.green} km</strong><em>(${t.diffCounts.green})</em></div>
+            <div class="diff-leg-item"><span class="dot" style="background:#2563eb"></span><span>Blue</span><strong>${t.diffKm.blue} km</strong><em>(${t.diffCounts.blue})</em></div>
+            <div class="diff-leg-item"><span class="dot" style="background:#dc2626"></span><span>Red</span><strong>${t.diffKm.red} km</strong><em>(${t.diffCounts.red})</em></div>
+            <div class="diff-leg-item"><span class="dot" style="background:#111827"></span><span>Black</span><strong>${t.diffKm.black} km</strong><em>(${t.diffCounts.black})</em></div>
+          </div>
+        </div>
+
+        <div class="meta-pills" style="margin-top:8px">
+          <span class="meta-pill">⛰ ${elevRange}</span>
+          <span class="meta-pill">⚫ ${t.activeBlackOptions} black option${t.activeBlackOptions === 1 ? '' : 's'} on</span>
+          <span class="meta-pill">➕ ${t.activeBonusOptions} bonus lap${t.activeBonusOptions === 1 ? '' : 's'} on</span>
         </div>
       `;
       return;

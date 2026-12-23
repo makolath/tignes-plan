@@ -249,6 +249,35 @@ interface HubDef {
   coord: L.LatLngTuple;
 }
 
+interface AllDaysTotals {
+  uniquePistes: number;
+  uniqueLifts: number;
+  totalPistesAllCombos: number;
+  totalLiftsAllCombos: number;
+  resortTotalPistes: number;
+  resortNonBlackPistes: number;
+  resortNonDragLifts: number;
+  matchedResortPistes: number;
+  matchedNonBlackPistes: number;
+  matchedNonDragLifts: number;
+  pisteCoveragePct: number;
+  nonBlackCoveragePct: number;
+  liftCoveragePct: number;
+  liftRides: number;
+  descentCount: number;
+  pisteStepCount: number;
+  skiKm: string;
+  avgKmPerDay: string;
+  vertDrop: number;
+  avgDropPerDay: number;
+  vertAscent: number;
+  minElev: number | null;
+  maxElev: number | null;
+  diffCounts: { green: number; blue: number; red: number; black: number };
+  diffKm: { green: number; blue: number; red: number; black: number };
+  activeBlackOptions: number;
+  activeBonusOptions: number;
+}
 interface DayStats {
   lifts: number;
   totalPistes: number;
@@ -357,14 +386,7 @@ interface TignesAppNamespace {
   selectFoodStop(dayId: string, stopId: string, focusOnMap?: boolean): void;
   getFullResortPistes(): ResortPiste[];
   resolveDay(day: DayPlan): ResolvedDay;
-  computeAllDaysTotals(): {
-    uniquePistes: number;
-    uniqueLifts: number;
-    totalPistesAllCombos: number;
-    totalLiftsAllCombos: number;
-    skiKm: string;
-    vertDrop: number;
-  };
+  computeAllDaysTotals(): AllDaysTotals;
   shareCurrentPlan(): Promise<void>;
 
   initMap(): void;

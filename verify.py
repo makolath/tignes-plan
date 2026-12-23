@@ -160,7 +160,16 @@ for (const day of PLAN.days) {
 }
 
 const totals = App.computeAllDaysTotals();
-if (!totals.uniquePistes || !totals.uniqueLifts || Number(totals.skiKm) <= 0) {
+if (
+  !totals.uniquePistes ||
+  !totals.uniqueLifts ||
+  Number(totals.skiKm) <= 0 ||
+  totals.pisteCoveragePct <= 0 ||
+  totals.pisteCoveragePct > 100 ||
+  totals.liftCoveragePct <= 0 ||
+  totals.liftCoveragePct > 100 ||
+  totals.vertAscent <= 0
+) {
   throw new Error(`Invalid dynamic All-days totals: ${JSON.stringify(totals)}`);
 }
 

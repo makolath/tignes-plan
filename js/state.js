@@ -531,38 +531,143 @@
     const allPistes = new Set();
     /** @type {Set<string>} */
     const allLifts = new Set();
+
     let skiMeters = 0;
     let vertDrop = 0;
+    let vertAscent = 0;
+    let liftRides = 0;
+    let descentCount = 0;
+    let pisteStepCount = 0;
+    /** @type {number | null} */
+    let minElev = null;
+    /** @type {number | null} */
+    let maxElev = null;
+    const diffCounts = { green: 0, blue: 0, red: 0, black: 0 };
+    const diffMeters = { green: 0, blue: 0, red: 0, black: 0 };
+    let activeBlackOptions = 0;
+    let activeBonusOptions = 0;
 
     if (PLAN) {
       PLAN.days.forEach((day) => {
         const res = App.resolveDay(day);
+        descentCount += res.descents.length;
+
+        day.toggles.forEach((t) => {
+          const val = App.state.toggles[t.id];
+          if (t.category === 'black') {
+            if ((t.kind === 'boolean' && val === true) || (t.kind === 'choice' && String(val).includes('black'))) {
+              activeBlackOptions++;
+            }
+          } else if (t.category === 'bonus' && val === true) {
+            activeBonusOptions++;
+          } else if (t.category === 'return' && String(val).includes('black')) {
+            activeBlackOptions++;
+          }
+        });
+
         res.steps.forEach((st) => {
+          if (st.elev_start != null) {
+            minElev = minElev === null ? st.elev_start : Math.min(minElev, st.elev_start);
+            maxElev = maxElev === null ? st.elev_start : Math.max(maxElev, st.elev_start);
+          }
+          if (st.elev_end != null) {
+            minElev = minElev === null ? st.elev_end : Math.min(minElev, st.elev_end);
+            maxElev = maxElev === null ? st.elev_end : Math.max(maxElev, st.elev_end);
+          }
+
           if (st.kind === 'piste') {
-            skiMeters += st.length_m || 0;
+            pisteStepCount++;
+            const lm = st.length_m || 0;
+            skiMeters += lm;
             if (st.elev_delta != null && st.elev_delta < 0) vertDrop += Math.abs(st.elev_delta);
-            if (st.name && !st.name.startsWith('Link ')) activePistes.add(st.name);
+            if (st.name && !st.name.startsWith('Link ')) activePistes.add(App.normalizeText(st.name));
+            if (st.type === 'green' || st.type === 'blue' || st.type === 'red' || st.type === 'black') {
+              diffCounts[st.type]++;
+              diffMeters[st.type] += lm;
+            }
           } else if (st.kind === 'lift' || st.kind === 'lift_download') {
-            if (st.name) activeLifts.add(st.name);
+            liftRides++;
+            if (st.elev_delta != null && st.elev_delta > 0) vertAscent += st.elev_delta;
+            if (st.kind === 'lift' && st.name) activeLifts.add(App.normalizeText(st.name));
           }
         });
       });
 
       Object.values(PLAN.routedSegments || {}).forEach((seg) => {
         seg.steps.forEach((st) => {
-          if (st.kind === 'piste' && st.name && !st.name.startsWith('Link ')) allPistes.add(st.name);
-          else if ((st.kind === 'lift' || st.kind === 'lift_download') && st.name) allLifts.add(st.name);
+          if (st.kind === 'piste' && st.name && !st.name.startsWith('Link ')) allPistes.add(App.normalizeText(st.name));
+          else if (st.kind === 'lift' && st.name) allLifts.add(App.normalizeText(st.name));
         });
       });
     }
+
+    // Resort-wide denominators from OSM catalog
+    const resortPistes = App.getFullResortPistes();
+    const resortPisteIds = new Set(resortPistes.map((p) => p.id));
+    const resortNonBlackIds = new Set(resortPistes.filter((p) => p.type !== 'black').map((p) => p.id));
+
+    /** @type {Set<string>} */
+    const resortNonDragLiftIds = new Set();
+    if (GEOM && GEOM.background) {
+      GEOM.background.lifts.forEach((l) => {
+        const rawKind = String(l.kind || 'lift').toLowerCase();
+        if (App.DRAG_LIFT_KINDS.has(rawKind)) return;
+        const clean = String(l.name || '').replace(/^(TSD6|TCD10|TCD8|TSF3|TS)\s+/i, '').trim();
+        if (!clean) return;
+        const k = App.normalizeText(clean);
+        if (k) resortNonDragLiftIds.add(k);
+      });
+    }
+
+    let matchedResortPistes = 0;
+    activePistes.forEach((k) => {
+      if (resortPisteIds.has(k)) matchedResortPistes++;
+    });
+    let matchedNonBlackPistes = 0;
+    activePistes.forEach((k) => {
+      if (resortNonBlackIds.has(k)) matchedNonBlackPistes++;
+    });
+    let matchedNonDragLifts = 0;
+    activeLifts.forEach((k) => {
+      if (resortNonDragLiftIds.has(k)) matchedNonDragLifts++;
+    });
+
+    const dayCount = PLAN && PLAN.days.length ? PLAN.days.length : 6;
+    const totalKmNum = skiMeters / 1000;
 
     return {
       uniquePistes: activePistes.size,
       uniqueLifts: activeLifts.size,
       totalPistesAllCombos: allPistes.size,
       totalLiftsAllCombos: allLifts.size,
-      skiKm: (skiMeters / 1000).toFixed(1),
+      resortTotalPistes: resortPisteIds.size,
+      resortNonBlackPistes: resortNonBlackIds.size,
+      resortNonDragLifts: resortNonDragLiftIds.size,
+      matchedResortPistes,
+      matchedNonBlackPistes,
+      matchedNonDragLifts,
+      pisteCoveragePct: resortPisteIds.size ? Math.round((matchedResortPistes / resortPisteIds.size) * 100) : 0,
+      nonBlackCoveragePct: resortNonBlackIds.size ? Math.round((matchedNonBlackPistes / resortNonBlackIds.size) * 100) : 0,
+      liftCoveragePct: resortNonDragLiftIds.size ? Math.round((matchedNonDragLifts / resortNonDragLiftIds.size) * 100) : 0,
+      liftRides,
+      descentCount,
+      pisteStepCount,
+      skiKm: totalKmNum.toFixed(1),
+      avgKmPerDay: (totalKmNum / dayCount).toFixed(1),
       vertDrop: Math.round(vertDrop),
+      avgDropPerDay: Math.round(vertDrop / dayCount),
+      vertAscent: Math.round(vertAscent),
+      minElev,
+      maxElev,
+      diffCounts,
+      diffKm: {
+        green: Number((diffMeters.green / 1000).toFixed(1)),
+        blue: Number((diffMeters.blue / 1000).toFixed(1)),
+        red: Number((diffMeters.red / 1000).toFixed(1)),
+        black: Number((diffMeters.black / 1000).toFixed(1)),
+      },
+      activeBlackOptions,
+      activeBonusOptions,
     };
   };
 
