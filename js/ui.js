@@ -177,12 +177,10 @@
         const cur = App.state.mobileSheet;
         if (!moved) {
           const next = cur === 'peek' ? 'half' : cur === 'half' ? 'full' : 'peek';
-          App.renderMobileSheetBody();
           App.setMobileSheet(next);
           return;
         }
         if (dy < -30) {
-          App.renderMobileSheetBody();
           App.setMobileSheet(cur === 'peek' ? 'half' : 'full');
         } else if (dy > 30) {
           App.setMobileSheet(cur === 'full' ? 'half' : 'peek');
@@ -752,13 +750,20 @@
     });
   }
 
+  let lastMobileRenderKey = '';
+  let lastDesktopRenderView = '';
+
   App.renderMobileSheetBody = function () {
     const body = document.getElementById('mobileSheetBody');
+    const renderKey = `${App.state.activeView}|${App.state.mobileSheetTab}`;
+    const prevScroll = body && lastMobileRenderKey === renderKey ? body.scrollTop : 0;
     if (App.state.mobileSheetTab === 'options') {
       buildOptionsInto(body);
     } else {
       buildRouteInto(body);
     }
+    lastMobileRenderKey = renderKey;
+    if (body) body.scrollTop = prevScroll;
   };
 
   App.updateStatsPill = function () {
@@ -886,8 +891,17 @@
       return;
     }
 
-    buildOptionsInto(document.getElementById('leftBody'));
-    buildRouteInto(document.getElementById('rightBody'));
+    const leftBody = document.getElementById('leftBody');
+    const rightBody = document.getElementById('rightBody');
+    const sameView = lastDesktopRenderView === App.state.activeView;
+    const prevLeftScroll = leftBody && sameView ? leftBody.scrollTop : 0;
+    const prevRightScroll = rightBody && sameView ? rightBody.scrollTop : 0;
+
+    buildOptionsInto(leftBody);
+    buildRouteInto(rightBody);
+    lastDesktopRenderView = App.state.activeView;
+    if (leftBody) leftBody.scrollTop = prevLeftScroll;
+    if (rightBody) rightBody.scrollTop = prevRightScroll;
 
     const rightHeader = document.getElementById('rightHeader');
 

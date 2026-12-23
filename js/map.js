@@ -128,7 +128,7 @@
         if (jumpStepBtn) {
           e.stopPropagation();
           const idx = parseInt(jumpStepBtn.dataset.jumpStep || '', 10);
-          if (!Number.isNaN(idx)) App.focusStep(idx, true);
+          if (!Number.isNaN(idx)) App.focusStep(idx, true, undefined, true);
           return;
         }
         const jumpDayBtn = /** @type {HTMLElement | null} */ (target.closest('[data-jump-day]'));
@@ -652,7 +652,7 @@
           line.bindPopup(popupHtml);
           line.on('click', (e) => {
             L.DomEvent.stopPropagation(e);
-            App.focusResortPiste(piste.id, false, false);
+            App.focusResortPiste(piste.id, false, false, true);
           });
           if (!App.isMobile()) {
             line.bindTooltip(`${esc(piste.name)} (${esc(piste.type)} · ${App.formatDist(piste.length_m)})`, { sticky: true });
@@ -853,7 +853,7 @@
           const curPos = occ.indexOf(state.stepIndex);
           targetIdx = curPos === -1 ? occ[0] : occ[(curPos + 1) % occ.length];
         }
-        App.focusStep(targetIdx, false, targetIdx !== idx ? e.latlng : false);
+        App.focusStep(targetIdx, false, targetIdx !== idx ? e.latlng : false, true);
       });
       if (!App.isMobile()) {
         const partialTag = st.is_partial ? ` · ${st.pct_ridden}% (${lenKm}km)` : ` · ${lenKm}km`;
@@ -927,13 +927,13 @@
     }
   };
 
-  App.focusStep = function (idx, panTo = true, openPopupAt) {
+  App.focusStep = function (idx, panTo = true, openPopupAt, scrollIntoList = false) {
     const state = App.state;
     if (idx < 0 || idx >= state.resolvedSteps.length) return;
     App.stopPlay();
     state.activeDescentId = -1;
     state.stepIndex = idx;
-    App.highlightCurrentStep(panTo);
+    App.highlightCurrentStep(panTo, scrollIntoList);
     App.updatePlaybackUI();
     if (openPopupAt === false) return;
     const layer = stepLayerIndex.get(idx);
@@ -1020,14 +1020,14 @@
     }
   };
 
-  App.focusDescent = function (descentId, panTo = true) {
+  App.focusDescent = function (descentId, panTo = true, scrollIntoList = false) {
     const state = App.state;
     if (descentId < 0 || descentId >= state.resolvedDescents.length) return;
     App.stopPlay();
     state.stepIndex = -1;
     state.activeDescentId = descentId;
     if (map && map.closePopup) map.closePopup();
-    App.highlightCurrentStep(panTo);
+    App.highlightCurrentStep(panTo, scrollIntoList);
     App.updatePlaybackUI();
   };
 
@@ -1061,7 +1061,7 @@
     }
   };
 
-  App.focusResortPiste = function (pisteId, panTo = true, openPopupAt) {
+  App.focusResortPiste = function (pisteId, panTo = true, openPopupAt, scrollIntoList = false) {
     const state = App.state;
     const piste = App.getFullResortPistes().find((p) => p.id === pisteId);
     if (!piste) return;
@@ -1069,7 +1069,7 @@
     state.stepIndex = -1;
     state.activeDescentId = -1;
     state.focusedResortPisteId = pisteId;
-    App.highlightCurrentStep(panTo);
+    App.highlightCurrentStep(panTo, scrollIntoList);
     App.updatePlaybackUI();
     if (openPopupAt === false) return;
     const layer = resortPisteLayerIndex.get(pisteId);
@@ -1117,7 +1117,7 @@
 
     // In Full view, focus the real multi-way resort piste directly (selects in A-Z list + stats pill!)
     if (state.activeView === 'full' && feature.kind === 'piste' && feature.resortPisteId) {
-      App.focusResortPiste(feature.resortPisteId, true);
+      App.focusResortPiste(feature.resortPisteId, true, undefined, true);
       return;
     }
 
@@ -1134,7 +1134,7 @@
             (feature.kind === 'piste' && st.kind === 'piste'))
       );
       if (matchIdx >= 0) {
-        App.focusStep(matchIdx, true);
+        App.focusStep(matchIdx, true, undefined, true);
         return;
       }
     }
@@ -1201,7 +1201,7 @@
     }
   };
 
-  App.highlightCurrentStep = function (panTo = true) {
+  App.highlightCurrentStep = function (panTo = true, scrollIntoList = false) {
     const state = App.state;
     document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
     document.querySelectorAll('.descent-block.active-descent').forEach((el) => el.classList.remove('active-descent'));
@@ -1213,7 +1213,7 @@
           App.highlightResortPisteOnMap(piste, panTo);
           document.querySelectorAll(`.step-item[data-resort-piste-id="${CSS.escape(piste.id)}"]`).forEach((el) => {
             el.classList.add('active-step');
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (scrollIntoList) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           });
           App.updateStatsPill();
           return;
@@ -1229,7 +1229,7 @@
       App.highlightDescentOnMap(descent, panTo);
       document.querySelectorAll(`.descent-block[data-descent-id="${state.activeDescentId}"]`).forEach((el) => {
         el.classList.add('active-descent');
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (scrollIntoList) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
       App.updateStatsPill();
       return;
@@ -1244,7 +1244,7 @@
     App.highlightStepOnMap(st, panTo);
     document.querySelectorAll(`.step-item[data-step-idx="${state.stepIndex}"]`).forEach((el) => {
       el.classList.add('active-step');
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (scrollIntoList) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     App.updateStatsPill();
   };

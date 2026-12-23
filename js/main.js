@@ -161,7 +161,7 @@
     if (!state.resolvedSteps.length) return;
     state.activeDescentId = -1;
     state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
-    App.highlightCurrentStep(true);
+    App.highlightCurrentStep(true, true);
     App.updatePlaybackUI();
   }
 
@@ -170,7 +170,7 @@
     if (!state.resolvedSteps.length) return;
     state.activeDescentId = -1;
     state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
-    App.highlightCurrentStep(true);
+    App.highlightCurrentStep(true, true);
     App.updatePlaybackUI();
   }
 
@@ -187,7 +187,7 @@
     }
     const advance = () => {
       state.stepIndex += 1;
-      App.highlightCurrentStep(true);
+      App.highlightCurrentStep(true, true);
       if (state.stepIndex >= state.resolvedSteps.length - 1) {
         App.stopPlay();
         return;

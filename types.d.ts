@@ -355,14 +355,14 @@ interface TignesAppNamespace {
   renderScenicMarkers(): void;
   focusScenicSpot(spotId: string, panTo?: boolean): void;
   renderMap(fit?: boolean): void;
-  focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
-  focusDescent(descentId: number, panTo?: boolean): void;
-  focusResortPiste(pisteId: string, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
+  focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false, scrollIntoList?: boolean): void;
+  focusDescent(descentId: number, panTo?: boolean, scrollIntoList?: boolean): void;
+  focusResortPiste(pisteId: string, panTo?: boolean, openPopupAt?: L.LatLngExpression | false, scrollIntoList?: boolean): void;
   focusSearchFeature(feature: SearchFeature): void;
   highlightStepOnMap(st: IndexedRoutedStep | undefined, panTo?: boolean): void;
   highlightDescentOnMap(descent: DescentGroup | undefined, panTo?: boolean): void;
   highlightResortPisteOnMap(piste: ResortPiste | undefined, panTo?: boolean): void;
-  highlightCurrentStep(panTo?: boolean): void;
+  highlightCurrentStep(panTo?: boolean, scrollIntoList?: boolean): void;
 
   stopGps(silent?: boolean): void;
   recenterOnGps(): void;
