@@ -334,10 +334,10 @@ def main():
             piste_endpoints.add(e["from"])
             piste_endpoints.add(e["to"])
 
-    v_list = list(vertices.items())
+    v_list = sorted(vertices.items())
     walk_count = 0
     seen_walks = set()
-    for vid1 in lift_verts:
+    for vid1 in sorted(lift_verts):
         v1 = vertices[vid1]
         for vid2, v2 in v_list:
             if vid1 == vid2:
@@ -366,7 +366,7 @@ def main():
                     walk_count += 1
 
     # Also bridge small gaps (<= 45m, downhill or flat) between piste endpoints that didn't share an exact OSM node
-    ep_list = list(piste_endpoints)
+    ep_list = sorted(piste_endpoints)
     piste_bridge = 0
     for i in range(len(ep_list)):
         vid1 = ep_list[i]
@@ -452,21 +452,23 @@ def main():
         "coords": [[vc["lat"], vc["lon"]], mid, [tl["lat"], tl["lon"]]],
     })
 
-    # 7. Save validated directed OSM graph
+    # 7. Save validated directed OSM graph deterministically (sorted keys & edges)
+    sorted_vertices = dict(sorted(vertices.items()))
+    sorted_edges = sorted(edges, key=lambda e: (e["id"], e["from"], e["to"]))
     graph = {
         "meta": {
-            "stats": dict(stats),
-            "vertices": len(vertices),
-            "edges": len(edges),
+            "stats": dict(sorted(stats.items())),
+            "vertices": len(sorted_vertices),
+            "edges": len(sorted_edges),
             "flippedPisteSegments": len(flipped_pistes),
             "flippedLifts": flipped_lifts,
             "stationWalks": walk_count,
             "pisteBridges": piste_bridge,
         },
-        "vertices": vertices,
-        "edges": edges,
+        "vertices": sorted_vertices,
+        "edges": sorted_edges,
     }
-    OUT_GRAPH.write_text(json.dumps(graph, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    OUT_GRAPH.write_text(json.dumps(graph, separators=(",", ":"), ensure_ascii=False, sort_keys=True), encoding="utf-8")
 
     print("=== Validated Directed OSM Ski Graph Built ===")
     print(f"  Ways processed: {dict(stats)}")
