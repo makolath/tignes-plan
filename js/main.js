@@ -156,8 +156,55 @@
     }
   };
 
+  function getCurrentFlowIndex() {
+    const flow = state.resolvedFlow;
+    if (!flow.length) return -1;
+    if (state.activeDescentId >= 0) {
+      return flow.findIndex((f) => f.kind === 'descent' && f.descentId === state.activeDescentId);
+    }
+    if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
+      const st = state.resolvedSteps[state.stepIndex];
+      if (st.kind === 'piste' && st.descentId >= 0) {
+        return flow.findIndex((f) => f.kind === 'descent' && f.descentId === st.descentId);
+      }
+      return flow.findIndex((f) => f.kind === 'step' && f.stepIndex === state.stepIndex);
+    }
+    return -1;
+  }
+
+  /** @param {number} flowIdx */
+  function focusFlowIndex(flowIdx) {
+    const item = state.resolvedFlow[flowIdx];
+    if (!item) return;
+    if (item.kind === 'descent') {
+      App.focusDescent(item.descentId, true, true);
+    } else {
+      App.focusStep(item.stepIndex, true, false, true);
+    }
+  }
+
+  /** @param {'runs' | 'steps'} mode */
+  function setStepMode(mode) {
+    if (state.stepMode === mode) return;
+    App.stopPlay();
+    state.stepMode = mode;
+    App.persistState();
+    App.updatePlaybackUI();
+    App.showToast(
+      mode === 'runs' ? 'Mode: Full Runs (Lift ↔ Descent)' : 'Mode: Sub-Steps (Individual Piste Sections)',
+      2200
+    );
+  }
+
   function stepPrev() {
     App.stopPlay();
+    if (state.stepMode === 'runs') {
+      if (!state.resolvedFlow.length) return;
+      const cur = getCurrentFlowIndex();
+      const next = cur <= 0 ? state.resolvedFlow.length - 1 : cur - 1;
+      focusFlowIndex(next);
+      return;
+    }
     if (!state.resolvedSteps.length) return;
     state.activeDescentId = -1;
     state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
@@ -167,6 +214,13 @@
 
   function stepNext() {
     App.stopPlay();
+    if (state.stepMode === 'runs') {
+      if (!state.resolvedFlow.length) return;
+      const cur = getCurrentFlowIndex();
+      const next = (cur + 1) % state.resolvedFlow.length;
+      focusFlowIndex(next);
+      return;
+    }
     if (!state.resolvedSteps.length) return;
     state.activeDescentId = -1;
     state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
@@ -179,6 +233,43 @@
       App.stopPlay();
       return;
     }
+    if (state.stepMode === 'runs') {
+      if (!state.resolvedFlow.length) return;
+      if (App.isMobile()) App.setMobileSheet('peek');
+      let cur = getCurrentFlowIndex();
+      if (cur >= state.resolvedFlow.length - 1) cur = -1;
+      const advanceRun = () => {
+        cur += 1;
+        const item = state.resolvedFlow[cur];
+        if (!item) {
+          App.stopPlay();
+          return;
+        }
+        // Highlight without calling App.stopPlay() inside focusDescent/focusStep
+        if (item.kind === 'descent') {
+          state.stepIndex = -1;
+          state.activeDescentId = item.descentId;
+          if (App.map && App.map.closePopup) App.map.closePopup();
+        } else {
+          state.activeDescentId = -1;
+          state.stepIndex = item.stepIndex;
+          if (App.map && App.map.closePopup) App.map.closePopup();
+        }
+        App.highlightCurrentStep(true, true);
+        if (cur >= state.resolvedFlow.length - 1) {
+          App.stopPlay();
+          return;
+        }
+        App.updatePlaybackUI();
+      };
+      advanceRun();
+      if (cur < state.resolvedFlow.length - 1) {
+        state.playTimer = setInterval(advanceRun, 1800);
+        App.updatePlaybackUI();
+      }
+      return;
+    }
+
     if (!state.resolvedSteps.length) return;
     state.activeDescentId = -1;
     if (App.isMobile()) App.setMobileSheet('peek');
@@ -200,6 +291,15 @@
       App.updatePlaybackUI();
     }
   }
+
+  // Desktop Runs/Steps segmented mode buttons
+  document.querySelectorAll('[data-step-mode]').forEach((el) => {
+    const btn = /** @type {HTMLElement} */ (el);
+    btn.onclick = () => {
+      const m = btn.dataset.stepMode;
+      if (m === 'runs' || m === 'steps') setStepMode(m);
+    };
+  });
 
   // Shared action buttons
   document.querySelectorAll('[data-action]').forEach((el) => {
@@ -232,6 +332,8 @@
         closeLayersPopover();
       } else if (act === 'precacheTiles') {
         App.precacheOfflineTiles(/** @type {HTMLButtonElement} */ (btn));
+      } else if (act === 'toggleStepMode') {
+        setStepMode(state.stepMode === 'runs' ? 'steps' : 'runs');
       } else if (act === 'stepPrev') {
         stepPrev();
       } else if (act === 'stepNext') {

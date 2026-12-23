@@ -243,11 +243,16 @@ interface DayStats {
   vertDrop: number;
 }
 
+type FlowItem =
+  | { kind: 'step'; stepIndex: number }
+  | { kind: 'descent'; descentId: number };
+
 interface ResolvedDay {
   activeSegments: IndexedRoutedSegment[];
   inactiveSegments: RoutedSegment[];
   steps: IndexedRoutedStep[];
   descents: DescentGroup[];
+  flowItems: FlowItem[];
   stats: DayStats;
 }
 
@@ -274,11 +279,13 @@ interface AppState {
   mobileSheetTab: 'options' | 'route';
   stepIndex: number;
   activeDescentId: number;
+  stepMode: 'runs' | 'steps';
   focusedResortPisteId: string | null;
   fullPisteFilter: 'all' | 'green' | 'blue' | 'red' | 'black';
   playTimer: ReturnType<typeof setInterval> | null;
   resolvedSteps: IndexedRoutedStep[];
   resolvedDescents: DescentGroup[];
+  resolvedFlow: FlowItem[];
   gpsWatchId: number | null;
   gpsCenteredOnce: boolean;
   lastGpsLatLng: L.LatLng | null;

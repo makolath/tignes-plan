@@ -46,11 +46,13 @@
     mobileSheetTab: 'options',
     stepIndex: -1,
     activeDescentId: -1,
+    stepMode: 'runs',
     focusedResortPisteId: null,
     fullPisteFilter: 'all',
     playTimer: null,
     resolvedSteps: [],
     resolvedDescents: [],
+    resolvedFlow: [],
     gpsWatchId: null,
     gpsCenteredOnce: false,
     lastGpsLatLng: null,
@@ -79,6 +81,7 @@
         if (typeof saved.showScenic === 'boolean') state.showScenic = saved.showScenic;
         if (typeof saved.showLeftPanel === 'boolean') state.showLeftPanel = saved.showLeftPanel;
         if (typeof saved.showRightPanel === 'boolean') state.showRightPanel = saved.showRightPanel;
+        if (saved.stepMode === 'runs' || saved.stepMode === 'steps') state.stepMode = saved.stepMode;
         if (saved.toggles && typeof saved.toggles === 'object') {
           Object.keys(DEFAULT_TOGGLES).forEach((k) => {
             if (!(k in saved.toggles)) return;
@@ -162,6 +165,7 @@
           showScenic: state.showScenic,
           showLeftPanel: state.showLeftPanel,
           showRightPanel: state.showRightPanel,
+          stepMode: state.stepMode,
           toggles: state.toggles,
           foodChoices: state.foodChoices,
         })
@@ -328,6 +332,7 @@
         inactiveSegments: [],
         steps: [],
         descents: [],
+        flowItems: [],
         stats: { lifts: 0, totalPistes: 0, counts: { green: 0, blue: 0, red: 0, black: 0 }, skiKm: '0.0', vertDrop: 0 },
       };
     }
@@ -394,12 +399,15 @@
       }
     });
 
-    // Group consecutive piste steps between lifts/shuttles into DescentGroups
+    // Group consecutive piste steps between lifts/shuttles into DescentGroups & alternating FlowItems
     /** @type {DescentGroup[]} */
     const descents = [];
+    /** @type {FlowItem[]} */
+    const flowItems = [];
     let i = 0;
     while (i < steps.length) {
       if (steps[i].kind !== 'piste') {
+        flowItems.push({ kind: 'step', stepIndex: steps[i].index });
         i++;
         continue;
       }
@@ -438,6 +446,7 @@
         elev_end: dSteps[dSteps.length - 1].elev_end,
         difficulties: diffs,
       });
+      flowItems.push({ kind: 'descent', descentId: id });
     }
 
     const totalPistes = counts.green + counts.blue + counts.red + counts.black;
@@ -446,6 +455,7 @@
       inactiveSegments,
       steps,
       descents,
+      flowItems,
       stats: {
         lifts,
         totalPistes,

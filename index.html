@@ -99,9 +99,10 @@
             <button class="sheet-tab-btn" id="btnSheetRoute" data-sheet-tab="route">Route List</button>
           </div>
           <div class="sheet-step-mini" id="mobileStepMini">
-            <button data-action="stepPrev" aria-label="Previous step">◀</button>
+            <button class="mode-mini-btn" data-action="toggleStepMode" id="mobileStepModeBtn" title="Switch between full Runs and sub-Steps" aria-label="Toggle Runs or Steps mode">Runs</button>
+            <button data-action="stepPrev" aria-label="Previous">◀</button>
             <button class="primary" data-action="stepPlay" aria-label="Play route">▶</button>
-            <button data-action="stepNext" aria-label="Next step">▶|</button>
+            <button data-action="stepNext" aria-label="Next">▶|</button>
           </div>
         </div>
       </div>
@@ -147,10 +148,14 @@
 
     <div class="desktop-bottom">
       <div class="playback-bar" id="playbackBar">
+        <div class="mode-toggle" role="group" aria-label="Playback granularity">
+          <button type="button" class="mode-btn active" data-step-mode="runs" title="Step lift by lift and full descent">Runs</button>
+          <button type="button" class="mode-btn" data-step-mode="steps" title="Step piste sub-section by sub-section">Steps</button>
+        </div>
         <button class="pb-btn" data-action="stepPrev">◀ Prev</button>
-        <button class="pb-btn primary" data-action="stepPlay" id="desktopPlayBtn">▶ Step</button>
+        <button class="pb-btn primary" data-action="stepPlay" id="desktopPlayBtn">▶ Play</button>
         <button class="pb-btn" data-action="stepNext">Next ▶</button>
-        <span class="pb-status" id="pbStatus">Click any step or press Step</span>
+        <span class="pb-status" id="pbStatus">Click any run or press Play</span>
       </div>
       <div class="toolbar-card">
         <button class="tool-btn" data-action="toggleGps" id="desktopGpsBtn" title="Show live GPS position on the mountain">📍 GPS</button>

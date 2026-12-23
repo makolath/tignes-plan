@@ -135,6 +135,7 @@ for (const day of PLAN.days) {
     const res = App.resolveDay(day);
     if (!res.steps.length) throw new Error(`Empty route on ${day.id} for ${App.getComboKey(day)}`);
     if (!res.descents || !res.descents.length) throw new Error(`No descent groups on ${day.id}`);
+    if (!res.flowItems || !res.flowItems.length) throw new Error(`No flowItems on ${day.id}`);
     for (const dsc of res.descents) {
       if (!dsc.steps.length || dsc.length_m <= 0) throw new Error(`Invalid descent group on ${day.id}`);
     }

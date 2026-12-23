@@ -557,6 +557,7 @@
     if (state.activeView === 'full') {
       state.resolvedSteps = [];
       state.resolvedDescents = [];
+      state.resolvedFlow = [];
       const resortPistes = App.getFullResortPistes();
       const pisteById = new Map(resortPistes.map((p) => [p.id, p]));
 
@@ -680,6 +681,7 @@
     if (state.activeView === 'all') {
       state.resolvedSteps = [];
       state.resolvedDescents = [];
+      state.resolvedFlow = [];
       /** @type {IndexedRoutedStep[]} */
       const allSteps = [];
       PLAN.days.forEach((day) => {
@@ -725,6 +727,7 @@
     const resolved = App.resolveDay(day);
     state.resolvedSteps = resolved.steps;
     state.resolvedDescents = resolved.descents;
+    state.resolvedFlow = resolved.flowItems;
 
     // 1. Inactive alternative ghosts
     if (state.showGhosts) {
@@ -886,18 +889,74 @@
         ? '#0d9488'
         : (App.TYPE_COLOR[st.type] || '#2563eb');
 
+    // Layer A: Full descent context underlay in soft sky-blue when focusing a piste sub-section
+    if (st.kind === 'piste' && st.descentId >= 0) {
+      const descent = App.state.resolvedDescents[st.descentId];
+      if (descent && descent.steps.length > 1) {
+        descent.steps.forEach((dst) => {
+          if (!dst.coords || dst.coords.length < 2) return;
+          L.polyline(dst.coords, {
+            color: '#38bdf8',
+            weight: 12,
+            opacity: 0.46,
+            lineCap: 'round',
+            lineJoin: 'round',
+            interactive: false,
+          }).addTo(highlightLayer);
+        });
+        descent.steps.forEach((dst) => {
+          if (!dst.coords || dst.coords.length < 2 || dst.index === st.index) return;
+          const dColor = App.TYPE_COLOR[dst.type] || '#2563eb';
+          L.polyline(dst.coords, {
+            color: dColor,
+            weight: 4.2,
+            opacity: 0.85,
+            lineCap: 'round',
+            lineJoin: 'round',
+            interactive: false,
+          }).addTo(highlightLayer);
+        });
+        const dFirst = descent.steps[0];
+        const dLast = descent.steps[descent.steps.length - 1];
+        if (dFirst && dFirst.junction_start && dFirst.index !== st.index) {
+          L.circleMarker(dFirst.junction_start, {
+            radius: 5.5,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: '#0284c7',
+            fillOpacity: 0.95,
+            interactive: false,
+          }).addTo(highlightLayer);
+        }
+        if (dLast && dLast.junction_end && dLast.index !== st.index) {
+          L.circleMarker(dLast.junction_end, {
+            radius: 5.5,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: '#0284c7',
+            fillOpacity: 0.95,
+            interactive: false,
+          }).addTo(highlightLayer);
+        }
+      }
+    }
+
+    // Layer B: Bright yellow spotlight on the specific active sub-section or lift
     L.polyline(st.coords, {
       color: '#facc15',
-      weight: 13,
-      opacity: 0.88,
+      weight: 14,
+      opacity: 0.94,
       lineCap: 'round',
+      lineJoin: 'round',
       interactive: false,
     }).addTo(highlightLayer);
     L.polyline(st.coords, {
       color,
-      weight: isLift ? 3.5 : 5,
+      weight: isLift ? 3.5 : 5.5,
       dashArray: isLift ? '8 6' : null,
       opacity: 1,
+      lineCap: 'round',
+      lineJoin: 'round',
       interactive: false,
     }).addTo(highlightLayer);
 
@@ -1205,6 +1264,7 @@
     const state = App.state;
     document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
     document.querySelectorAll('.descent-block.active-descent').forEach((el) => el.classList.remove('active-descent'));
+    document.querySelectorAll('.descent-block.has-active-step').forEach((el) => el.classList.remove('has-active-step'));
 
     if (state.activeView === 'full') {
       if (state.focusedResortPisteId) {
@@ -1242,6 +1302,11 @@
     }
     const st = state.resolvedSteps[state.stepIndex];
     App.highlightStepOnMap(st, panTo);
+    if (st.kind === 'piste' && st.descentId >= 0) {
+      document.querySelectorAll(`.descent-block[data-descent-id="${st.descentId}"]`).forEach((el) => {
+        el.classList.add('has-active-step');
+      });
+    }
     document.querySelectorAll(`.step-item[data-step-idx="${state.stepIndex}"]`).forEach((el) => {
       el.classList.add('active-step');
       if (scrollIntoList) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

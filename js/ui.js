@@ -43,6 +43,18 @@
     const deskPlay = document.getElementById('desktopPlayBtn');
     const mobileMini = document.getElementById('mobileStepMini');
     const mobilePlay = mobileMini ? mobileMini.querySelector('[data-action="stepPlay"]') : null;
+    const mobileModeBtn = document.getElementById('mobileStepModeBtn');
+
+    document.querySelectorAll('[data-step-mode]').forEach((el) => {
+      const b = /** @type {HTMLElement} */ (el);
+      const isAct = b.dataset.stepMode === state.stepMode;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', String(isAct));
+    });
+    if (mobileModeBtn) {
+      mobileModeBtn.textContent = state.stepMode === 'runs' ? 'Runs' : 'Steps';
+      mobileModeBtn.classList.toggle('is-steps', state.stepMode === 'steps');
+    }
 
     if (state.activeView === 'all' || state.activeView === 'full') {
       if (bar) bar.style.display = 'none';
@@ -51,18 +63,32 @@
     }
     if (bar) bar.style.display = 'flex';
     if (mobileMini) mobileMini.classList.remove('hidden');
-    if (deskPlay) deskPlay.textContent = state.playTimer ? '⏸ Pause' : '▶ Step';
+    if (deskPlay) deskPlay.textContent = state.playTimer ? '⏸ Pause' : '▶ Play';
     if (mobilePlay) mobilePlay.textContent = state.playTimer ? '⏸' : '▶';
 
     if (status) {
       if (state.activeDescentId >= 0 && state.activeDescentId < state.resolvedDescents.length) {
         const d = state.resolvedDescents[state.activeDescentId];
-        status.textContent = `⛷ ${d.fromLabel} → ${d.toLabel} (${d.steps.length} pistes)`;
+        const fi = state.resolvedFlow.findIndex(
+          (f) => f.kind === 'descent' && f.descentId === state.activeDescentId
+        );
+        const prefix = fi >= 0 ? `${fi + 1}/${state.resolvedFlow.length} · ` : '';
+        status.textContent = `${prefix}⛷ ${d.fromLabel} → ${d.toLabel}`;
       } else if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
         const st = state.resolvedSteps[state.stepIndex];
-        status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
+        if (state.stepMode === 'runs' && st.kind !== 'piste') {
+          const fi = state.resolvedFlow.findIndex(
+            (f) => f.kind === 'step' && f.stepIndex === state.stepIndex
+          );
+          const prefix = fi >= 0 ? `${fi + 1}/${state.resolvedFlow.length} · ` : '';
+          status.textContent = `${prefix}🚠 ${st.name}`;
+        } else {
+          status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
+        }
+      } else if (state.stepMode === 'runs') {
+        status.textContent = `${state.resolvedFlow.length} runs/lifts · Click route or Play`;
       } else {
-        status.textContent = `${state.resolvedSteps.length} steps · Click route or Step`;
+        status.textContent = `${state.resolvedSteps.length} steps · Click route or Play`;
       }
     }
   };
