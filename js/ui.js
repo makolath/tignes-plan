@@ -9,11 +9,18 @@
       const b = /** @type {HTMLElement} */ (el);
       b.classList.toggle('active', b.dataset.basemap === state.basemap);
     });
-    document.querySelectorAll('[data-action="toggleBg"]').forEach((b) => {
-      b.classList.toggle('active', state.showBg);
+    const isFull = state.activeView === 'full';
+    const isAll = state.activeView === 'all';
+    document.querySelectorAll('[data-action="toggleBg"]').forEach((el) => {
+      const b = /** @type {HTMLButtonElement} */ (el);
+      b.classList.toggle('active', !isFull && state.showBg);
+      b.disabled = isFull;
     });
-    document.querySelectorAll('[data-action="toggleGhosts"]').forEach((b) => {
-      b.classList.toggle('active', state.showGhosts);
+    document.querySelectorAll('[data-action="toggleGhosts"]').forEach((el) => {
+      const b = /** @type {HTMLButtonElement} */ (el);
+      const disabled = isFull || isAll;
+      b.classList.toggle('active', !disabled && state.showGhosts);
+      b.disabled = disabled;
     });
     document.querySelectorAll('[data-action="toggleScenic"]').forEach((b) => {
       b.classList.toggle('active', state.showScenic);
@@ -105,13 +112,19 @@
     if (root) root.dataset.sheet = mode;
     const optBtn = document.getElementById('btnSheetOptions');
     const routeBtn = document.getElementById('btnSheetRoute');
+    const optLabel =
+      state.activeView === 'full' ? 'Resort Info' : state.activeView === 'all' ? 'Overview' : 'Options';
+    const routeLabel =
+      state.activeView === 'full' ? 'All Pistes' : state.activeView === 'all' ? '6 Days' : 'Route List';
     if (optBtn) {
       const isActive = state.mobileSheetTab === 'options';
+      optBtn.textContent = optLabel;
       optBtn.classList.toggle('active', isActive);
       optBtn.setAttribute('aria-pressed', String(isActive));
     }
     if (routeBtn) {
       const isActive = state.mobileSheetTab === 'route';
+      routeBtn.textContent = routeLabel;
       routeBtn.classList.toggle('active', isActive);
       routeBtn.setAttribute('aria-pressed', String(isActive));
     }
@@ -953,6 +966,8 @@
     if (prevView === 'full' || viewId === 'full') {
       App.buildBackgroundLayer();
     }
+    App.syncToolbarStates();
+    App.setMobileSheet(App.state.mobileSheet);
     App.renderTabs();
     App.renderPanels();
     App.renderMap(true);

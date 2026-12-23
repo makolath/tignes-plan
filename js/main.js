@@ -328,6 +328,8 @@
       if (prevView === 'full' || state.activeView === 'full') {
         App.buildBackgroundLayer();
       }
+      App.syncToolbarStates();
+      App.setMobileSheet(state.mobileSheet);
       App.renderTabs();
       App.renderPanels();
       App.renderMap(true);
