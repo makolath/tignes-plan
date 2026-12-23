@@ -338,6 +338,7 @@ interface TignesAppNamespace {
   applyHashState(): boolean;
   persistState(): void;
   getComboKey(day: DayPlan): string;
+  getToggleStartStep(day: DayPlan, toggle: ToggleDef): { stepIndex: number; appendsAtEnd: boolean } | null;
   getSelectedFoodStop(day: DayPlan): FoodStop | null;
   selectFoodStop(dayId: string, stopId: string, focusOnMap?: boolean): void;
   getFullResortPistes(): ResortPiste[];

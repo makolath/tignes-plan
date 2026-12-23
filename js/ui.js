@@ -386,12 +386,20 @@
 
       const badgeClass = `tag-${t.category || 'variant'}`;
       const badgeText = t.category || 'option';
+      const impact = App.getToggleStartStep(day, t);
+      const stepPillHtml = impact
+        ? `<button type="button" class="toggle-step-pill" data-jump-toggle-step="${impact.stepIndex}" title="${
+            impact.appendsAtEnd
+              ? `Adds steps after Step #${impact.stepIndex + 1} — click to view on map`
+              : `First affected step: #${impact.stepIndex + 1} — click to view on map`
+          }">${impact.appendsAtEnd ? `After #${impact.stepIndex + 1}` : `#${impact.stepIndex + 1}`}</button>`
+        : '';
 
       if (t.kind === 'boolean') {
         card.innerHTML = `
           <label class="toggle-row">
             <div>
-              <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${esc(t.label)}</div>
+              <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span>${stepPillHtml} ${esc(t.label)}</div>
               <div class="toggle-desc">${esc(t.description)}</div>
             </div>
             <span class="switch">
@@ -415,7 +423,7 @@
         }
       } else {
         card.innerHTML = `
-          <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span> ${esc(t.label)}</div>
+          <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span>${stepPillHtml} ${esc(t.label)}</div>
           <div class="toggle-desc">${esc(t.description)}</div>
           <div class="choice-list"></div>
         `;
@@ -439,6 +447,18 @@
             });
           }
           if (list) list.appendChild(lbl);
+        });
+      }
+      const stepPillBtn = /** @type {HTMLButtonElement | null} */ (card.querySelector('[data-jump-toggle-step]'));
+      if (stepPillBtn) {
+        stepPillBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = parseInt(stepPillBtn.dataset.jumpToggleStep || '', 10);
+          if (!Number.isNaN(idx)) {
+            if (App.isMobile()) App.setMobileSheet('peek');
+            App.focusStep(idx, true, undefined, true);
+          }
         });
       }
       container.appendChild(card);

@@ -124,6 +124,12 @@ for (const day of PLAN.days) {
       throw new Error(`FoodStop coord out of resort bounds on ${day.id}: ${fs.name} (${fs.coord})`);
     }
   }
+  for (const t of day.toggles) {
+    const impact = App.getToggleStartStep(day, t);
+    if (!impact || impact.stepIndex < 0) {
+      throw new Error(`Missing toggle start step on ${day.id}: ${t.id}`);
+    }
+  }
   for (const [comboKey, segIds] of Object.entries(day.routedCombos || {})) {
     for (const sid of segIds) {
       if (!PLAN.routedSegments[sid]) throw new Error(`Dangling segment ref ${sid} on ${day.id} (${comboKey})`);

@@ -320,6 +320,62 @@
   };
 
   /**
+   * Compute the earliest step index in the day's current route that changes when
+   * `toggle` is switched to an alternative value.
+   * @param {DayPlan} day
+   * @param {ToggleDef} toggle
+   */
+  App.getToggleStartStep = function (day, toggle) {
+    if (!PLAN || !day || !day.routedCombos) return null;
+
+    /** @param {Record<string, boolean | string>} overrides */
+    const stepsFor = (overrides) => {
+      const key = day.toggles
+        .map((t) => `${t.id}=${String(t.id in overrides ? overrides[t.id] : App.state.toggles[t.id])}`)
+        .join('|');
+      const segIds = day.routedCombos[key] || [];
+      /** @type {RoutedStep[]} */
+      const out = [];
+      segIds.forEach((sid) => {
+        const seg = PLAN.routedSegments[sid];
+        if (seg) seg.steps.forEach((s) => out.push(s));
+      });
+      return out;
+    };
+
+    const curVal = App.state.toggles[toggle.id];
+    const curSteps = stepsFor({});
+    /** @type {(boolean | string)[]} */
+    const altVals =
+      toggle.kind === 'boolean'
+        ? [!curVal]
+        : (toggle.options || []).map((o) => o.value).filter((v) => v !== curVal);
+
+    /** @type {number | null} */
+    let earliest = null;
+    altVals.forEach((av) => {
+      const altSteps = stepsFor({ [toggle.id]: av });
+      const limit = Math.min(curSteps.length, altSteps.length);
+      let diffIdx = limit;
+      for (let i = 0; i < limit; i++) {
+        const a = curSteps[i];
+        const b = altSteps[i];
+        if (a.name !== b.name || a.kind !== b.kind || a.length_m !== b.length_m) {
+          diffIdx = i;
+          break;
+        }
+      }
+      if (earliest === null || diffIdx < earliest) earliest = diffIdx;
+    });
+
+    if (earliest === null) return null;
+    if (earliest >= curSteps.length) {
+      return { stepIndex: Math.max(0, curSteps.length - 1), appendsAtEnd: true };
+    }
+    return { stepIndex: earliest, appendsAtEnd: false };
+  };
+
+  /**
    * Resolve active & inactive segments for a day, with safe fallback to default toggles
    * if a stored combination key is ever missing after future plan edits.
    * @param {DayPlan} day
