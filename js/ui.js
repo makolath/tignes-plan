@@ -479,16 +479,16 @@
 
       if (t.kind === 'boolean') {
         card.innerHTML = `
-          <label class="toggle-row">
-            <div>
+          <div class="toggle-row">
+            <div class="toggle-info">
               <div class="toggle-label"><span class="tag-badge ${badgeClass}">${badgeText}</span>${stepPillHtml} ${esc(t.label)}</div>
               <div class="toggle-desc">${esc(t.description)}</div>
             </div>
-            <span class="switch">
+            <label class="switch">
               <input type="checkbox" ${state.toggles[t.id] ? 'checked' : ''} />
               <span class="slider"></span>
-            </span>
-          </label>
+            </label>
+          </div>
         `;
         const checkbox = /** @type {HTMLInputElement | null} */ (card.querySelector('input'));
         if (checkbox) {
@@ -502,6 +502,15 @@
             App.renderPanels();
             App.renderMap(false);
           });
+          const infoEl = card.querySelector('.toggle-info');
+          if (infoEl) {
+            infoEl.addEventListener('click', (e) => {
+              const target = /** @type {HTMLElement | null} */ (e.target);
+              if (target && target.closest('button')) return;
+              checkbox.checked = !checkbox.checked;
+              checkbox.dispatchEvent(new Event('change'));
+            });
+          }
         }
       } else {
         card.innerHTML = `
