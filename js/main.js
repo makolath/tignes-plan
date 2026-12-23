@@ -140,6 +140,7 @@
   function stepPrev() {
     App.stopPlay();
     if (!state.resolvedSteps.length) return;
+    state.activeDescentId = -1;
     state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
     App.highlightCurrentStep(true);
     App.updatePlaybackUI();
@@ -148,6 +149,7 @@
   function stepNext() {
     App.stopPlay();
     if (!state.resolvedSteps.length) return;
+    state.activeDescentId = -1;
     state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
     App.highlightCurrentStep(true);
     App.updatePlaybackUI();
@@ -159,6 +161,7 @@
       return;
     }
     if (!state.resolvedSteps.length) return;
+    state.activeDescentId = -1;
     if (App.isMobile()) App.setMobileSheet('peek');
     if (state.stepIndex >= state.resolvedSteps.length - 1) {
       state.stepIndex = -1;
@@ -232,9 +235,10 @@
         active.blur();
         return;
       }
-      if (state.stepIndex >= 0) {
+      if (state.stepIndex >= 0 || state.activeDescentId >= 0) {
         App.stopPlay();
         state.stepIndex = -1;
+        state.activeDescentId = -1;
         App.highlightCurrentStep(false);
         App.updatePlaybackUI();
       }
@@ -298,6 +302,7 @@
     if (App.applyHashState()) {
       App.stopPlay();
       state.stepIndex = -1;
+      state.activeDescentId = -1;
       App.renderTabs();
       App.renderPanels();
       App.renderMap(true);

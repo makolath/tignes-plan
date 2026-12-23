@@ -104,11 +104,12 @@
     App.map = map;
     App.gpsLayer = gpsLayer;
 
-    // Tapping empty map space clears focused step back to full-day summary stats
+    // Tapping empty map space clears focused step or descent back to full-day summary stats
     map.on('click', () => {
-      if (App.state.stepIndex >= 0) {
+      if (App.state.stepIndex >= 0 || App.state.activeDescentId >= 0) {
         App.stopPlay();
         App.state.stepIndex = -1;
+        App.state.activeDescentId = -1;
         App.highlightCurrentStep(false);
         App.updatePlaybackUI();
       }
@@ -514,6 +515,8 @@
     stepLayerIndex.clear();
 
     if (state.activeView === 'all') {
+      state.resolvedSteps = [];
+      state.resolvedDescents = [];
       /** @type {IndexedRoutedStep[]} */
       const allSteps = [];
       PLAN.days.forEach((day) => {
@@ -558,6 +561,7 @@
     if (!day) return;
     const resolved = App.resolveDay(day);
     state.resolvedSteps = resolved.steps;
+    state.resolvedDescents = resolved.descents;
 
     // 1. Inactive alternative ghosts
     if (state.showGhosts) {
@@ -703,6 +707,7 @@
     }
 
     if (state.stepIndex >= resolved.steps.length) state.stepIndex = -1;
+    if (state.activeDescentId >= resolved.descents.length) state.activeDescentId = -1;
     App.renderFoodMarkers();
     App.renderScenicMarkers();
     App.highlightCurrentStep(false);
@@ -763,6 +768,7 @@
     const state = App.state;
     if (idx < 0 || idx >= state.resolvedSteps.length) return;
     App.stopPlay();
+    state.activeDescentId = -1;
     state.stepIndex = idx;
     App.highlightCurrentStep(panTo);
     App.updatePlaybackUI();
@@ -775,6 +781,91 @@
         layer.openPopup();
       }
     }
+  };
+
+  App.highlightDescentOnMap = function (descent, panTo = false) {
+    highlightLayer.clearLayers();
+    if (!descent || !descent.steps.length) return;
+
+    /** @type {L.LatLngTuple[]} */
+    const allPts = [];
+
+    // Outer yellow glow across every piste in the descent
+    descent.steps.forEach((st) => {
+      if (!st.coords || st.coords.length < 2) return;
+      st.coords.forEach((pt) => allPts.push(pt));
+      L.polyline(st.coords, {
+        color: '#facc15',
+        weight: 13.5,
+        opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(highlightLayer);
+    });
+
+    // Inner true difficulty color lines so transitions stay legible
+    descent.steps.forEach((st, idx) => {
+      if (!st.coords || st.coords.length < 2) return;
+      const color = App.TYPE_COLOR[st.type] || '#2563eb';
+      L.polyline(st.coords, {
+        color,
+        weight: 5,
+        opacity: 1,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false,
+      }).addTo(highlightLayer);
+
+      if (idx > 0 && st.junction_start) {
+        L.circleMarker(st.junction_start, {
+          radius: 4.5,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 1,
+          interactive: false,
+        }).addTo(highlightLayer);
+      }
+    });
+
+    const first = descent.steps[0];
+    const last = descent.steps[descent.steps.length - 1];
+    if (first && first.junction_start) {
+      L.circleMarker(first.junction_start, {
+        radius: 6.5,
+        color: '#ffffff',
+        weight: 2.5,
+        fillColor: '#16a34a',
+        fillOpacity: 1,
+        interactive: false,
+      }).addTo(highlightLayer);
+    }
+    if (last && last.junction_end) {
+      L.circleMarker(last.junction_end, {
+        radius: 7,
+        color: '#ffffff',
+        weight: 2.5,
+        fillColor: '#f59e0b',
+        fillOpacity: 1,
+        interactive: false,
+      }).addTo(highlightLayer);
+    }
+
+    if (panTo && allPts.length) {
+      map.fitBounds(L.latLngBounds(allPts), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+    }
+  };
+
+  App.focusDescent = function (descentId, panTo = true) {
+    const state = App.state;
+    if (descentId < 0 || descentId >= state.resolvedDescents.length) return;
+    App.stopPlay();
+    state.stepIndex = -1;
+    state.activeDescentId = descentId;
+    if (map && map.closePopup) map.closePopup();
+    App.highlightCurrentStep(panTo);
+    App.updatePlaybackUI();
   };
 
   App.focusSearchFeature = function (feature) {
@@ -828,6 +919,7 @@
 
     // Otherwise highlight the feature geometry on the map and show a rich popup with Day jump buttons
     state.stepIndex = -1;
+    state.activeDescentId = -1;
     App.highlightCurrentStep(false);
     App.updatePlaybackUI();
 
@@ -877,6 +969,19 @@
   App.highlightCurrentStep = function (panTo = true) {
     const state = App.state;
     document.querySelectorAll('.step-item.active-step').forEach((el) => el.classList.remove('active-step'));
+    document.querySelectorAll('.descent-block.active-descent').forEach((el) => el.classList.remove('active-descent'));
+
+    if (state.activeDescentId >= 0 && state.activeDescentId < state.resolvedDescents.length) {
+      const descent = state.resolvedDescents[state.activeDescentId];
+      App.highlightDescentOnMap(descent, panTo);
+      document.querySelectorAll(`.descent-block[data-descent-id="${state.activeDescentId}"]`).forEach((el) => {
+        el.classList.add('active-descent');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      App.updateStatsPill();
+      return;
+    }
+
     if (state.stepIndex < 0 || state.stepIndex >= state.resolvedSteps.length) {
       highlightLayer.clearLayers();
       App.updateStatsPill();

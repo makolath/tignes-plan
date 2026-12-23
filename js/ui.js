@@ -48,7 +48,10 @@
     if (mobilePlay) mobilePlay.textContent = state.playTimer ? '⏸' : '▶';
 
     if (status) {
-      if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
+      if (state.activeDescentId >= 0 && state.activeDescentId < state.resolvedDescents.length) {
+        const d = state.resolvedDescents[state.activeDescentId];
+        status.textContent = `⛷ ${d.fromLabel} → ${d.toLabel} (${d.steps.length} pistes)`;
+      } else if (state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
         const st = state.resolvedSteps[state.stepIndex];
         status.textContent = `#${state.stepIndex + 1}/${state.resolvedSteps.length}: ${st.name}`;
       } else {
@@ -259,6 +262,7 @@
           state.foodChoices[day.id] = App.DEFAULT_FOOD_CHOICES[day.id];
         }
         state.stepIndex = -1;
+        state.activeDescentId = -1;
         App.stopPlay();
         App.persistState();
         App.renderPanels();
@@ -295,6 +299,7 @@
             const input = /** @type {HTMLInputElement} */ (e.target);
             state.toggles[t.id] = input.checked;
             state.stepIndex = -1;
+            state.activeDescentId = -1;
             App.stopPlay();
             App.persistState();
             App.renderPanels();
@@ -319,6 +324,7 @@
             radio.addEventListener('change', () => {
               state.toggles[t.id] = opt.value;
               state.stepIndex = -1;
+              state.activeDescentId = -1;
               App.stopPlay();
               App.persistState();
               App.renderPanels();
@@ -475,57 +481,121 @@
     if (!day) return;
     const resolved = App.resolveDay(day);
 
+    /** @param {IndexedRoutedStep} st */
+    function buildStepRow(st) {
+      const row = document.createElement('div');
+      row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
+      row.dataset.stepIdx = String(st.index);
+      const ytUrl = st.videoUrl || '';
+      const ytBadge = ytUrl
+        ? `<a class="yt-btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${App.formatYtTime(ytUrl)}: ${esc(st.videoTitle || st.name)}">▶</a>`
+        : '';
+      const partialBadge = st.is_partial
+        ? `<span class="mini-pill mini-partial" title="Riding ${st.pct_ridden}% of full piste">${st.pct_ridden}%</span>`
+        : '';
+      const badgeTypeClass = st.kind === 'lift_download' ? 'lift_download' : st.type;
+      const badgeTypeLabel = st.kind === 'lift_download' ? 'download' : st.type;
+
+      row.innerHTML = `
+        <span class="step-num">${st.index + 1}</span>
+        <div class="step-main">
+          <div class="step-top-row">
+            <span class="step-name">${esc(st.name)}</span>
+            ${partialBadge}
+            ${ytBadge}
+            <span class="step-type type-${esc(badgeTypeClass)}">${esc(badgeTypeLabel)}</span>
+          </div>
+          <div class="step-meta">${buildStepMetaHtml(st)}</div>
+        </div>
+      `;
+      const ytEl = row.querySelector('.yt-btn');
+      if (ytEl) ytEl.addEventListener('click', (e) => e.stopPropagation());
+      row.onmouseenter = () => {
+        if (!App.isMobile()) App.highlightStepOnMap(st, false);
+      };
+      row.onmouseleave = () => {
+        if (!App.isMobile()) App.highlightCurrentStep(false);
+      };
+      row.onclick = () => {
+        if (App.isMobile()) App.setMobileSheet('peek');
+        App.focusStep(st.index, true);
+      };
+      return row;
+    }
+
     resolved.activeSegments.forEach((seg) => {
       const grp = document.createElement('div');
       grp.className = 'seg-group';
       const tagHtml = seg.tag !== 'core' ? `<span class="tag-badge tag-${seg.tag}">${seg.tag}</span>` : '';
       grp.innerHTML = `<div class="seg-header"><span>${esc(seg.label)}</span>${tagHtml}</div>`;
 
-      seg.steps.forEach((st) => {
-        const row = document.createElement('div');
-        row.className = `step-item ${state.stepIndex === st.index ? 'active-step' : ''}`;
-        row.dataset.stepIdx = String(st.index);
-        const ytUrl = st.videoUrl || '';
-        const ytBadge = ytUrl
-          ? `<a class="yt-btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" title="Watch on YouTube${App.formatYtTime(ytUrl)}: ${esc(st.videoTitle || st.name)}">▶</a>`
-          : '';
-        const partialBadge = st.is_partial
-          ? `<span class="mini-pill mini-partial" title="Riding ${st.pct_ridden}% of full piste">${st.pct_ridden}%</span>`
-          : '';
-        const badgeTypeClass = st.kind === 'lift_download' ? 'lift_download' : st.type;
-        const badgeTypeLabel = st.kind === 'lift_download' ? 'download' : st.type;
+      let idx = 0;
+      while (idx < seg.steps.length) {
+        const st = seg.steps[idx];
+        if (st.kind !== 'piste' || st.descentId < 0) {
+          grp.appendChild(buildStepRow(st));
+          idx++;
+          continue;
+        }
 
-        row.innerHTML = `
-          <span class="step-num">${st.index + 1}</span>
-          <div class="step-main">
-            <div class="step-top-row">
-              <span class="step-name">${esc(st.name)}</span>
-              ${partialBadge}
-              ${ytBadge}
-              <span class="step-type type-${esc(badgeTypeClass)}">${esc(badgeTypeLabel)}</span>
-            </div>
-            <div class="step-meta">${buildStepMetaHtml(st)}</div>
-          </div>
+        // Collect all consecutive pistes in this segment belonging to the same lift-to-lift descent
+        const dId = st.descentId;
+        /** @type {IndexedRoutedStep[]} */
+        const chunk = [];
+        while (idx < seg.steps.length && seg.steps[idx].kind === 'piste' && seg.steps[idx].descentId === dId) {
+          chunk.push(seg.steps[idx]);
+          idx++;
+        }
+
+        const descent = resolved.descents[dId];
+        if (!descent) {
+          chunk.forEach((c) => grp.appendChild(buildStepRow(c)));
+          continue;
+        }
+
+        const block = document.createElement('div');
+        block.className = `descent-block ${state.activeDescentId === descent.id ? 'active-descent' : ''}`;
+        block.dataset.descentId = String(descent.id);
+
+        const diffDots = descent.difficulties
+          .map((diff) => `<span class="dot" style="background:${App.TYPE_COLOR[diff] || '#2563eb'}" title="${esc(diff)}"></span>`)
+          .join('');
+        const pisteCountLabel = descent.steps.length === 1 ? '1 piste' : `${descent.steps.length} pistes`;
+        const statsLabel = `${App.formatDist(descent.length_m)}${descent.vertDrop > 0 ? ` · ↓${descent.vertDrop}m` : ''}`;
+
+        const bar = document.createElement('button');
+        bar.type = 'button';
+        bar.className = 'descent-bar';
+        bar.title = `Highlight full descent from ${descent.fromLabel} to ${descent.toLabel}`;
+        bar.innerHTML = `
+          <span class="descent-bar-left">
+            <span class="descent-bar-title">⛷ ${esc(descent.fromLabel)} → ${esc(descent.toLabel)}</span>
+            <span class="descent-bar-sub">
+              <span class="descent-dots">${diffDots}</span>
+              <span>${pisteCountLabel}</span>
+            </span>
+          </span>
+          <span class="descent-bar-stats">${esc(statsLabel)}</span>
         `;
-        const ytEl = row.querySelector('.yt-btn');
-        if (ytEl) ytEl.addEventListener('click', (e) => e.stopPropagation());
-        row.onmouseenter = () => {
-          if (!App.isMobile()) App.highlightStepOnMap(st, false);
+        bar.onmouseenter = () => {
+          if (!App.isMobile()) App.highlightDescentOnMap(descent, false);
         };
-        row.onmouseleave = () => {
+        bar.onmouseleave = () => {
           if (!App.isMobile()) App.highlightCurrentStep(false);
         };
-        row.onclick = () => {
-          App.stopPlay();
-          state.stepIndex = st.index;
+        bar.onclick = () => {
           if (App.isMobile()) App.setMobileSheet('peek');
-          App.highlightCurrentStep(true);
-          App.updatePlaybackUI();
-          const layer = App.stepLayerIndex.get(st.index);
-          if (layer) layer.openPopup();
+          App.focusDescent(descent.id, true);
         };
-        grp.appendChild(row);
-      });
+        block.appendChild(bar);
+
+        const subList = document.createElement('div');
+        subList.className = 'descent-steps';
+        chunk.forEach((c) => subList.appendChild(buildStepRow(c)));
+        block.appendChild(subList);
+
+        grp.appendChild(block);
+      }
       container.appendChild(grp);
     });
   }
@@ -563,6 +633,27 @@
 
     const day = App.PLAN.days.find((d) => d.id === state.activeView) || App.PLAN.days[0];
     if (!day) return;
+
+    const focusedDescent =
+      state.activeDescentId >= 0 && state.activeDescentId < state.resolvedDescents.length
+        ? state.resolvedDescents[state.activeDescentId]
+        : null;
+
+    if (focusedDescent) {
+      const distStr = App.formatDist(focusedDescent.length_m);
+      const elevStr = focusedDescent.vertDrop > 0 ? ` · ↓${focusedDescent.vertDrop}m` : '';
+      const pillText = `${distStr}${elevStr}`;
+      if (sheetHeading) sheetHeading.textContent = `⛷ ${focusedDescent.fromLabel} → ${focusedDescent.toLabel}`;
+      if (sheetStats) {
+        sheetStats.textContent = pillText;
+        sheetStats.classList.add('is-focused');
+      }
+      if (rightPill) {
+        rightPill.textContent = pillText;
+        rightPill.classList.add('is-focused');
+      }
+      return;
+    }
 
     const focused =
       state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length
@@ -656,6 +747,7 @@
     App.stopPlay();
     App.state.activeView = viewId;
     App.state.stepIndex = -1;
+    App.state.activeDescentId = -1;
     App.persistState();
     App.renderTabs();
     App.renderPanels();

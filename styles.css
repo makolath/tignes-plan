@@ -438,6 +438,95 @@ body {
   justify-content: space-between;
   gap: 6px;
 }
+
+/* Lift-to-Lift Descent Block inside each Goal */
+.descent-block {
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+.descent-block:last-child {
+  border-bottom: none;
+}
+.descent-bar {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  background: #f8fafc;
+  padding: 6.5px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.descent-bar:hover {
+  background: #eff6ff;
+}
+.descent-block.active-descent > .descent-bar {
+  background: #dbeafe;
+  border-bottom-color: #93c5fd;
+}
+.descent-bar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.descent-bar-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.descent-block.active-descent .descent-bar-title {
+  color: #1d4ed8;
+}
+.descent-bar-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.descent-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.descent-bar-stats {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 5px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.descent-block.active-descent .descent-bar-stats {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+.descent-steps {
+  margin-left: 11px;
+  border-left: 2.5px solid #cbd5e1;
+}
+.descent-block.active-descent > .descent-steps {
+  border-left-color: #2563eb;
+  background: #f8fbff;
+}
+.descent-steps .step-item {
+  padding-left: 8px;
+}
 .step-item {
   display: flex;
   align-items: flex-start;
@@ -1457,7 +1546,8 @@ body {
 
 /* Larger touch targets on mobile */
 .mobile-sheet .choice-opt,
-.mobile-sheet .step-item {
+.mobile-sheet .step-item,
+.mobile-sheet .descent-bar {
   min-height: 44px;
   padding-top: 9px;
   padding-bottom: 9px;

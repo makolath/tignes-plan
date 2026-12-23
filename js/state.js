@@ -45,8 +45,10 @@
     mobileSheet: 'peek',
     mobileSheetTab: 'options',
     stepIndex: -1,
+    activeDescentId: -1,
     playTimer: null,
     resolvedSteps: [],
+    resolvedDescents: [],
     gpsWatchId: null,
     gpsCenteredOnce: false,
     lastGpsLatLng: null,
@@ -221,6 +223,7 @@
         activeSegments: [],
         inactiveSegments: [],
         steps: [],
+        descents: [],
         stats: { lifts: 0, totalPistes: 0, counts: { green: 0, blue: 0, red: 0, black: 0 }, skiKm: '0.0', vertDrop: 0 },
       };
     }
@@ -265,6 +268,7 @@
           index: steps.length,
           segmentLabel: seg.label,
           segmentTag: seg.tag,
+          descentId: -1,
         };
         steps.push(stepObj);
         segSteps.push(stepObj);
@@ -286,11 +290,58 @@
       }
     });
 
+    // Group consecutive piste steps between lifts/shuttles into DescentGroups
+    /** @type {DescentGroup[]} */
+    const descents = [];
+    let i = 0;
+    while (i < steps.length) {
+      if (steps[i].kind !== 'piste') {
+        i++;
+        continue;
+      }
+      const startIdx = i;
+      while (i < steps.length && steps[i].kind === 'piste') i++;
+      const endIdx = i - 1;
+      const dSteps = steps.slice(startIdx, endIdx + 1);
+      const id = descents.length;
+      /** @type {string[]} */
+      const diffs = [];
+      let dLen = 0;
+      let dDrop = 0;
+      dSteps.forEach((st) => {
+        st.descentId = id;
+        dLen += st.length_m || 0;
+        if (st.elev_delta != null && st.elev_delta < 0) dDrop += Math.abs(st.elev_delta);
+        if (st.type && !diffs.includes(st.type)) diffs.push(st.type);
+      });
+      const prevStep = startIdx > 0 ? steps[startIdx - 1] : null;
+      const nextStep = endIdx + 1 < steps.length ? steps[endIdx + 1] : null;
+      const fromLabel = prevStep ? prevStep.name : 'Tignes Le Lac';
+      const toLabel = nextStep
+        ? nextStep.kind === 'shuttle'
+          ? 'Val Claret'
+          : nextStep.name
+        : 'Tignes Le Lac';
+      descents.push({
+        id,
+        fromLabel,
+        toLabel,
+        steps: dSteps,
+        stepIndices: dSteps.map((s) => s.index),
+        length_m: Math.round(dLen),
+        vertDrop: Math.round(dDrop),
+        elev_start: dSteps[0].elev_start,
+        elev_end: dSteps[dSteps.length - 1].elev_end,
+        difficulties: diffs,
+      });
+    }
+
     const totalPistes = counts.green + counts.blue + counts.red + counts.black;
     return {
       activeSegments,
       inactiveSegments,
       steps,
+      descents,
       stats: {
         lifts,
         totalPistes,

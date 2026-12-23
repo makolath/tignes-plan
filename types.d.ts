@@ -67,6 +67,7 @@ declare namespace L {
       }
     ): this;
     setView(center: LatLngExpression, zoom?: number, options?: { animate?: boolean }): this;
+    closePopup(): this;
     getZoom(): number;
     on(event: string, fn: (e?: unknown) => void): this;
   }
@@ -129,6 +130,20 @@ interface IndexedRoutedStep extends RoutedStep {
   index: number;
   segmentLabel: string;
   segmentTag: string;
+  descentId: number;
+}
+
+interface DescentGroup {
+  id: number;
+  fromLabel: string;
+  toLabel: string;
+  steps: IndexedRoutedStep[];
+  stepIndices: number[];
+  length_m: number;
+  vertDrop: number;
+  elev_start: number | null;
+  elev_end: number | null;
+  difficulties: string[];
 }
 
 interface RoutedSegment {
@@ -232,6 +247,7 @@ interface ResolvedDay {
   activeSegments: IndexedRoutedSegment[];
   inactiveSegments: RoutedSegment[];
   steps: IndexedRoutedStep[];
+  descents: DescentGroup[];
   stats: DayStats;
 }
 
@@ -248,8 +264,10 @@ interface AppState {
   mobileSheet: 'peek' | 'half' | 'full';
   mobileSheetTab: 'options' | 'route';
   stepIndex: number;
+  activeDescentId: number;
   playTimer: ReturnType<typeof setInterval> | null;
   resolvedSteps: IndexedRoutedStep[];
+  resolvedDescents: DescentGroup[];
   gpsWatchId: number | null;
   gpsCenteredOnce: boolean;
   lastGpsLatLng: L.LatLng | null;
@@ -323,8 +341,10 @@ interface TignesAppNamespace {
   focusScenicSpot(spotId: string, panTo?: boolean): void;
   renderMap(fit?: boolean): void;
   focusStep(idx: number, panTo?: boolean, openPopupAt?: L.LatLngExpression | false): void;
+  focusDescent(descentId: number, panTo?: boolean): void;
   focusSearchFeature(feature: SearchFeature): void;
   highlightStepOnMap(st: IndexedRoutedStep | undefined, panTo?: boolean): void;
+  highlightDescentOnMap(descent: DescentGroup | undefined, panTo?: boolean): void;
   highlightCurrentStep(panTo?: boolean): void;
 
   stopGps(silent?: boolean): void;

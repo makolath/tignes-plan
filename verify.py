@@ -134,6 +134,10 @@ for (const day of PLAN.days) {
     keys.forEach((k, i) => { App.state.toggles[k] = combo[i]; });
     const res = App.resolveDay(day);
     if (!res.steps.length) throw new Error(`Empty route on ${day.id} for ${App.getComboKey(day)}`);
+    if (!res.descents || !res.descents.length) throw new Error(`No descent groups on ${day.id}`);
+    for (const dsc of res.descents) {
+      if (!dsc.steps.length || dsc.length_m <= 0) throw new Error(`Invalid descent group on ${day.id}`);
+    }
     for (const st of res.steps) {
       totalSteps++;
       if (!st.coords || st.coords.length < 2) throw new Error(`Missing coords on ${day.id}: ${st.name}`);
