@@ -6,25 +6,36 @@
   /** @type {SearchFeature[]} */
   let searchIndex = [];
 
-  /** @param {string} s */
-  function normalizeQuery(s) {
-    return String(s || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/œ/gi, 'oe')
-      .toLowerCase()
-      .trim();
-  }
-
   function buildSearchIndex() {
     if (!App.PLAN || !App.GEOM) return [];
+    const norm = App.normalizeText;
 
     /** @type {Map<string, Set<string>>} */
     const daysByKey = new Map();
     /** @type {Map<string, SearchFeature>} */
     const byKey = new Map();
 
-    // 1. Index all pistes & lifts that appear anywhere in the 6-day plan
+    // 1. Index all unique multi-way resort pistes via shared App.getFullResortPistes()
+    App.getFullResortPistes().forEach((p) => {
+      const k = `piste|${p.id}`;
+      byKey.set(k, {
+        name: p.name,
+        kind: 'piste',
+        subtitle: `${p.type.charAt(0).toUpperCase() + p.type.slice(1)} piste · ${App.formatDist(p.length_m)}`,
+        badgeClass: `type-${p.type}`,
+        badgeLabel: p.type,
+        isDrag: false,
+        dayIds: [...p.dayIds],
+        coords: p.geoms[0] || [],
+        geoms: p.geoms,
+        resortPisteId: p.id,
+      });
+      if (p.dayIds.length) {
+        daysByKey.set(k, new Set(p.dayIds));
+      }
+    });
+
+    // 2. Index planned lifts & any planned pistes not already in OSM background catalog
     App.PLAN.days.forEach((day) => {
       const segIds = new Set();
       Object.values(day.routedCombos || {}).forEach((ids) => {
@@ -36,7 +47,7 @@
         seg.steps.forEach((st) => {
           if (st.kind === 'shuttle' || !st.name || st.name.startsWith('Link ')) return;
           const kind = st.kind === 'piste' ? 'piste' : 'lift';
-          const k = `${kind}|${normalizeQuery(st.name)}`;
+          const k = `${kind}|${norm(st.name)}`;
           let dset = daysByKey.get(k);
           if (!dset) {
             dset = new Set();
@@ -59,42 +70,11 @@
       });
     });
 
-    // 2. Merge all named OSM background pistes (including off-route runs)
-    /** @type {Record<string, { label: string; cls: string }>} */
-    const diffInfo = {
-      novice: { label: 'green', cls: 'type-green' },
-      easy: { label: 'blue', cls: 'type-blue' },
-      intermediate: { label: 'red', cls: 'type-red' },
-      advanced: { label: 'black', cls: 'type-black' },
-      expert: { label: 'black', cls: 'type-black' },
-    };
-
-    App.GEOM.background.pistes.forEach((p) => {
-      if (!p.name || !p.geom || p.geom.length < 2) return;
-      const k = `piste|${normalizeQuery(p.name)}`;
-      const di = diffInfo[p.diff] || { label: p.diff || 'piste', cls: 'type-blue' };
-      const existing = byKey.get(k);
-      if (!existing) {
-        byKey.set(k, {
-          name: p.name,
-          kind: 'piste',
-          subtitle: `${di.label.charAt(0).toUpperCase() + di.label.slice(1)} piste`,
-          badgeClass: di.cls,
-          badgeLabel: di.label,
-          isDrag: false,
-          dayIds: [],
-          coords: p.geom,
-        });
-      } else if (p.geom.length > existing.coords.length) {
-        existing.coords = p.geom;
-      }
-    });
-
     // 3. Merge all named OSM background lifts (including drag lifts with warning)
     App.GEOM.background.lifts.forEach((l) => {
       if (!l.name || !l.geom || l.geom.length < 2) return;
       const cleanName = l.name.replace(/^(TSD6|TCD10|TCD8|TSF3|TS)\s+/i, '').trim() || l.name;
-      const k = `lift|${normalizeQuery(cleanName)}`;
+      const k = `lift|${norm(cleanName)}`;
       const rawKind = String(l.kind || 'lift').toLowerCase();
       const isDrag = App.DRAG_LIFT_KINDS.has(rawKind);
       const prettyKind = rawKind.replace(/_/g, ' ');
@@ -123,7 +103,7 @@
     // 4. Index curated mountain food stops
     App.PLAN.days.forEach((day) => {
       (day.foodStops || []).forEach((stop) => {
-        const k = `food|${normalizeQuery(stop.name)}`;
+        const k = `food|${norm(stop.name)}`;
         if (!byKey.has(k)) {
           byKey.set(k, {
             name: stop.name,
@@ -148,7 +128,7 @@
 
     // 5. Index iconic scenic photo spots
     (App.PLAN.scenicSpots || []).forEach((spot) => {
-      const k = `scenic|${normalizeQuery(spot.name)}`;
+      const k = `scenic|${norm(spot.name)}`;
       if (!byKey.has(k)) {
         byKey.set(k, {
           name: spot.name,
@@ -185,12 +165,12 @@
    * @returns {SearchFeature[]}
    */
   function runSearch(query) {
-    const q = normalizeQuery(query);
+    const q = App.normalizeText(query);
     if (!q) return [];
     /** @type {{ feat: SearchFeature; score: number }[]} */
     const scored = [];
     for (const feat of searchIndex) {
-      const normName = normalizeQuery(feat.name);
+      const normName = App.normalizeText(feat.name);
       const idx = normName.indexOf(q);
       if (idx === -1) continue;
       let score = idx === 0 ? 0 : 10 + idx;

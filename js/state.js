@@ -210,22 +210,14 @@
       }
     } else if (App.state.activeView === 'all' || App.state.activeView === 'full') {
       App.renderFoodMarkers();
+      if (focusOnMap) {
+        App.focusFoodStop(stopId, false, dayId);
+      }
     }
   };
 
   /** @type {ResortPiste[] | null} */
   let cachedResortPistes = null;
-
-  /** @param {string} s */
-  function normalizePisteKey(s) {
-    return String(s || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/œ/gi, 'oe')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-  }
 
   /** @param {L.LatLngTuple[]} coords */
   function polylineLengthM(coords) {
@@ -255,7 +247,7 @@
           if (!seg) return;
           seg.steps.forEach((st) => {
             if (st.kind !== 'piste' || !st.name || st.name.startsWith('Link ')) return;
-            const k = normalizePisteKey(st.name);
+            const k = App.normalizeText(st.name);
             let dset = daysByKey.get(k);
             if (!dset) {
               dset = new Set();
@@ -282,7 +274,7 @@
     GEOM.background.pistes.forEach((p) => {
       const rawName = (p.name || '').trim();
       if (!rawName || !p.geom || p.geom.length < 2) return;
-      const k = normalizePisteKey(rawName);
+      const k = App.normalizeText(rawName);
       if (!k) return;
       const pType = diffToType[p.diff] || 'blue';
       const len = polylineLengthM(p.geom);

@@ -430,12 +430,25 @@
     });
   };
 
-  App.focusFoodStop = function (stopId, panTo = true) {
-    const marker = foodMarkerIndex.get(stopId);
+  App.focusFoodStop = function (stopId, panTo = true, dayId) {
     const PLAN = App.PLAN;
     if (!PLAN) return;
-    const day = PLAN.days.find((d) => d.id === App.state.activeView);
-    const stop = day && day.foodStops ? day.foodStops.find((s) => s.id === stopId) : null;
+    const lookupDayId = dayId || App.state.activeView;
+    const marker =
+      foodMarkerIndex.get(stopId) ||
+      foodMarkerIndex.get(`${lookupDayId}:${stopId}`) ||
+      Array.from(foodMarkerIndex.entries()).find(([k]) => k.endsWith(`:${stopId}`))?.[1];
+
+    /** @type {FoodStop | null} */
+    let stop = null;
+    for (const d of PLAN.days) {
+      if (dayId && d.id !== dayId) continue;
+      const found = (d.foodStops || []).find((s) => s.id === stopId);
+      if (found) {
+        stop = found;
+        break;
+      }
+    }
     if (stop && panTo) {
       map.setView(stop.coord, Math.max(map.getZoom(), 15), { animate: true });
     }
@@ -1075,16 +1088,16 @@
     const esc = App.escapeHtml;
     App.stopPlay();
 
-    // If it's a food stop on the active day, focus its live restaurant marker directly!
+    // If it's a food stop on the active day or in Full view, focus its live restaurant marker directly!
     if (feature.kind === 'food' && feature.foodStopId) {
-      if (feature.dayIds.includes(state.activeView)) {
-        App.focusFoodStop(feature.foodStopId, true);
+      const foodDayId = feature.dayIds[0];
+      if (state.activeView === 'full' || feature.dayIds.includes(state.activeView)) {
+        App.focusFoodStop(feature.foodStopId, true, foodDayId);
         return;
       }
-      // Switch to the day that has this food stop and focus it
-      if (feature.dayIds.length) {
-        App.selectView(feature.dayIds[0]);
-        setTimeout(() => App.focusFoodStop(feature.foodStopId || '', true), 120);
+      if (foodDayId) {
+        App.selectView(foodDayId);
+        setTimeout(() => App.focusFoodStop(feature.foodStopId || '', true, foodDayId), 120);
         return;
       }
     }
@@ -1102,13 +1115,21 @@
       }
     }
 
-    if (feature.coords.length < 2) return;
+    // In Full view, focus the real multi-way resort piste directly (selects in A-Z list + stats pill!)
+    if (state.activeView === 'full' && feature.kind === 'piste' && feature.resortPisteId) {
+      App.focusResortPiste(feature.resortPisteId, true);
+      return;
+    }
+
+    const geoms = feature.geoms && feature.geoms.length ? feature.geoms : [feature.coords];
+    if (!geoms[0] || geoms[0].length < 2) return;
 
     // If the searched piste/lift is on today's active route, focus that route step directly!
-    if (state.activeView !== 'all') {
+    if (state.activeView !== 'all' && state.activeView !== 'full') {
+      const normTarget = App.normalizeText(feature.name);
       const matchIdx = state.resolvedSteps.findIndex(
         (st) =>
-          st.name.toLowerCase() === feature.name.toLowerCase() &&
+          App.normalizeText(st.name) === normTarget &&
           ((feature.kind === 'lift' && (st.kind === 'lift' || st.kind === 'lift_download')) ||
             (feature.kind === 'piste' && st.kind === 'piste'))
       );
@@ -1118,29 +1139,39 @@
       }
     }
 
-    // Otherwise highlight the feature geometry on the map and show a rich popup with Day jump buttons
+    // Otherwise highlight ALL segments of the feature geometry on the map and show a rich popup
     state.stepIndex = -1;
     state.activeDescentId = -1;
+    state.focusedResortPisteId = null;
     App.highlightCurrentStep(false);
     App.updatePlaybackUI();
 
     highlightLayer.clearLayers();
     const lineColor = feature.isDrag ? '#b45309' : '#2563eb';
-    L.polyline(feature.coords, {
-      color: '#facc15',
-      weight: 12,
-      opacity: 0.9,
-      lineCap: 'round',
-      interactive: false,
-    }).addTo(highlightLayer);
-    const hl = L.polyline(feature.coords, {
-      color: lineColor,
-      weight: feature.kind === 'lift' ? 3.5 : 5,
-      dashArray: feature.kind === 'lift' ? '7 5' : null,
-      opacity: 1,
-      lineCap: 'round',
-      bubblingMouseEvents: false,
-    }).addTo(highlightLayer);
+    /** @type {L.LatLngTuple[]} */
+    const allPts = [];
+    /** @type {L.Polyline | null} */
+    let primaryHl = null;
+    geoms.forEach((coords) => {
+      if (!coords || coords.length < 2) return;
+      coords.forEach((pt) => allPts.push(pt));
+      L.polyline(coords, {
+        color: '#facc15',
+        weight: 12,
+        opacity: 0.9,
+        lineCap: 'round',
+        interactive: false,
+      }).addTo(highlightLayer);
+      const hl = L.polyline(coords, {
+        color: lineColor,
+        weight: feature.kind === 'lift' ? 3.5 : 5,
+        dashArray: feature.kind === 'lift' ? '7 5' : null,
+        opacity: 1,
+        lineCap: 'round',
+        bubblingMouseEvents: false,
+      }).addTo(highlightLayer);
+      if (!primaryHl) primaryHl = hl;
+    });
 
     const dayBtns = feature.dayIds.length
       ? `<div class="popup-also">In plan: ${feature.dayIds
@@ -1154,17 +1185,20 @@
       ? `<div class="popup-drag-warn">⚠️ Drag lift — avoid on snowboard</div>`
       : '';
 
-    hl.bindPopup(
-      `<div style="min-width:190px;max-width:260px">
-        <div style="font-weight:800;font-size:13.5px">${esc(feature.name)}</div>
-        <div style="margin-top:2px;font-size:11.5px;color:#475569">${esc(feature.subtitle)}</div>
-        ${dragWarn}
-        ${dayBtns}
-      </div>`
-    );
-
-    map.fitBounds(L.latLngBounds(feature.coords), { ...App.getFitPadding(), maxZoom: 15, animate: true });
-    hl.openPopup();
+    if (primaryHl) {
+      /** @type {L.Polyline} */ (primaryHl).bindPopup(
+        `<div style="min-width:190px;max-width:260px">
+          <div style="font-weight:800;font-size:13.5px">${esc(feature.name)}</div>
+          <div style="margin-top:2px;font-size:11.5px;color:#475569">${esc(feature.subtitle)}</div>
+          ${dragWarn}
+          ${dayBtns}
+        </div>`
+      );
+      if (allPts.length) {
+        map.fitBounds(L.latLngBounds(allPts), { ...App.getFitPadding(), maxZoom: 15, animate: true });
+      }
+      /** @type {L.Polyline} */ (primaryHl).openPopup();
+    }
   };
 
   App.highlightCurrentStep = function (panTo = true) {

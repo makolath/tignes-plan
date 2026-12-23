@@ -293,6 +293,8 @@ interface SearchFeature {
   isDrag?: boolean;
   dayIds: string[];
   coords: L.LatLngTuple[];
+  geoms?: L.LatLngTuple[][];
+  resortPisteId?: string;
   foodStopId?: string;
   scenicSpotId?: string;
 }
@@ -319,6 +321,7 @@ interface TignesAppNamespace {
   stepLayerIndex: Map<number, L.Polyline>;
 
   isMobile(): boolean;
+  normalizeText(str: string): string;
   formatDist(m: number | null | undefined): string;
   formatYtTime(url: string | null | undefined): string;
   escapeHtml(str: unknown): string;
@@ -348,7 +351,7 @@ interface TignesAppNamespace {
   buildBackgroundLayer(): void;
   buildHubMarkers(): void;
   renderFoodMarkers(): void;
-  focusFoodStop(stopId: string, panTo?: boolean): void;
+  focusFoodStop(stopId: string, panTo?: boolean, dayId?: string): void;
   renderScenicMarkers(): void;
   focusScenicSpot(spotId: string, panTo?: boolean): void;
   renderMap(fit?: boolean): void;

@@ -47,6 +47,16 @@
     return window.innerWidth <= 960;
   };
 
+  App.normalizeText = function (str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/œ/gi, 'oe')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  };
+
   App.formatDist = function (m) {
     if (m == null) return '';
     return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
