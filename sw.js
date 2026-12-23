@@ -1,4 +1,4 @@
-const APP_CACHE = 'tignes-map-v6';
+const APP_CACHE = 'tignes-map-v7';
 const TILE_CACHE = 'tignes-tiles-v1';
 const NETWORK_TIMEOUT_MS = 2500;
 

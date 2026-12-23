@@ -130,6 +130,7 @@
         ? 'Hide Route List sidebar'
         : 'Show Route List sidebar';
     }
+    if (App.syncPopupPadding) App.syncPopupPadding();
   };
 
   // Mobile Bottom Sheet
@@ -156,6 +157,7 @@
       routeBtn.classList.toggle('active', isActive);
       routeBtn.setAttribute('aria-pressed', String(isActive));
     }
+    if (App.syncPopupPadding) App.syncPopupPadding();
   };
 
   App.openSheetTab = function (tab) {
@@ -268,6 +270,7 @@
 
     if (state.activeView === 'full') {
       const allPistes = App.getFullResortPistes();
+      const liftCount = App.GEOM && App.GEOM.background ? App.GEOM.background.lifts.length : 75;
       const foodCount = App.PLAN.days.reduce((acc, d) => acc + (d.foodStops ? d.foodStops.length : 0), 0);
       const scenicCount = (App.PLAN.scenicSpots || []).length;
       const sectors = [
@@ -292,7 +295,7 @@
           <div class="resort-info-title">Domain Highlights</div>
           <ul class="resort-info-list">
             <li><strong>High &amp; snow-sure:</strong> Over 60% of the ski area sits above 2,200m, linking Grande Motte (3,456m) and Pisaillas (3,189m).</li>
-            <li><strong>On this map:</strong> ${allPistes.length} named pistes, 75 lifts (drag lifts flagged amber), ${foodCount} mountain restaurants (🍴), and ${scenicCount} iconic photo spots (📷).</li>
+            <li><strong>On this map:</strong> ${allPistes.length} named pistes, ${liftCount} lifts (drag lifts flagged amber), ${foodCount} mountain restaurants (🍴), and ${scenicCount} iconic photo spots (📷).</li>
             <li><strong>Lift hours (January):</strong> ~09:00–16:30. Start crossing back between Val d'Isère and Tignes by ~15:15–15:30 to comfortably make Tommeuses / Tovière / Borsat.</li>
             <li><strong>Free shuttles:</strong> Frequent free buses link Tignes Le Lac ↔ Val Claret ↔ Lavachet ↔ Tignes 1800, plus Val d'Isère village ↔ La Daille ↔ Le Fornet.</li>
             <li><strong>Emergency:</strong> Dial <strong>112</strong> anywhere on the mountain.</li>
@@ -800,6 +803,13 @@
       return row;
     }
 
+    /** @type {Set<number>} */
+    const seenDescentIds = new Set();
+    const activeStepDescentId =
+      state.stepIndex >= 0 && state.stepIndex < resolved.steps.length && resolved.steps[state.stepIndex].kind === 'piste'
+        ? resolved.steps[state.stepIndex].descentId
+        : -1;
+
     resolved.activeSegments.forEach((seg) => {
       const grp = document.createElement('div');
       grp.className = 'seg-group';
@@ -830,30 +840,44 @@
           continue;
         }
 
-        const block = document.createElement('div');
-        block.className = `descent-block ${state.activeDescentId === descent.id ? 'active-descent' : ''}`;
-        block.dataset.descentId = String(descent.id);
+        const isContinuation = seenDescentIds.has(descent.id);
+        seenDescentIds.add(descent.id);
 
-        const diffDots = descent.difficulties
-          .map((diff) => `<span class="dot" style="background:${App.TYPE_COLOR[diff] || '#2563eb'}" title="${esc(diff)}"></span>`)
-          .join('');
-        const pisteCountLabel = descent.steps.length === 1 ? '1 piste' : `${descent.steps.length} pistes`;
-        const statsLabel = `${App.formatDist(descent.length_m)}${descent.vertDrop > 0 ? ` · ↓${descent.vertDrop}m` : ''}`;
+        const block = document.createElement('div');
+        const isActiveDescent = state.activeDescentId === descent.id;
+        const hasActiveStep = !isActiveDescent && activeStepDescentId === descent.id;
+        block.className = `descent-block${isActiveDescent ? ' active-descent' : ''}${hasActiveStep ? ' has-active-step' : ''}`;
+        block.dataset.descentId = String(descent.id);
 
         const bar = document.createElement('button');
         bar.type = 'button';
-        bar.className = 'descent-bar';
+        bar.className = `descent-bar${isContinuation ? ' is-cont' : ''}`;
         bar.title = `Highlight full descent from ${descent.fromLabel} to ${descent.toLabel}`;
-        bar.innerHTML = `
-          <span class="descent-bar-left">
-            <span class="descent-bar-title">⛷ ${esc(descent.fromLabel)} → ${esc(descent.toLabel)}</span>
-            <span class="descent-bar-sub">
-              <span class="descent-dots">${diffDots}</span>
-              <span>${pisteCountLabel}</span>
+
+        if (isContinuation) {
+          bar.innerHTML = `
+            <span class="descent-bar-left">
+              <span class="descent-bar-title">↳ cont. ${esc(descent.fromLabel)} → ${esc(descent.toLabel)}</span>
             </span>
-          </span>
-          <span class="descent-bar-stats">${esc(statsLabel)}</span>
-        `;
+            <span class="descent-cont-badge">continued</span>
+          `;
+        } else {
+          const diffDots = descent.difficulties
+            .map((diff) => `<span class="dot" style="background:${App.TYPE_COLOR[diff] || '#2563eb'}" title="${esc(diff)}"></span>`)
+            .join('');
+          const pisteCountLabel = descent.steps.length === 1 ? '1 piste' : `${descent.steps.length} pistes`;
+          const statsLabel = `${App.formatDist(descent.length_m)}${descent.vertDrop > 0 ? ` · ↓${descent.vertDrop}m` : ''}`;
+          bar.innerHTML = `
+            <span class="descent-bar-left">
+              <span class="descent-bar-title">⛷ ${esc(descent.fromLabel)} → ${esc(descent.toLabel)}</span>
+              <span class="descent-bar-sub">
+                <span class="descent-dots">${diffDots}</span>
+                <span>${pisteCountLabel}</span>
+              </span>
+            </span>
+            <span class="descent-bar-stats">${esc(statsLabel)}</span>
+          `;
+        }
         bar.onmouseenter = () => {
           if (!App.isMobile()) App.highlightDescentOnMap(descent, false);
         };
