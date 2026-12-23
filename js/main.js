@@ -188,6 +188,25 @@
     if (state.stepMode === mode) return;
     App.stopPlay();
     state.stepMode = mode;
+
+    // Synchronize the active focus seamlessly across modes so stepping continues from the same place
+    if (mode === 'steps' && state.activeDescentId >= 0) {
+      const descent = state.resolvedDescents[state.activeDescentId];
+      if (descent && descent.stepIndices.length) {
+        state.stepIndex = descent.stepIndices[0];
+        state.activeDescentId = -1;
+        App.highlightCurrentStep(false, true);
+      }
+    } else if (mode === 'runs' && state.stepIndex >= 0 && state.stepIndex < state.resolvedSteps.length) {
+      const st = state.resolvedSteps[state.stepIndex];
+      if (st.kind === 'piste' && st.descentId >= 0) {
+        state.activeDescentId = st.descentId;
+        state.stepIndex = -1;
+        if (App.map && App.map.closePopup) App.map.closePopup();
+        App.highlightCurrentStep(false, true);
+      }
+    }
+
     App.persistState();
     App.updatePlaybackUI();
     App.showToast(
@@ -206,8 +225,14 @@
       return;
     }
     if (!state.resolvedSteps.length) return;
-    state.activeDescentId = -1;
-    state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
+    if (state.activeDescentId >= 0) {
+      const descent = state.resolvedDescents[state.activeDescentId];
+      state.activeDescentId = -1;
+      const firstIdx = descent && descent.stepIndices.length ? descent.stepIndices[0] : 0;
+      state.stepIndex = firstIdx <= 0 ? state.resolvedSteps.length - 1 : firstIdx - 1;
+    } else {
+      state.stepIndex = state.stepIndex <= 0 ? state.resolvedSteps.length - 1 : state.stepIndex - 1;
+    }
     App.highlightCurrentStep(true, true);
     App.updatePlaybackUI();
   }
@@ -222,8 +247,13 @@
       return;
     }
     if (!state.resolvedSteps.length) return;
-    state.activeDescentId = -1;
-    state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
+    if (state.activeDescentId >= 0) {
+      const descent = state.resolvedDescents[state.activeDescentId];
+      state.activeDescentId = -1;
+      state.stepIndex = descent && descent.stepIndices.length ? descent.stepIndices[0] : 0;
+    } else {
+      state.stepIndex = (state.stepIndex + 1) % state.resolvedSteps.length;
+    }
     App.highlightCurrentStep(true, true);
     App.updatePlaybackUI();
   }
@@ -271,7 +301,11 @@
     }
 
     if (!state.resolvedSteps.length) return;
-    state.activeDescentId = -1;
+    if (state.activeDescentId >= 0) {
+      const descent = state.resolvedDescents[state.activeDescentId];
+      state.activeDescentId = -1;
+      state.stepIndex = descent && descent.stepIndices.length ? descent.stepIndices[0] - 1 : -1;
+    }
     if (App.isMobile()) App.setMobileSheet('peek');
     if (state.stepIndex >= state.resolvedSteps.length - 1) {
       state.stepIndex = -1;
