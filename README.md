@@ -1,17 +1,21 @@
 # Tignes & Val d'Isère — 6-Day Snowboard Route Planner
 
-Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac (2100m)**, avoiding drag lifts (T-bars / button lifts) with toggleable black-run alternatives, bonus laps, return-to-base options, timestamped YouTube piste previews, and live GPS tracking.
+Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac (2100m)**, avoiding drag lifts (T-bars / button lifts) with toggleable black-run alternatives, bonus laps, return-to-base options, lift-to-lift descent highlighting, selectable mountain lunch stops (with ratings & Google Maps links), iconic photo spots, piste/lift search, a **Full** resort A–Z piste directory, timestamped YouTube previews, and live GPS tracking.
 
 **Live map:** https://makolath.github.io/tignes-plan/
 
+## Offline Use on the Mountain
+1. Open the live map on Wi-Fi and tap **Add to Home Screen** (optional PWA install).
+2. Open the **`⚙` Layers** menu on mobile and tap **Save Offline Map (IGN + Sat)** to pre-cache all 916 static IGN Topo & Satellite tiles before heading up the lift.
+
 ## Project Files
-- `index.html`, `styles.css`, `js/` — Mobile-first interactive map app (`js/config.js`, `js/state.js`, `js/map.js`, `js/gps.js`, `js/ui.js`, `js/main.js`) with peekable bottom sheet on phones, dual collapsible sidebars on desktop, and installable PWA support (**Add to Home Screen**).
+- `index.html`, `styles.css`, `js/` — Mobile-first interactive map app (`js/config.js`, `js/state.js`, `js/map.js`, `js/gps.js`, `js/search.js`, `js/ui.js`, `js/main.js`) with a peekable bottom sheet on phones, dual collapsible sidebars on desktop, and installable PWA support.
 - `vendor/` — Locally bundled Leaflet CSS/JS (no CDN required offline).
-- `sw.js`, `manifest.webmanifest`, `icon-*.png` — Offline PWA service worker & app icons.
-- `plan.json` — Structured 6-day itinerary, segments, and toggle definitions.
-- `data/` — Single-source OSM ways (`osm_ways.json`), IGN RGE ALTI elevations (`elevations.json`), directed ski graph (`osm_graph.json`), and routed plan (`routed_plan.json`).
+- `sw.js`, `manifest.webmanifest`, `icon-*.png` — Offline PWA service worker (persistent tile cache + 2.5s network timeout fallback) & app icons.
+- `plan.json` — Structured 6-day itinerary, toggle definitions, curated `foodStops`, and `scenicSpots`.
+- `data/` — Single-source OSM ways (`osm_ways.json`), IGN RGE ALTI elevations (`elevations.json`), deterministic directed ski graph (`osm_graph.json`), and routed plan (`routed_plan.json`).
 - `map_data.js` — Bundled data loaded by `index.html`.
-- `tiles/` — Static WebP resort map tiles (zoom levels 11–15) for fast, offline-friendly loading.
+- `tiles/` & `tiles_manifest.json` — 916 static WebP resort map tiles (zoom levels 11–15) and tile manifest for one-tap offline pre-caching.
 - `types.d.ts` & `jsconfig.json` — TypeScript definitions enabling `// @ts-check` validation across `js/*.js` with zero build step.
 - `build_all.py` & `verify.py` — One-command rebuild and automated verification suite:
   ```bash
@@ -24,7 +28,7 @@ Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac
 - **Static Topo/Satellite Map Tiles (`tiles/`) & Elevations (`data/elevations.json`):** &copy; [IGN](https://www.ign.fr/) — *Plan IGN v2*, *BD ORTHO*, and *RGE ALTI* via Géoplateforme, licensed under France's [Licence Ouverte 2.0 (Etalab)](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 - **Optional Live Topographic Map:** &copy; [OpenTopoMap](https://opentopomap.org/) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)) and &copy; OpenStreetMap contributors.
 - **Mapping Library:** [Leaflet](https://leafletjs.com/) (BSD-2-Clause).
-- **Video Previews:** External links to public YouTube videos.
+- **Video Previews & Venue Links:** External links to public YouTube videos and Google Maps.
 
 ## Disclaimer
 This is a personal trip-planning tool and **not** an official Tignes or Val d'Isère piste map. Always follow live resort signage, piste/lift openings, weather warnings, and ski-patrol instructions on the mountain.
