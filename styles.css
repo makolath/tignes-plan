@@ -244,6 +244,22 @@ body {
   font-weight: 700;
   line-height: 1.25;
 }
+.food-opt-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.food-rating {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
 .food-opt-price {
   font-size: 10.5px;
   font-weight: 700;
@@ -658,10 +674,18 @@ body {
   line-height: 1.35;
 }
 .food-popup-vibe {
-  margin-top: 4px;
+  margin-top: 5px;
   font-size: 11.5px;
   color: #b45309;
   font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.food-rating.popup-rating {
+  font-size: 11px;
+  padding: 1.5px 6px;
 }
 .food-popup-desc {
   margin-top: 5px;

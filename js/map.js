@@ -313,6 +313,10 @@
     const selectAction = !isSelected
       ? `<button class="popup-select-food-btn" data-select-food="${esc(day.id)}|${esc(stop.id)}">✓ Set as Day ${day.dayNumber} Lunch</button>`
       : '';
+    const ratingHtml =
+      typeof stop.rating === 'number'
+        ? `<span class="food-rating popup-rating">★ ${stop.rating.toFixed(1)} / 5</span>`
+        : '';
     return `<div class="food-popup">
       <div class="food-popup-head">
         <span class="food-popup-title">🍴 ${esc(stop.name)}</span>
@@ -322,7 +326,7 @@
         <strong>${stop.elevation.toLocaleString()}m</strong> · ${esc(stop.area)}
       </div>
       <div class="food-popup-vibe">
-        <span>${esc(stop.vibe)}</span> · <strong>${esc(stop.price)}</strong>
+        ${ratingHtml}<span>${esc(stop.vibe)}</span> · <strong>${esc(stop.price)}</strong>
       </div>
       <div class="food-popup-desc">${esc(stop.description)}</div>
       <div class="food-popup-tip">💡 ${esc(stop.tip)}</div>
@@ -380,8 +384,9 @@
       }).addTo(foodLayer);
       marker.bindPopup(buildFoodPopupHtml(stop, day, isSelected));
       if (!App.isMobile()) {
+        const ratingTag = typeof stop.rating === 'number' ? ` · ★ ${stop.rating.toFixed(1)}` : '';
         marker.bindTooltip(
-          `🍴 ${esc(stop.name)} (${stop.elevation}m${isSelected ? ' · Selected Lunch' : ' · Lunch Alternative'})`,
+          `🍴 ${esc(stop.name)} (${stop.elevation}m${ratingTag}${isSelected ? ' · Selected Lunch' : ' · Lunch Alternative'})`,
           { sticky: true }
         );
       }

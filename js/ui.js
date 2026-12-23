@@ -344,12 +344,16 @@
         const isSel = !!selectedFood && selectedFood.id === stop.id;
         const lbl = document.createElement('label');
         lbl.className = `choice-opt food-opt ${isSel ? 'selected' : ''}`;
+        const ratingHtml =
+          typeof stop.rating === 'number'
+            ? `<span class="food-rating" title="Google Maps rating">★ ${stop.rating.toFixed(1)}</span>`
+            : '';
         lbl.innerHTML = `
           <input type="radio" name="${esc(radioName)}" value="${esc(stop.id)}" ${isSel ? 'checked' : ''} />
           <span class="food-opt-body">
             <span class="food-opt-top">
               <span class="food-opt-name">${esc(stop.name)}</span>
-              <span class="food-opt-price">${esc(stop.price)}</span>
+              <span class="food-opt-badges">${ratingHtml}<span class="food-opt-price">${esc(stop.price)}</span></span>
             </span>
             <span class="food-opt-sub">${stop.elevation}m · ${esc(stop.vibe)}</span>
           </span>

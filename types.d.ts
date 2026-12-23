@@ -152,6 +152,7 @@ interface FoodStop {
   area: string;
   vibe: string;
   price: string;
+  rating?: number;
   booking: string;
   description: string;
   tip: string;

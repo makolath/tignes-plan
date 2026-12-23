@@ -116,6 +116,9 @@ for (const day of PLAN.days) {
     if (!fs.id || !fs.name || !fs.mapsUrl || !fs.mapsUrl.startsWith('https://')) {
       throw new Error(`Invalid foodStop metadata on ${day.id}: ${JSON.stringify(fs)}`);
     }
+    if (typeof fs.rating !== 'number' || fs.rating < 1 || fs.rating > 5) {
+      throw new Error(`Invalid foodStop rating on ${day.id}: ${fs.name} (${fs.rating})`);
+    }
     const [lat, lon] = fs.coord || [];
     if (!(lat >= 45.408 && lat <= 45.515 && lon >= 6.862 && lon <= 7.065)) {
       throw new Error(`FoodStop coord out of resort bounds on ${day.id}: ${fs.name} (${fs.coord})`);
