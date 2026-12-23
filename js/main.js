@@ -51,12 +51,31 @@
     btn.onclick = () => {
       const bm = btn.dataset.basemap;
       if (bm === 'ign' || bm === 'sat' || bm === 'topo') {
+        if (bm === 'topo' && navigator.onLine === false) {
+          App.showToast('OpenTopo requires internet — use IGN Topo or Satellite offline', 4000);
+        }
         App.setBasemap(bm);
         App.persistState();
         App.syncToolbarStates();
       }
     };
   });
+
+  async function syncOfflineTileButtonStatus() {
+    if (!('caches' in window) || (location.protocol !== 'https:' && location.protocol !== 'http:')) return;
+    const btn = /** @type {HTMLButtonElement | null} */ (document.querySelector('[data-action="precacheTiles"]'));
+    if (!btn) return;
+    try {
+      const cache = await caches.open('tignes-tiles-v1');
+      const keys = await cache.keys();
+      if (keys.length >= 900) {
+        btn.textContent = `✓ Offline Map Ready (${keys.length} tiles)`;
+        btn.classList.add('active');
+      } else if (keys.length > 0) {
+        btn.textContent = `⬇ Save Offline Map (${keys.length} cached)`;
+      }
+    } catch (_) {}
+  }
 
   let precacheRunning = false;
 
@@ -334,6 +353,7 @@
   App.initSearch();
   App.syncSidebarDom();
   App.syncToolbarStates();
+  syncOfflineTileButtonStatus();
   App.buildBackgroundLayer();
   App.buildHubMarkers();
   App.renderTabs();
