@@ -4083,5 +4083,197 @@
       "videoUrl": "",
       "videoTitle": ""
     }
-  }
+  },
+  "scenicSpots": [
+    {
+      "id": "aiguille_percee",
+      "name": "Aiguille Percee (Eye of the Needle)",
+      "category": "Natural Arch",
+      "dayIds": [
+        "day1",
+        "day3"
+      ],
+      "coord": [
+        45.484512,
+        6.888724
+      ],
+      "elevation": 2778,
+      "area": "Top of Aiguille Percee chairlift",
+      "description": "Tignes' most famous natural rock arch — a dramatic stone 'eye' carved into the mountain crest with an orientation table overlooking the Vanoise valley.",
+      "photoTip": "Pose right in front of the stone arch facing down-valley; best in crisp morning or midday sun.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Aiguille+Percee+Tignes"
+    },
+    {
+      "id": "lac_de_tignes",
+      "name": "Lac de Tignes Shore",
+      "category": "Alpine Lake",
+      "dayIds": [
+        "day1"
+      ],
+      "coord": [
+        45.4702,
+        6.9052
+      ],
+      "elevation": 2086,
+      "area": "Tignes Le Lac snowfront",
+      "description": "Wide frozen alpine lake right at your base framed by the jagged Grande Motte glacier and Toviere ridge.",
+      "photoTip": "Shoot at golden hour / sunset after your last run for pink alpenglow on the surrounding peaks.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lac+de+Tignes"
+    },
+    {
+      "id": "grande_motte_summit",
+      "name": "Grande Motte Viewing Platform",
+      "category": "Glacier Peak",
+      "dayIds": [
+        "day2"
+      ],
+      "coord": [
+        45.413584,
+        6.874556
+      ],
+      "elevation": 3456,
+      "area": "Top of Grande Motte cable car",
+      "description": "The roof of Tignes — a breathtaking 360° high-altitude glacier viewing platform looking out across Mont Blanc, Grande Casse, and the Vanoise National Park.",
+      "photoTip": "Go up on a clear morning for dramatic cloud inversions and crisp glacier ridgelines.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Glacier+de+la+Grande+Motte+Tignes"
+    },
+    {
+      "id": "tignes_dam",
+      "name": "Tignes Dam (Barrage du Chevril)",
+      "category": "Engineering Landmark",
+      "dayIds": [
+        "day3"
+      ],
+      "coord": [
+        45.4947,
+        6.9317
+      ],
+      "elevation": 1790,
+      "area": "Above Les Brevieres / across from Tignes 1800",
+      "description": "Colossal 180m-tall curved concrete dam towering above Les Brevieres, famous for its massive painted fresco spanning the dam wall.",
+      "photoTip": "Great dramatic angles looking across the gorge from the Boisses/Brevieres descent and the Etoile des Neiges terrace.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Barrage+du+Chevril+Tignes"
+    },
+    {
+      "id": "toviere_platform",
+      "name": "Toviere Summit Platform",
+      "category": "Viewing Platform",
+      "dayIds": [
+        "day4",
+        "day5",
+        "day6"
+      ],
+      "coord": [
+        45.455804,
+        6.919625
+      ],
+      "elevation": 2704,
+      "area": "Top of Toviere gondola / Tommeuses",
+      "description": "Iconic ridge viewpoint straddling Tignes and Val d'Isere with sweeping views over Lac de Tignes on one side and Mont Blanc & Grande Sassiere on the other.",
+      "photoTip": "Quick 2-minute stop right off the gondola before dropping into Val d'Isere or downloading back to Le Lac.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Toviere+Tignes"
+    },
+    {
+      "id": "leissieres_ridge",
+      "name": "Leissieres Crest (The Roller Coaster)",
+      "category": "Iconic Lift",
+      "dayIds": [
+        "day4"
+      ],
+      "coord": [
+        45.421538,
+        7.020164
+      ],
+      "elevation": 3000,
+      "area": "Knife-edge ridge halfway along Leissieres chairlift",
+      "description": "One of the most viral chairlifts in the Alps — climbs straight over a razor-sharp rock ridge and drops steeply into the neighboring valley.",
+      "photoTip": "Have your phone ready (with a wrist strap!) to film looking back along the chairs scaling the ridge.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Telesiege+des+Leissieres+Val+d+Isere"
+    },
+    {
+      "id": "pisaillas_summit",
+      "name": "Glacier du Pisaillas Summit",
+      "category": "Glacier Peak",
+      "dayIds": [
+        "day4"
+      ],
+      "coord": [
+        45.422038,
+        7.060314
+      ],
+      "elevation": 3189,
+      "area": "Top of Cascade chairlift (Iseran sector)",
+      "description": "Remote high-altitude glacier viewpoint at the far eastern edge of Val d'Isere looking out toward the Italian border and Col de l'Iseran.",
+      "photoTip": "Also check the 360° orientation space at the top of Vallon de l'Iseran right below Cascade.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Glacier+du+Pisaillas+Val+d+Isere"
+    },
+    {
+      "id": "grand_pre_letters",
+      "name": "Giant 'VAL D'ISERE' XXL Letters",
+      "category": "XXL Photo Spot",
+      "dayIds": [
+        "day5"
+      ],
+      "coord": [
+        45.42291,
+        6.945612
+      ],
+      "elevation": 2715,
+      "area": "Top of Grand Pre chairlift",
+      "description": "Official oversized 'VAL D'ISERE' photo landmark set against an open alpine bowl, complete with free panoramic deckchairs.",
+      "photoTip": "Classic group snowboard photo spot right at the top of your Day 5 morning Grand Pre lap!",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Telesiege+Grand+Pre+Val+d+Isere"
+    },
+    {
+      "id": "bellevarde_orientation",
+      "name": "Rocher de Bellevarde Orientation Table",
+      "category": "Summit Viewpoint",
+      "dayIds": [
+        "day5"
+      ],
+      "coord": [
+        45.443,
+        6.9514
+      ],
+      "elevation": 2827,
+      "area": "Summit steps above Funival / Olympique",
+      "description": "Dizzying bird's-eye lookout right above the famous Olympic Face cliff, looking straight down onto Val d'Isere village, Mont Blanc, and the Tignes Dam.",
+      "photoTip": "Climb the short stairs right beside the Olympique/Funival arrival for the unobstructed 360° orientation table.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rocher+de+Bellevarde+Val+d+Isere"
+    },
+    {
+      "id": "cugnai_peak",
+      "name": "Cugnai Summit Panorama",
+      "category": "Alpine Peak",
+      "dayIds": [
+        "day6"
+      ],
+      "coord": [
+        45.411518,
+        7.010709
+      ],
+      "elevation": 2903,
+      "area": "Top of Cugnai chairlift (Manchet / Solaise)",
+      "description": "Uncrowded 2,903m peak tucked into a dramatic high-alpine amphitheatre above the Manchet valley — feels miles away from the busy village.",
+      "photoTip": "Great wide-angle ridge shots with empty pistes and towering Vanoise peaks behind you.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Telesiege+Cugnai+Val+d+Isere"
+    },
+    {
+      "id": "solaise_terrace",
+      "name": "Solaise Summit & Lac de l'Ouillette Overlook",
+      "category": "Viewing Platform",
+      "dayIds": [
+        "day6"
+      ],
+      "coord": [
+        45.4316,
+        6.9946
+      ],
+      "elevation": 2550,
+      "area": "Solaise plateau (between Solaise gondola & Lac Ouillette)",
+      "description": "Sun-drenched high plateau looking directly across the valley at the dramatic wall of Rocher de Bellevarde, plus frozen Lac de l'Ouillette right below.",
+      "photoTip": "Best midday or early afternoon when the sun lights up the entire Bellevarde face across the valley.",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lac+de+l+Ouillette+Val+d+Isere"
+    }
+  ]
 }

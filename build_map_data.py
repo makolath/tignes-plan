@@ -62,6 +62,7 @@ def main():
             {k: v for k, v in d.items() if k != "segments"}
             for d in plan.get("days", [])
         ],
+        "scenicSpots": plan.get("scenicSpots", []),
         "routedSegments": plan.get("routedSegments", {}),
     }
 
