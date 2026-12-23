@@ -172,6 +172,57 @@
             "Tignes 2100"
           ]
         }
+      ],
+      "foodStops": [
+        {
+          "id": "loop_bar",
+          "name": "Loop Bar",
+          "default": true,
+          "coord": [
+            45.468,
+            6.9085
+          ],
+          "elevation": 2090,
+          "area": "Tignes Le Lac snowfront (bottom of Trolles / Rosset)",
+          "vibe": "Casual Ski-In Burgers & Sun Deck",
+          "price": "€€",
+          "booking": "Walk-in friendly",
+          "description": "Lively ski-in/ski-out snowfront terrace with great burgers, fries, and a massive south-facing deck right at Tignes Le Lac.",
+          "tip": "Super convenient finish or midday refuel right next to Palafour & Toviere lifts.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Loop+Bar+Tignes+Le+Lac"
+        },
+        {
+          "id": "lo_soli",
+          "name": "Lo Soli",
+          "coord": [
+            45.48206,
+            6.906006
+          ],
+          "elevation": 2438,
+          "area": "Top of Chaudannes chairlift (Aiguille Percee side)",
+          "vibe": "Gourmet Alpine & Sun Terrace",
+          "price": "€€€",
+          "booking": "Recommended on sunny days",
+          "description": "Widely rated one of the best food spots on the Tignes side — elevated Savoyard & Italian-influenced plates with a sheltered sun terrace facing Grande Motte.",
+          "tip": "One short ride up Chaudannes chairlift from Le Lac / Lavachet.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Restaurant+Lo+Soli+Tignes"
+        },
+        {
+          "id": "ferme_3_capucines",
+          "name": "La Ferme des 3 Capucines",
+          "coord": [
+            45.473,
+            6.911
+          ],
+          "elevation": 2060,
+          "area": "Tignes Le Lavachet snowfront (near Chaudannes / Paquis)",
+          "vibe": "Cozy Rustic Savoyard Farmhouse",
+          "price": "€€–€€€",
+          "booking": "Recommended for groups",
+          "description": "Authentic old mountain farmhouse serving hearty fondue, tartiflette, and local meats — ideal indoor warm-up if Day 1 is snowy.",
+          "tip": "Right off the Lavachet snowfront, a short glide from Le Lac.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=La+Ferme+des+3+Capucines+Tignes"
+        }
       ]
     },
     {
@@ -398,6 +449,41 @@
             "Tignes 2100"
           ]
         }
+      ],
+      "foodStops": [
+        {
+          "id": "le_panoramic",
+          "name": "Le Panoramic",
+          "default": true,
+          "coord": [
+            45.423902,
+            6.891852
+          ],
+          "elevation": 3032,
+          "area": "Top of Funiculaire Perce-Neige (Grande Motte)",
+          "vibe": "Bucket-List Glacier Grill + Self-Service",
+          "price": "€€–€€€",
+          "booking": "Book ahead for sit-down; walk-in for self-service",
+          "description": "Perched at 3,032m with jaw-dropping 360° Alps views, wood-fired meats, and a legendary dessert buffet — plus a faster self-service canteen side.",
+          "tip": "Check morning wind/lift status since Grande Motte lifts close first in storms.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Le+Panoramic+Grande+Motte+Tignes"
+        },
+        {
+          "id": "taverne_des_neiges",
+          "name": "La Taverne des Neiges (Le Bivouak)",
+          "coord": [
+            45.4526,
+            6.8982
+          ],
+          "elevation": 2108,
+          "area": "Val Claret snowfront (bottom of Double M & Bollin)",
+          "vibe": "Fast Casual Terrace & Heated Glass Dome",
+          "price": "€–€€",
+          "booking": "Walk-in friendly",
+          "description": "Right where Double M ends in Val Claret — quick, budget-friendly tacos, hot dogs, croque monsieur, and a sunny terrace or heated glass dome.",
+          "tip": "Best choice if you want a fast 30-min turnaround before Lanches & Tichot laps.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=La+Taverne+des+Neiges+Val+Claret+Tignes"
+        }
       ]
     },
     {
@@ -546,6 +632,57 @@
             "Petit Col",
             "Tignes 2100"
           ]
+        }
+      ],
+      "foodStops": [
+        {
+          "id": "l_armailly",
+          "name": "L'Armailly",
+          "default": true,
+          "coord": [
+            45.5072,
+            6.9206
+          ],
+          "elevation": 1560,
+          "area": "Les Brevieres piste entrance (bottom of Pavot)",
+          "vibe": "Lively Tree-Lined Chalet & Wood-Fired Pizza",
+          "price": "€€",
+          "booking": "Recommended for 4+ at peak lunch",
+          "description": "Popular family-run chalet with a huge fir-tree terrace, long group tables, wood-fired pizzas, steaks, and Savoyard classics.",
+          "tip": "Right as you glide into Les Brevieres — super easy for snowboarders.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=L+Armailly+Tignes+Les+Brevieres"
+        },
+        {
+          "id": "la_sachette",
+          "name": "La Sachette",
+          "coord": [
+            45.5092,
+            6.9205
+          ],
+          "elevation": 1550,
+          "area": "Historic Les Brevieres village (~150m from snowfront)",
+          "vibe": "Oldest Rustic Savoyard Bistro in Tignes",
+          "price": "€€",
+          "booking": "Recommended on snowy days",
+          "description": "Old-world alpine charm facing the village church, famous among instructors for hearty Savoyard comfort food and fries with house mayo.",
+          "tip": "Best cozy escape when snow or wind closes in higher up the mountain.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=La+Sachette+Tignes+Les+Brevieres"
+        },
+        {
+          "id": "etoile_des_neiges",
+          "name": "L'Etoile des Neiges",
+          "coord": [
+            45.5062,
+            6.9214
+          ],
+          "elevation": 1559,
+          "area": "Les Brevieres snowfront (opposite Brevieres gondola)",
+          "vibe": "Slope-Side Sun Deck + Quick Snack Hut",
+          "price": "€–€€",
+          "booking": "Walk-in friendly",
+          "description": "Directly opposite the main lift with a big south-facing terrace, indoor fireplace, broad pizza/pasta menu, and an outdoor snack hut for quick bites.",
+          "tip": "Zero walking in snowboard boots — step straight off the snowfront.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Etoile+des+Neiges+Tignes+Les+Brevieres"
         }
       ]
     },
@@ -811,6 +948,41 @@
             "Rosset",
             "Tignes 2100"
           ]
+        }
+      ],
+      "foodStops": [
+        {
+          "id": "l_edelweiss",
+          "name": "L'Edelweiss (or Rene)",
+          "default": true,
+          "coord": [
+            45.4454,
+            7.0196
+          ],
+          "elevation": 2218,
+          "area": "Partway down Mangard blue piste (above Le Fornet)",
+          "vibe": "Iconic Wood-and-Stone Mountain Chalet",
+          "price": "€€€",
+          "booking": "Book 2–3 days ahead!",
+          "description": "One of Val d'Isere's most beloved piste chalets with a panoramic west-facing terrace and upscale Savoyard & French cooking (Rene next door offers a sleeker bistro menu).",
+          "tip": "Start at 09:00 and aim for a 12:00 table so you easily catch Vallon de l'Iseran by 14:30.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Restaurant+L+Edelweiss+Fornet+Val+d+Isere"
+        },
+        {
+          "id": "le_signal",
+          "name": "Le Signal",
+          "coord": [
+            45.4426,
+            7.0177
+          ],
+          "elevation": 2322,
+          "area": "Top of Fornet cable car / base of Vallon de l'Iseran",
+          "vibe": "Classic Dining + Fast Self-Service",
+          "price": "€€",
+          "booking": "Walk-in for self-service",
+          "description": "Bright, welcoming mountain hub right at the Fornet mid-station with both traditional table service and a speedy self-service cafeteria.",
+          "tip": "Safest fast-turnaround lunch on your longest expedition day — right next to your return lift.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Le+Signal+Fornet+Val+d+Isere"
         }
       ]
     },
@@ -1088,6 +1260,57 @@
             "Tignes 2100"
           ]
         }
+      ],
+      "foodStops": [
+        {
+          "id": "la_folie_douce",
+          "name": "La Folie Douce (Fruitiere / Petite Cuisine)",
+          "default": true,
+          "coord": [
+            45.457012,
+            6.943308
+          ],
+          "elevation": 2285,
+          "area": "Top of La Daille gondola",
+          "vibe": "Legendary Party Terrace, Bistro & Fast Burgers",
+          "price": "€€–€€€",
+          "booking": "Book ahead for La Fruitiere; walk-in for Petite Cuisine",
+          "description": "Val d'Isere's famous alpine complex with La Fruitiere (gourmet bistro), La Cucucina (Italian), and La Petite Cuisine / Le Butcher (quick burgers), plus live DJs & cabaret.",
+          "tip": "Right at the top of Day 5's Daille gondola! Sit indoors if you want a quieter lunch.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=La+Folie+Douce+Val+d+Isere"
+        },
+        {
+          "id": "l_empreinte_avaline",
+          "name": "L'Empreinte Avaline",
+          "coord": [
+            45.430717,
+            6.945088
+          ],
+          "elevation": 2492,
+          "area": "Grand Pre bowl crossroads (base of Grand Pre lift)",
+          "vibe": "Calm Modern Alpine Bistronomy",
+          "price": "€€–€€€",
+          "booking": "Recommended at peak lunch",
+          "description": "Sleek modern mountain spot with huge glass windows framing Bellevarde views — relaxed alternative to Folie Douce right in your morning bowl.",
+          "tip": "Great early lunch stop (~11:45) before heading down to La Daille.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=L+Empreinte+Avaline+Val+d+Isere"
+        },
+        {
+          "id": "brasserie_bellevarde",
+          "name": "Brasserie Le Bellevarde",
+          "coord": [
+            45.4431,
+            6.9508
+          ],
+          "elevation": 2690,
+          "area": "Rocher de Bellevarde summit (top of Funival / Olympique)",
+          "vibe": "Convenient Traditional Brasserie & Crepes",
+          "price": "€€",
+          "booking": "Walk-in friendly",
+          "description": "Hearty traditional mountain dishes alongside a fast cafe side serving crepes, waffles, and hot chocolate right at the top of Funival.",
+          "tip": "Handy weatherproof stop right as you step off the Funival underground train.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Brasserie+Le+Bellevarde+Val+d+Isere"
+        }
       ]
     },
     {
@@ -1324,6 +1547,41 @@
             "Tignes 2100"
           ],
           "note": "Uses the real-world blue glide from Tichot top to Grattalu chairlift (not listed in CSV)."
+        }
+      ],
+      "foodStops": [
+        {
+          "id": "chalet_ouillette",
+          "name": "Chalet / La Plage de l'Ouillette",
+          "default": true,
+          "coord": [
+            45.429447,
+            6.995409
+          ],
+          "elevation": 2515,
+          "area": "Foot of Madeleine piste / Madeleine Express (Lac de l'Ouillette)",
+          "vibe": "Iconic Sunny Lakeside Wood Deck & BBQ",
+          "price": "€€–€€€",
+          "booking": "Book ahead on sunny days",
+          "description": "Gorgeous blond-wood lakeside chalet with sun loungers, outdoor grilled meats/BBQ, fresh salads, and relaxed alpine vibes.",
+          "tip": "Magical bluebird finale lunch right in the heart of your Day 6 Solaise loop.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chalet+de+l+Ouillette+Val+d+Isere"
+        },
+        {
+          "id": "gigi_solaise",
+          "name": "Gigi (Le Refuge de Solaise)",
+          "coord": [
+            45.432138,
+            6.993822
+          ],
+          "elevation": 2550,
+          "area": "Top of Solaise gondola",
+          "vibe": "Chic Milanese / Italian Mountain Splurge",
+          "price": "€€€€",
+          "booking": "Advance reservation essential",
+          "description": "Upscale Italian dining (pastas, truffles, refined plates) inside the design-led Refuge de Solaise hotel with a sweeping Vanoise terrace.",
+          "tip": "Special last-day celebration spot right at the Solaise summit plateau.",
+          "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Le+Refuge+de+Solaise+Gigi+Val+d+Isere"
         }
       ]
     }
