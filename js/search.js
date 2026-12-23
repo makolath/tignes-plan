@@ -47,7 +47,8 @@
         seg.steps.forEach((st) => {
           if (st.kind === 'shuttle' || !st.name || st.name.startsWith('Link ')) return;
           const kind = st.kind === 'piste' ? 'piste' : 'lift';
-          const k = `${kind}|${norm(st.name)}`;
+          const keyPart = kind === 'piste' ? App.matchResortPisteId(st.name, st.coords) : norm(st.name);
+          const k = `${kind}|${keyPart}`;
           let dset = daysByKey.get(k);
           if (!dset) {
             dset = new Set();

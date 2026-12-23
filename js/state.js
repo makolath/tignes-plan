@@ -222,6 +222,9 @@
 
   /** @type {ResortPiste[] | null} */
   let cachedResortPistes = null;
+  /** @type {Set<string>} */
+  const splitValleyPisteNames = new Set();
+  const VALLEY_SPLIT_LON = 6.94;
 
   /** @param {L.LatLngTuple[]} coords */
   function polylineLengthM(coords) {
@@ -236,32 +239,45 @@
     return total;
   }
 
+  /** @param {L.LatLngTuple[] | undefined} coords */
+  function avgLongitude(coords) {
+    if (!coords || !coords.length) return 6.91;
+    let sum = 0;
+    for (let i = 0; i < coords.length; i++) sum += coords[i][1];
+    return sum / coords.length;
+  }
+
+  /**
+   * @param {L.LatLngTuple[]} g1
+   * @param {L.LatLngTuple[]} g2
+   */
+  function minWayDistanceM(g1, g2) {
+    const cosLat = Math.cos((Math.PI * 45.46) / 180);
+    let best = Infinity;
+    for (let i = 0; i < g1.length; i++) {
+      for (let j = 0; j < g2.length; j++) {
+        const dlat = (g1[i][0] - g2[j][0]) * 111320;
+        const dlon = (g1[i][1] - g2[j][1]) * 111320 * cosLat;
+        const d = Math.hypot(dlat, dlon);
+        if (d < best) best = d;
+      }
+    }
+    return best;
+  }
+
+  App.matchResortPisteId = function (name, coords) {
+    if (!cachedResortPistes) App.getFullResortPistes();
+    const k = App.normalizeText(name);
+    if (!k) return '';
+    if (splitValleyPisteNames.has(k)) {
+      return avgLongitude(coords) < VALLEY_SPLIT_LON ? `${k}__tignes` : `${k}__valdisere`;
+    }
+    return k;
+  };
+
   App.getFullResortPistes = function () {
     if (cachedResortPistes) return cachedResortPistes;
     if (!GEOM || !GEOM.background) return [];
-
-    /** @type {Map<string, Set<string>>} */
-    const daysByKey = new Map();
-    if (PLAN) {
-      PLAN.days.forEach((day) => {
-        const segIds = new Set();
-        Object.values(day.routedCombos || {}).forEach((ids) => ids.forEach((sid) => segIds.add(sid)));
-        segIds.forEach((sid) => {
-          const seg = PLAN.routedSegments[sid];
-          if (!seg) return;
-          seg.steps.forEach((st) => {
-            if (st.kind !== 'piste' || !st.name || st.name.startsWith('Link ')) return;
-            const k = App.normalizeText(st.name);
-            let dset = daysByKey.get(k);
-            if (!dset) {
-              dset = new Set();
-              daysByKey.set(k, dset);
-            }
-            dset.add(day.id);
-          });
-        });
-      });
-    }
 
     /** @type {Record<string, 'green' | 'blue' | 'red' | 'black'>} */
     const diffToType = {
@@ -273,21 +289,88 @@
     };
     const diffRank = { green: 1, blue: 2, red: 3, black: 4 };
 
-    /** @type {Map<string, ResortPiste>} */
-    const byKey = new Map();
+    // 1. Group OSM ways by normalized name to detect distinct same-name pistes across Tignes & Val d'Isere
+    /** @type {Map<string, BackgroundPiste[]>} */
+    const waysByName = new Map();
     GEOM.background.pistes.forEach((p) => {
       const rawName = (p.name || '').trim();
       if (!rawName || !p.geom || p.geom.length < 2) return;
       const k = App.normalizeText(rawName);
       if (!k) return;
+      let arr = waysByName.get(k);
+      if (!arr) {
+        arr = [];
+        waysByName.set(k, arr);
+      }
+      arr.push(p);
+    });
+
+    splitValleyPisteNames.clear();
+    waysByName.forEach((ways, k) => {
+      const tignesWays = ways.filter((w) => avgLongitude(w.geom) < VALLEY_SPLIT_LON);
+      const valWays = ways.filter((w) => avgLongitude(w.geom) >= VALLEY_SPLIT_LON);
+      if (!tignesWays.length || !valWays.length) return;
+      let minDist = Infinity;
+      for (const tw of tignesWays) {
+        for (const vw of valWays) {
+          const d = minWayDistanceM(tw.geom, vw.geom);
+          if (d < minDist) minDist = d;
+        }
+      }
+      if (minDist >= 1500) {
+        splitValleyPisteNames.add(k);
+      }
+    });
+
+    // 2. Map planned days onto each (possibly valley-split) piste ID
+    /** @type {Map<string, Set<string>>} */
+    const daysByKey = new Map();
+    if (PLAN) {
+      PLAN.days.forEach((day) => {
+        const segIds = new Set();
+        Object.values(day.routedCombos || {}).forEach((ids) => ids.forEach((sid) => segIds.add(sid)));
+        segIds.forEach((sid) => {
+          const seg = PLAN.routedSegments[sid];
+          if (!seg) return;
+          seg.steps.forEach((st) => {
+            if (st.kind !== 'piste' || !st.name || st.name.startsWith('Link ')) return;
+            const baseKey = App.normalizeText(st.name);
+            const k = splitValleyPisteNames.has(baseKey)
+              ? avgLongitude(st.coords) < VALLEY_SPLIT_LON
+                ? `${baseKey}__tignes`
+                : `${baseKey}__valdisere`
+              : baseKey;
+            let dset = daysByKey.get(k);
+            if (!dset) {
+              dset = new Set();
+              daysByKey.set(k, dset);
+            }
+            dset.add(day.id);
+          });
+        });
+      });
+    }
+
+    // 3. Build unified ResortPiste catalog
+    /** @type {Map<string, ResortPiste>} */
+    const byKey = new Map();
+    GEOM.background.pistes.forEach((p) => {
+      const rawName = (p.name || '').trim();
+      if (!rawName || !p.geom || p.geom.length < 2) return;
+      const baseKey = App.normalizeText(rawName);
+      if (!baseKey) return;
+      const isSplit = splitValleyPisteNames.has(baseKey);
+      const isTignes = avgLongitude(p.geom) < VALLEY_SPLIT_LON;
+      const id = isSplit ? (isTignes ? `${baseKey}__tignes` : `${baseKey}__valdisere`) : baseKey;
+      const displayName = isSplit ? `${rawName} (${isTignes ? 'Tignes' : "Val d'Isère"})` : rawName;
       const pType = diffToType[p.diff] || 'blue';
       const len = polylineLengthM(p.geom);
-      const existing = byKey.get(k);
+      const existing = byKey.get(id);
       if (!existing) {
-        const dset = daysByKey.get(k);
-        byKey.set(k, {
-          id: k,
-          name: rawName,
+        const dset = daysByKey.get(id);
+        byKey.set(id, {
+          id,
+          name: displayName,
           type: pType,
           length_m: len,
           geoms: [p.geom],
@@ -297,8 +380,8 @@
         existing.geoms.push(p.geom);
         existing.length_m += len;
         // Prefer accented display spelling if one variant has diacritics
-        if (/[^\u0000-\u007f]/.test(rawName) && !/[^\u0000-\u007f]/.test(existing.name)) {
-          existing.name = rawName;
+        if (/[^\u0000-\u007f]/.test(displayName) && !/[^\u0000-\u007f]/.test(existing.name)) {
+          existing.name = displayName;
         }
         if (diffRank[pType] > diffRank[existing.type]) {
           existing.type = pType;
@@ -547,21 +630,44 @@
     let activeBlackOptions = 0;
     let activeBonusOptions = 0;
 
+    // Initialize resort catalog first so cross-valley piste IDs (Face, Glacier, Signal) match cleanly
+    const resortPistes = App.getFullResortPistes();
+
     if (PLAN) {
+      /**
+       * @param {DayPlan} day
+       * @param {Record<string, boolean | string>} overrides
+       */
+      const countBlackPistesFor = (day, overrides) => {
+        const key = day.toggles
+          .map((t) => `${t.id}=${String(t.id in overrides ? overrides[t.id] : App.state.toggles[t.id])}`)
+          .join('|');
+        const segIds = day.routedCombos[key] || [];
+        let n = 0;
+        segIds.forEach((sid) => {
+          const seg = PLAN.routedSegments[sid];
+          if (!seg) return;
+          seg.steps.forEach((st) => {
+            if (st.kind === 'piste' && st.type === 'black') n++;
+          });
+        });
+        return n;
+      };
+
       PLAN.days.forEach((day) => {
         const res = App.resolveDay(day);
         descentCount += res.descents.length;
+        const curBlackCount = res.stats.counts.black;
 
         day.toggles.forEach((t) => {
           const val = App.state.toggles[t.id];
-          if (t.category === 'black') {
-            if ((t.kind === 'boolean' && val === true) || (t.kind === 'choice' && String(val).includes('black'))) {
+          if (t.category === 'bonus' && val === true) {
+            activeBonusOptions++;
+          } else if (val !== t.default) {
+            const baseBlackCount = countBlackPistesFor(day, { [t.id]: t.default });
+            if (curBlackCount > baseBlackCount) {
               activeBlackOptions++;
             }
-          } else if (t.category === 'bonus' && val === true) {
-            activeBonusOptions++;
-          } else if (t.category === 'return' && String(val).includes('black')) {
-            activeBlackOptions++;
           }
         });
 
@@ -580,7 +686,9 @@
             const lm = st.length_m || 0;
             skiMeters += lm;
             if (st.elev_delta != null && st.elev_delta < 0) vertDrop += Math.abs(st.elev_delta);
-            if (st.name && !st.name.startsWith('Link ')) activePistes.add(App.normalizeText(st.name));
+            if (st.name && !st.name.startsWith('Link ')) {
+              activePistes.add(App.matchResortPisteId(st.name, st.coords));
+            }
             if (st.type === 'green' || st.type === 'blue' || st.type === 'red' || st.type === 'black') {
               diffCounts[st.type]++;
               diffMeters[st.type] += lm;
@@ -595,14 +703,16 @@
 
       Object.values(PLAN.routedSegments || {}).forEach((seg) => {
         seg.steps.forEach((st) => {
-          if (st.kind === 'piste' && st.name && !st.name.startsWith('Link ')) allPistes.add(App.normalizeText(st.name));
-          else if (st.kind === 'lift' && st.name) allLifts.add(App.normalizeText(st.name));
+          if (st.kind === 'piste' && st.name && !st.name.startsWith('Link ')) {
+            allPistes.add(App.matchResortPisteId(st.name, st.coords));
+          } else if (st.kind === 'lift' && st.name) {
+            allLifts.add(App.normalizeText(st.name));
+          }
         });
       });
     }
 
     // Resort-wide denominators from OSM catalog
-    const resortPistes = App.getFullResortPistes();
     const resortPisteIds = new Set(resortPistes.map((p) => p.id));
     const resortNonBlackIds = new Set(resortPistes.filter((p) => p.type !== 'black').map((p) => p.id));
 

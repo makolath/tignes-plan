@@ -56,6 +56,7 @@ declare namespace L {
   interface LayerGroup {
     addTo(map: Map): this;
     clearLayers(): this;
+    getLayers(): Layer[];
   }
 
   interface AttributionControl {
@@ -86,6 +87,7 @@ declare namespace L {
   }
 
   function map(id: string, options?: Record<string, unknown>): Map;
+  const Popup: { prototype: { options: Record<string, unknown> } };
   function canvas(options?: { padding?: number; tolerance?: number }): Renderer;
   function tileLayer(urlTemplate: string, options?: Record<string, unknown>): TileLayer;
   function layerGroup(): LayerGroup;
@@ -385,6 +387,7 @@ interface TignesAppNamespace {
   getSelectedFoodStop(day: DayPlan): FoodStop | null;
   selectFoodStop(dayId: string, stopId: string, focusOnMap?: boolean): void;
   getFullResortPistes(): ResortPiste[];
+  matchResortPisteId(name: string, coords?: L.LatLngTuple[]): string;
   resolveDay(day: DayPlan): ResolvedDay;
   computeAllDaysTotals(): AllDaysTotals;
   shareCurrentPlan(): Promise<void>;
@@ -392,6 +395,7 @@ interface TignesAppNamespace {
   initMap(): void;
   setBasemap(key: 'ign' | 'sat' | 'topo'): void;
   getFitPadding(): { paddingTopLeft: [number, number]; paddingBottomRight: [number, number] };
+  syncPopupPadding(): void;
   buildBackgroundLayer(): void;
   buildHubMarkers(): void;
   renderFoodMarkers(): void;
@@ -407,6 +411,7 @@ interface TignesAppNamespace {
   highlightDescentOnMap(descent: DescentGroup | undefined, panTo?: boolean): void;
   highlightResortPisteOnMap(piste: ResortPiste | undefined, panTo?: boolean): void;
   highlightCurrentStep(panTo?: boolean, scrollIntoList?: boolean): void;
+  clearMapFocus(): boolean;
 
   stopGps(silent?: boolean): void;
   recenterOnGps(): void;

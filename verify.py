@@ -159,6 +159,8 @@ for (const day of PLAN.days) {
   }
 }
 
+// Reset to defaults to verify default coverage & cross-valley piste separation
+Object.assign(App.state.toggles, App.DEFAULT_TOGGLES);
 const totals = App.computeAllDaysTotals();
 if (
   !totals.uniquePistes ||
@@ -168,10 +170,20 @@ if (
   totals.pisteCoveragePct > 100 ||
   totals.liftCoveragePct <= 0 ||
   totals.liftCoveragePct > 100 ||
-  totals.vertAscent <= 0
+  totals.vertAscent <= 0 ||
+  totals.activeBlackOptions !== 0 ||
+  totals.matchedResortPistes !== totals.matchedNonBlackPistes
 ) {
   throw new Error(`Invalid dynamic All-days totals: ${JSON.stringify(totals)}`);
 }
+
+// Verify Day 3 black choice toggle (La Sache) is counted as an active black option
+App.state.toggles.d3_sache = 'sache_arcosses';
+const withSache = App.computeAllDaysTotals();
+if (withSache.activeBlackOptions !== 1) {
+  throw new Error(`Expected activeBlackOptions=1 with d3_sache=sache_arcosses, got ${withSache.activeBlackOptions}`);
+}
+Object.assign(App.state.toggles, App.DEFAULT_TOGGLES);
 
 if (!PLAN.scenicSpots || PLAN.scenicSpots.length < 10) {
   throw new Error(`Expected >= 10 scenicSpots, got ${(PLAN.scenicSpots || []).length}`);
@@ -211,6 +223,13 @@ if (fullApp.state.activeView !== 'full') throw new Error('Full view URL hash did
 const fullPistes = fullApp.getFullResortPistes();
 if (!fullPistes || fullPistes.length < 140) {
   throw new Error(`Expected >= 140 unique resort pistes, got ${(fullPistes || []).length}`);
+}
+const pisteById = new Map(fullPistes.map((p) => [p.id, p]));
+if (pisteById.get('face__tignes')?.type !== 'red' || pisteById.get('face__valdisere')?.type !== 'black') {
+  throw new Error('Cross-valley Face pistes were not split cleanly by valley');
+}
+if (pisteById.get('glacier__tignes')?.type !== 'red' || pisteById.get('glacier__valdisere')?.type !== 'blue') {
+  throw new Error('Cross-valley Glacier pistes were not split cleanly by valley');
 }
 
 console.log(JSON.stringify({ days: PLAN.days.length, totalCombos, totalSteps, totalPartials, fullPistes: fullPistes.length }));
