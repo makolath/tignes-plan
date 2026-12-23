@@ -105,17 +105,11 @@
 
     App.map = map;
     App.gpsLayer = gpsLayer;
+    App.syncPopupPadding();
 
-    // Tapping empty map space clears focused step, descent, or resort piste back to summary stats
+    // Tapping empty map space clears focused step, descent, resort piste, or off-route search highlight
     map.on('click', () => {
-      if (App.state.stepIndex >= 0 || App.state.activeDescentId >= 0 || App.state.focusedResortPisteId) {
-        App.stopPlay();
-        App.state.stepIndex = -1;
-        App.state.activeDescentId = -1;
-        App.state.focusedResortPisteId = null;
-        App.highlightCurrentStep(false);
-        App.updatePlaybackUI();
-      }
+      App.clearMapFocus();
     });
 
     // Delegated click handler for interactive buttons inside Leaflet popups
@@ -166,6 +160,40 @@
     };
   };
 
+  App.syncPopupPadding = function () {
+    if (!L.Popup || !L.Popup.prototype || !L.Popup.prototype.options) return;
+    const pad = App.getFitPadding();
+    const w = window.innerWidth || 1024;
+    const h = window.innerHeight || 768;
+    const maxSide = Math.max(12, Math.floor((w - 300) / 2));
+    const maxVert = Math.max(16, Math.floor((h - 240) / 2));
+    const pl = Math.min(pad.paddingTopLeft[0], maxSide);
+    const pr = Math.min(pad.paddingBottomRight[0], maxSide);
+    const pt = Math.min(pad.paddingTopLeft[1], maxVert);
+    const pb = Math.min(pad.paddingBottomRight[1], maxVert);
+    L.Popup.prototype.options.autoPanPaddingTopLeft = [pl, pt];
+    L.Popup.prototype.options.autoPanPaddingBottomRight = [pr, pb];
+  };
+
+  App.clearMapFocus = function () {
+    const hasHighlight = !!highlightLayer && highlightLayer.getLayers().length > 0;
+    if (
+      App.state.stepIndex >= 0 ||
+      App.state.activeDescentId >= 0 ||
+      App.state.focusedResortPisteId ||
+      hasHighlight
+    ) {
+      App.stopPlay();
+      App.state.stepIndex = -1;
+      App.state.activeDescentId = -1;
+      App.state.focusedResortPisteId = null;
+      App.highlightCurrentStep(false);
+      App.updatePlaybackUI();
+      return true;
+    }
+    return false;
+  };
+
   App.buildBackgroundLayer = function () {
     bgLayer.clearLayers();
     if (App.state.activeView === 'full' || !App.state.showBg || !App.GEOM) return;
@@ -197,6 +225,7 @@
         weight: 2.8,
         opacity: 0.72,
         lineCap: 'round',
+        bubblingMouseEvents: false,
       }).addTo(bgLayer);
 
       const title = p.name || 'Unnamed piste';
@@ -216,6 +245,7 @@
         weight: isDrag ? 2.3 : 2.1,
         dashArray: isDrag ? '3 5' : '5 5',
         opacity: isDrag ? 0.8 : 0.68,
+        bubblingMouseEvents: false,
       }).addTo(bgLayer);
       const title = l.name || 'Ski lift';
       const kind = rawKind.replace(/_/g, ' ');
@@ -770,6 +800,7 @@
             weight: 3,
             dashArray: '4 7',
             opacity: 0.42,
+            bubblingMouseEvents: false,
           }).addTo(ghostLayer);
           gl.bindTooltip(`<em>Inactive option (${esc(seg.label)}):</em> ${esc(st.name)} [${esc(st.type)}]`, { sticky: true });
         });
@@ -1217,12 +1248,19 @@
     // If the searched piste/lift is on today's active route, focus that route step directly!
     if (state.activeView !== 'all' && state.activeView !== 'full') {
       const normTarget = App.normalizeText(feature.name);
-      const matchIdx = state.resolvedSteps.findIndex(
-        (st) =>
-          App.normalizeText(st.name) === normTarget &&
-          ((feature.kind === 'lift' && (st.kind === 'lift' || st.kind === 'lift_download')) ||
-            (feature.kind === 'piste' && st.kind === 'piste'))
-      );
+      const matchIdx = state.resolvedSteps.findIndex((st) => {
+        if (feature.kind === 'piste') {
+          if (st.kind !== 'piste') return false;
+          if (feature.resortPisteId) {
+            return App.matchResortPisteId(st.name, st.coords) === feature.resortPisteId;
+          }
+          return App.normalizeText(st.name) === normTarget;
+        }
+        return (
+          (st.kind === 'lift' || st.kind === 'lift_download') &&
+          App.normalizeText(st.name) === normTarget
+        );
+      });
       if (matchIdx >= 0) {
         App.focusStep(matchIdx, true, undefined, true);
         return;

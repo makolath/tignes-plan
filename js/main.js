@@ -176,6 +176,7 @@
   function focusFlowIndex(flowIdx) {
     const item = state.resolvedFlow[flowIdx];
     if (!item) return;
+    if (App.map && App.map.closePopup) App.map.closePopup();
     if (item.kind === 'descent') {
       App.focusDescent(item.descentId, true, true);
     } else {
@@ -217,6 +218,7 @@
 
   function stepPrev() {
     App.stopPlay();
+    if (App.map && App.map.closePopup) App.map.closePopup();
     if (state.stepMode === 'runs') {
       if (!state.resolvedFlow.length) return;
       const cur = getCurrentFlowIndex();
@@ -239,6 +241,7 @@
 
   function stepNext() {
     App.stopPlay();
+    if (App.map && App.map.closePopup) App.map.closePopup();
     if (state.stepMode === 'runs') {
       if (!state.resolvedFlow.length) return;
       const cur = getCurrentFlowIndex();
@@ -263,6 +266,7 @@
       App.stopPlay();
       return;
     }
+    if (App.map && App.map.closePopup) App.map.closePopup();
     if (state.stepMode === 'runs') {
       if (!state.resolvedFlow.length) return;
       if (App.isMobile()) App.setMobileSheet('peek');
@@ -390,14 +394,8 @@
         active.blur();
         return;
       }
-      if (state.stepIndex >= 0 || state.activeDescentId >= 0 || state.focusedResortPisteId) {
-        App.stopPlay();
-        state.stepIndex = -1;
-        state.activeDescentId = -1;
-        state.focusedResortPisteId = null;
-        App.highlightCurrentStep(false);
-        App.updatePlaybackUI();
-      }
+      if (App.map && App.map.closePopup) App.map.closePopup();
+      App.clearMapFocus();
       return;
     }
 
@@ -479,6 +477,7 @@
       App.closeSearch();
       closeLayersPopover();
       App.syncSidebarDom();
+      App.syncPopupPadding();
       App.renderTabs();
       App.renderPanels();
       App.buildBackgroundLayer();
