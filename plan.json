@@ -260,11 +260,11 @@
         },
         {
           "id": "d2_bonus",
-          "label": "Bonus Laps: Rabotch/Epena & Bollin/Fresse",
+          "label": "Bonus Lap: Rabotch & Epena (Glacier)",
           "kind": "boolean",
           "category": "bonus",
           "default": false,
-          "description": "Adds a second glacier lap via Rabotch -> Epena and a Fresse bowl cruise."
+          "description": "Adds a second glacier lap via Funiculaire -> Rabotch -> Epena -> Double M."
         },
         {
           "id": "d2_return",
@@ -379,7 +379,7 @@
           ]
         },
         {
-          "label": "Bonus: Rabotch/Epena Glacier Lap & Fresse",
+          "label": "Bonus: Rabotch & Epena Glacier Lap",
           "tag": "bonus",
           "when": {
             "toggle": "d2_bonus",
@@ -392,14 +392,6 @@
             "Epena",
             "Face",
             "Double M",
-            "Val Claret",
-            "Bollin",
-            "Fresse - Lift",
-            "Fresse",
-            "Verte Mont Blanc",
-            "Tommeuses",
-            "Henri",
-            "Prariond",
             "Val Claret"
           ]
         },
