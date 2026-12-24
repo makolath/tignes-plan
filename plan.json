@@ -271,16 +271,16 @@
           "label": "Return to Tignes Le Lac",
           "kind": "choice",
           "category": "return",
-          "default": "val_claret_shuttle",
+          "default": "tichot_grattalu",
           "description": "Choose how to get back to Tignes 2100 without drag lifts.",
           "options": [
             {
-              "value": "val_claret_shuttle",
-              "label": "Val Claret + Free Shuttle (No Black)"
-            },
-            {
               "value": "tichot_grattalu",
               "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
+            },
+            {
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
             },
             {
               "value": "crocus_black",
@@ -302,6 +302,7 @@
             "Paquis",
             "Henri",
             "Prariond",
+            "Boiu",
             "Val Claret"
           ]
         },
@@ -318,6 +319,7 @@
             "Henri",
             "Campanules",
             "Prariond",
+            "Boiu",
             "Val Claret"
           ]
         },
@@ -334,7 +336,6 @@
             "Grand Motte - Gondola",
             "Glacier",
             "Dahu",
-            "Vanoise",
             "Rimaye",
             "Face",
             "Double M",
@@ -354,7 +355,6 @@
             "Grand Motte - Gondola",
             "Descente",
             "Dahu",
-            "Vanoise",
             "Rimaye",
             "Face",
             "Double M",
@@ -432,7 +432,6 @@
             "Perce Neige",
             "Anemone",
             "Gentiane",
-            "Combe",
             "Tignes 2100"
           ]
         },
