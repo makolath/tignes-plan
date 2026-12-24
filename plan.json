@@ -984,7 +984,7 @@
       "id": "day5",
       "dayNumber": 5,
       "title": "Borsat, Grand Pre & La Daille (Bellevarde)",
-      "subtitle": "Wide-open bowls, La Daille carving reds & Funival — zero Santons or Tommeuses repeat",
+      "subtitle": "Wide-open bowls, La Daille carving reds, Funival & Crocus/Rosset ski-in return",
       "bestWeather": "Good visibility",
       "freeTime": "2 - 3 hrs",
       "color": "#ea580c",
@@ -992,7 +992,7 @@
         "Stays on the sunny Grand Pre & La Daille bowls by default so you don't repeat the narrow Santons canyon.",
         "Keep speed up entering Genepy G and Verte Top to avoid flat spots on a snowboard.",
         "Funival underground funicular from La Daille is super fast and weatherproof.",
-        "Toggle the optional Bellevarde Face / Joseray side-trip if your group wants a Val d'Isere village lap."
+        "Default return skis 3J -> Tommeuses -> Crocus -> Rosset straight into Tignes Le Lac; switch to Toviere Download or Borsat Shuttle for a no-black return."
       ],
       "toggles": [
         {
@@ -1002,6 +1002,14 @@
           "category": "bonus",
           "default": false,
           "description": "Adds an extra Daille gondola lap covering Diebold -> Piste G back to La Daille."
+        },
+        {
+          "id": "d5_bonus_marmottes",
+          "label": "Bonus Lap: Verte Bowl (via Marmottes Express)",
+          "kind": "boolean",
+          "category": "bonus",
+          "default": false,
+          "description": "Adds a 1.7 km sunny Verte bowl cruise from Bellevarde down to Marmottes Express and back up."
         },
         {
           "id": "d5_bellevarde",
@@ -1034,9 +1042,13 @@
           "label": "Return to Tignes Le Lac",
           "kind": "choice",
           "category": "return",
-          "default": "borsat_shuttle",
-          "description": "Defaults to the scenic Borsat -> Isolee -> Val Claret return (distinct from Tommeuses).",
+          "default": "crocus_black",
+          "description": "Direct ski-in via 3J -> Tommeuses -> Crocus -> Rosset (Black) by default, or pick a no-black return.",
           "options": [
+            {
+              "value": "crocus_black",
+              "label": "3J -> Tommeuses -> Crocus -> Rosset (Optional Black)"
+            },
             {
               "value": "borsat_shuttle",
               "label": "Borsat -> Isolee -> Val Claret + Shuttle (No Black)"
@@ -1048,10 +1060,6 @@
             {
               "value": "tichot_grattalu",
               "label": "Borsat -> Val Claret -> Tichot -> Grattalu Blues (No Black)"
-            },
-            {
-              "value": "crocus_black",
-              "label": "3J -> Tommeuses -> Crocus -> Rosset (Optional Black)"
             }
           ]
         }
@@ -1071,8 +1079,6 @@
             "Genepy G",
             "Grand Pre - Lift",
             "Club des Sports",
-            "Grand Pre - Lift",
-            "Grand Pre",
             "Genepy G",
             "Fontaine Froide - Lift",
             "Rocher De Bellevarde"
@@ -1114,6 +1120,20 @@
           "nodes": [
             "La Daille",
             "Funival",
+            "Rocher De Bellevarde"
+          ]
+        },
+        {
+          "label": "Bonus: Verte Bowl (via Marmottes Express)",
+          "tag": "bonus",
+          "when": {
+            "toggle": "d5_bonus_marmottes",
+            "equals": true
+          },
+          "nodes": [
+            "Rocher De Bellevarde",
+            "Verte Top",
+            "Marmottes Express",
             "Rocher De Bellevarde"
           ]
         },

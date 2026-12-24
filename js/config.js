@@ -3,7 +3,7 @@
 (function (App) {
   'use strict';
 
-  App.STORAGE_KEY = 'tignes_plan_state_v4';
+  App.STORAGE_KEY = 'tignes_plan_state_v5';
   App.TRANSPARENT_TILE =
     'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
