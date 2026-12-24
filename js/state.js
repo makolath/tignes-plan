@@ -795,7 +795,7 @@
     const day = PLAN.days.find((d) => d.id === App.state.activeView);
     const title = day
       ? `Tignes Day ${day.dayNumber}: ${day.title}`
-      : "Tignes & Val d'Isère 6-Day Plan";
+      : "Tignes & Val d'Isère 5+1 Day Plan";
     if (navigator.share) {
       try {
         await navigator.share({ title, url });

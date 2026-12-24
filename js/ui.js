@@ -144,7 +144,7 @@
     const optLabel =
       state.activeView === 'full' ? 'Resort Info' : state.activeView === 'all' ? 'Overview' : 'Options';
     const routeLabel =
-      state.activeView === 'full' ? 'All Pistes' : state.activeView === 'all' ? '6 Days' : 'Route List';
+      state.activeView === 'full' ? 'All Pistes' : state.activeView === 'all' ? '5+1 Days' : 'Route List';
     if (optBtn) {
       const isActive = state.mobileSheetTab === 'options';
       optBtn.textContent = optLabel;
@@ -239,7 +239,7 @@
     allBtn.className = `day-tab ${isAll ? 'active' : ''}`;
     allBtn.setAttribute('aria-pressed', String(isAll));
     allBtn.textContent = 'All';
-    allBtn.title = 'Overlay all 6 planned days';
+    allBtn.title = 'Overlay all 5 planned days';
     allBtn.onclick = () => App.selectView('all');
     container.appendChild(allBtn);
 
@@ -345,8 +345,8 @@
           : '1,550m – 3,456m';
 
       container.innerHTML = `
-        <h2 class="day-title">All 6 Days Coverage</h2>
-        <p class="day-subtitle">Live totals and resort coverage calculated from your currently selected alternatives across all 6 days.</p>
+        <h2 class="day-title">All 5 Planned Days Coverage</h2>
+        <p class="day-subtitle">Live totals and resort coverage calculated from your currently selected alternatives across all 5 planned days (plus Day 6 free).</p>
 
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -757,6 +757,19 @@
         card.onclick = () => App.selectView(d.id);
         container.appendChild(card);
       });
+      const freeCard = document.createElement('div');
+      freeCard.className = 'toggle-card';
+      freeCard.style.cursor = 'pointer';
+      freeCard.style.borderLeft = '4px solid #64748b';
+      freeCard.innerHTML = `
+        <div class="toggle-label">Day 6: Free Exploration / Weather Buffer</div>
+        <div class="toggle-desc">100% open day to revisit favorites, hit uncovered runs, or swap earlier if weather closes a glacier. Tap to open Full Resort map.</div>
+        <div class="meta-pills" style="margin:6px 0 0">
+          <span class="meta-pill">🗺 Open Full Resort Map</span>
+        </div>
+      `;
+      freeCard.onclick = () => App.selectView('full');
+      container.appendChild(freeCard);
       return;
     }
 
@@ -966,7 +979,7 @@
 
     if (state.activeView === 'all') {
       const totals = App.computeAllDaysTotals();
-      if (sheetHeading) sheetHeading.textContent = 'All 6 Days Overview';
+      if (sheetHeading) sheetHeading.textContent = 'All 5+1 Days Overview';
       if (sheetStats) {
         sheetStats.textContent = `${totals.skiKm}km · ↓${totals.vertDrop.toLocaleString()}m`;
         sheetStats.classList.remove('is-focused');
@@ -1099,7 +1112,7 @@
       if (rightHeader) {
         rightHeader.innerHTML = `
           <div class="right-header-top">
-            <h2>6-Day Schedule</h2>
+            <h2>5+1 Day Schedule</h2>
             <span class="meta-pill" data-right-pill="1">Click to open</span>
           </div>
         `;

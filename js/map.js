@@ -678,10 +678,10 @@
       resortPistes.forEach((piste) => {
         const color = App.TYPE_COLOR[piste.type] || '#2563eb';
         const dayBtns = piste.dayIds.length
-          ? `<div class="popup-also">In 6-day plan: ${piste.dayIds
+          ? `<div class="popup-also">In 5-day plan: ${piste.dayIds
               .map((did) => `<button class="popup-day-btn" data-jump-day="${esc(did)}">Day ${esc(did.replace(/^day/, ''))}</button>`)
               .join(' ')}</div>`
-          : '<div style="margin-top:4px;font-size:11px;color:#64748b">Off-plan resort piste (free exploration)</div>';
+          : '<div style="margin-top:4px;font-size:11px;color:#64748b">Off-plan resort piste (Day 6 free exploration)</div>';
         const popupHtml = `<div style="min-width:190px;max-width:260px">
           <div style="font-weight:800;font-size:13.5px">${esc(piste.name)}</div>
           <div style="margin-top:2px;font-size:11.5px;color:#475569;text-transform:capitalize">
@@ -1308,7 +1308,7 @@
             return `<button class="popup-day-btn" data-jump-day="${esc(did)}">Day ${esc(num)}</button>`;
           })
           .join(' ')}</div>`
-      : `<div style="margin-top:4px;font-size:11px;color:#64748b">Not in the 6-day itinerary</div>`;
+      : `<div style="margin-top:4px;font-size:11px;color:#64748b">Off-plan (great for Day 6 free exploration)</div>`;
     const dragWarn = feature.isDrag
       ? `<div class="popup-drag-warn">⚠️ Drag lift — avoid on snowboard</div>`
       : '';

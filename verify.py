@@ -101,7 +101,7 @@ function loadApp(initialHash = '') {
 
 const App = loadApp('');
 const PLAN = App.PLAN;
-if (!PLAN || PLAN.days.length !== 6) throw new Error('Expected 6 days in TIGNES_PLAN');
+if (!PLAN || PLAN.days.length !== 5) throw new Error('Expected 5 planned days in TIGNES_PLAN');
 
 let totalCombos = 0;
 let totalSteps = 0;
@@ -183,19 +183,19 @@ if (
   throw new Error(`Invalid dynamic All-days totals: ${JSON.stringify(totals)}`);
 }
 
-// Switching Day 4 & Day 5 returns off Crocus black should yield 0 active black options & exact non-black parity
+// Switching Day 3 & Day 4 returns off Crocus black should yield 0 active black options & exact non-black parity
+App.state.toggles.d3_return = 'toviere_download';
 App.state.toggles.d4_return = 'toviere_download';
-App.state.toggles.d5_return = 'toviere_download';
 const noBlacks = App.computeAllDaysTotals();
 if (noBlacks.activeBlackOptions !== 0 || noBlacks.matchedResortPistes !== noBlacks.matchedNonBlackPistes) {
   throw new Error(`Expected 0 black options with no-black returns, got ${JSON.stringify(noBlacks)}`);
 }
 
-// Verify Day 3 black choice toggle (La Sache) is counted as an active black option
-App.state.toggles.d3_sache = 'sache_arcosses';
+// Verify Day 1 black choice toggle (La Sache) is counted as an active black option
+App.state.toggles.d1_sache = 'sache_arcosses';
 const withSache = App.computeAllDaysTotals();
 if (withSache.activeBlackOptions !== 1) {
-  throw new Error(`Expected activeBlackOptions=1 with d3_sache=sache_arcosses, got ${withSache.activeBlackOptions}`);
+  throw new Error(`Expected activeBlackOptions=1 with d1_sache=sache_arcosses, got ${withSache.activeBlackOptions}`);
 }
 Object.assign(App.state.toggles, App.DEFAULT_TOGGLES);
 
@@ -221,12 +221,12 @@ const badApp = loadApp('#day=day99&unknown_toggle=1');
 if (badApp.state.activeView !== 'day1') throw new Error('Bad URL hash did not fall back to day1');
 
 // Verify valid URL hash restores specific day, toggles, and food choice
-const goodApp = loadApp('#day=day5&d5_bellevarde=face_black&d5_bonus_daille=1&food=l_empreinte_avaline');
+const goodApp = loadApp('#day=day3&d3_bellevarde=face_black&d3_bonus_daille=1&food=l_empreinte_avaline');
 if (
-  goodApp.state.activeView !== 'day5' ||
-  goodApp.state.toggles.d5_bellevarde !== 'face_black' ||
-  goodApp.state.toggles.d5_bonus_daille !== true ||
-  goodApp.state.foodChoices.day5 !== 'l_empreinte_avaline'
+  goodApp.state.activeView !== 'day3' ||
+  goodApp.state.toggles.d3_bellevarde !== 'face_black' ||
+  goodApp.state.toggles.d3_bonus_daille !== true ||
+  goodApp.state.foodChoices.day3 !== 'l_empreinte_avaline'
 ) {
   throw new Error('Valid URL hash did not hydrate state');
 }
