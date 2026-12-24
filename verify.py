@@ -178,10 +178,16 @@ if (
   totals.liftCoveragePct <= 0 ||
   totals.liftCoveragePct > 100 ||
   totals.vertAscent <= 0 ||
-  totals.activeBlackOptions !== 0 ||
-  totals.matchedResortPistes !== totals.matchedNonBlackPistes
+  totals.activeBlackOptions !== 1
 ) {
   throw new Error(`Invalid dynamic All-days totals: ${JSON.stringify(totals)}`);
+}
+
+// Switching Day 4 return off Crocus black should yield 0 active black options & exact non-black parity
+App.state.toggles.d4_return = 'toviere_download';
+const noBlacks = App.computeAllDaysTotals();
+if (noBlacks.activeBlackOptions !== 0 || noBlacks.matchedResortPistes !== noBlacks.matchedNonBlackPistes) {
+  throw new Error(`Expected 0 black options with d4_return=toviere_download, got ${JSON.stringify(noBlacks)}`);
 }
 
 // Verify Day 3 black choice toggle (La Sache) is counted as an active black option

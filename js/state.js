@@ -663,11 +663,18 @@
           const val = App.state.toggles[t.id];
           if (t.category === 'bonus' && val === true) {
             activeBonusOptions++;
-          } else if (val !== t.default) {
-            const baseBlackCount = countBlackPistesFor(day, { [t.id]: t.default });
-            if (curBlackCount > baseBlackCount) {
-              activeBlackOptions++;
-            }
+            return;
+          }
+          const domain =
+            t.kind === 'boolean' ? [false, true] : (t.options || []).map((o) => o.value);
+          let minBlackCount = curBlackCount;
+          domain.forEach((optVal) => {
+            if (optVal === val) return;
+            const c = countBlackPistesFor(day, { [t.id]: optVal });
+            if (c < minBlackCount) minBlackCount = c;
+          });
+          if (curBlackCount > minBlackCount) {
+            activeBlackOptions++;
           }
         });
 

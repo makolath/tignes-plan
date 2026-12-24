@@ -689,10 +689,10 @@
       "freeTime": "1.5 - 2.5 hrs (be on Vallon de Iseran by 14:30)",
       "color": "#dc2626",
       "tips": [
-        "Farthest day from Tignes Le Lac — go straight out via Toviere -> Marmottes -> Solaise -> Laisinant with no detours.",
+        "Farthest day from Tignes Le Lac — go straight out via Toviere -> Marmottes -> Solaise -> Leissieres with no detours.",
         "Do NOT drop into Pays Desert (Blue) — it exits only to a button lift.",
         "Stay seated on the Leissieres chairlift over the ridge ('The Roller Coaster')!",
-        "Default return downloads Toviere gondola straight into Tignes Le Lac to save legs after the big glacier tour."
+        "Default return skis Crocus -> Rosset straight into Tignes Le Lac; switch to Toviere Download or Tichot Blues if legs are tired."
       ],
       "toggles": [
         {
@@ -700,9 +700,13 @@
           "label": "Outbound Route from Solaise to Pisaillas",
           "kind": "choice",
           "category": "variant",
-          "default": "laisinant_red",
-          "description": "Direct approach from Solaise top into the Fornet/Pisaillas glacier valley (skips Datcha/Fourche detours).",
+          "default": "leissieres_out",
+          "description": "Approach from Solaise top into the Fornet/Pisaillas glacier valley (Double Roller Coaster via Leissieres by default).",
           "options": [
+            {
+              "value": "leissieres_out",
+              "label": "Double Roller Coaster: Glacier Lift -> Leissieres -> Pont Abatte"
+            },
             {
               "value": "laisinant_red",
               "label": "Direct: Piste L -> Laisinant -> Table d'orientation (Red)"
@@ -710,10 +714,6 @@
             {
               "value": "laisinant_blue",
               "label": "Easier: Piste L -> Laisinant -> Arollay -> Vallon (Blue)"
-            },
-            {
-              "value": "leissieres_out",
-              "label": "Double Roller Coaster: Glacier Lift -> Leissieres -> Pont Abatte"
             }
           ]
         },
@@ -730,24 +730,24 @@
           "label": "Return to Tignes Le Lac",
           "kind": "choice",
           "category": "return",
-          "default": "toviere_download",
-          "description": "Fastest direct download straight into Tignes Le Lac by default, or pick a ski-in/shuttle alternative.",
+          "default": "crocus_black",
+          "description": "Direct ski-in via Crocus -> Rosset (Black) by default, or pick a no-black download/ski-in/shuttle alternative.",
           "options": [
+            {
+              "value": "crocus_black",
+              "label": "Ski Crocus -> Rosset (Optional Black)"
+            },
             {
               "value": "toviere_download",
               "label": "Toviere Gondola Download (Fastest, No Black)"
-            },
-            {
-              "value": "val_claret_shuttle",
-              "label": "Val Claret + Free Shuttle (No Black)"
             },
             {
               "value": "tichot_grattalu",
               "label": "Val Claret -> Tichot -> Grattalu Blues (No Black)"
             },
             {
-              "value": "crocus_black",
-              "label": "Ski Crocus -> Rosset (Optional Black)"
+              "value": "val_claret_shuttle",
+              "label": "Val Claret + Free Shuttle (No Black)"
             }
           ]
         }
@@ -914,7 +914,6 @@
           "nodes": [
             "Tommeuses",
             "Henri",
-            "Prariond",
             "Val Claret",
             "Tichot",
             "Grattalu - Lift",
@@ -924,7 +923,6 @@
             "Perce Neige",
             "Anemone",
             "Gentiane",
-            "Combe",
             "Tignes 2100"
           ]
         },
