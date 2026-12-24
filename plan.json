@@ -520,11 +520,11 @@
         },
         {
           "id": "d3_bonus_1800",
-          "label": "Bonus: Extra Tignes 1800 Colchique & Myrtilles Laps",
+          "label": "Bonus Lap: Melezes -> Colchique -> Myrtilles",
           "kind": "boolean",
           "category": "bonus",
           "default": true,
-          "description": "Adds the scenic Myrtilles green valley lap and Tignes 1800 Colchique blue loop."
+          "description": "Adds one continuous 4.8 km descent from top of Boisses via Melezes, Colchique & Myrtilles down to Les Brevieres."
         }
       ],
       "segments": [
@@ -590,30 +590,25 @@
           ]
         },
         {
-          "label": "Les Brevieres & Tignes 1800 Bonus Laps",
+          "label": "Ascent from Les Brevieres to Boisses",
+          "tag": "core",
+          "nodes": [
+            "Brevieres",
+            "Boisses"
+          ]
+        },
+        {
+          "label": "Bonus: Melezes -> Colchique -> Myrtilles Full Descent",
           "tag": "bonus",
           "when": {
             "toggle": "d3_bonus_1800",
             "equals": true
           },
           "nodes": [
-            "Brevieres",
-            "Myrtilles",
-            "Brevieres",
             "Boisses",
             "Melezes",
             "Colchique",
-            "Boisses"
-          ]
-        },
-        {
-          "label": "Direct Ascent from Les Brevieres",
-          "tag": "core",
-          "when": {
-            "toggle": "d3_bonus_1800",
-            "equals": false
-          },
-          "nodes": [
+            "Myrtilles",
             "Brevieres",
             "Boisses"
           ]
