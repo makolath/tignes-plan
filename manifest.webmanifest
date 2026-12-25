@@ -1,7 +1,7 @@
 {
-  "name": "Tignes & Val d'Isère — 6-Day Snowboard Map",
+  "name": "Tignes & Val d'Isère — 5+1 Day Snowboard Map",
   "short_name": "Tignes Map",
-  "description": "Offline-ready 6-day interactive ski & snowboard route planner for Tignes and Val d'Isère.",
+  "description": "Offline-ready 5+1 day interactive ski & snowboard route planner for Tignes and Val d'Isère.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

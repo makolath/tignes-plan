@@ -1680,9 +1680,6 @@ body {
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
 }
-.popover-btn-row.two-col {
-  grid-template-columns: repeat(2, 1fr);
-}
 .popover-btn-row .tool-btn {
   min-height: 40px;
   font-size: 12px;

@@ -378,6 +378,7 @@ interface TignesAppNamespace {
   stepLayerIndex: Map<number, L.Polyline>;
 
   isMobile(): boolean;
+  distMeters(a: L.LatLngTuple, b: L.LatLngTuple): number;
   normalizeText(str: string): string;
   formatDist(m: number | null | undefined): string;
   formatDuration(minutes: number | null | undefined): string;

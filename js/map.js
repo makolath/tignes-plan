@@ -325,9 +325,7 @@
     const lens = [];
     const cosLat = Math.cos((Math.PI * 45.46) / 180);
     for (let i = 0; i < coords.length - 1; i++) {
-      const dlat = (coords[i + 1][0] - coords[i][0]) * 111320;
-      const dlon = (coords[i + 1][1] - coords[i][1]) * 111320 * cosLat;
-      const d = Math.hypot(dlat, dlon);
+      const d = App.distMeters(coords[i], coords[i + 1]);
       lens.push(d);
       total += d;
     }
@@ -1182,7 +1180,7 @@
       }).addTo(highlightLayer);
     });
     if (panTo && allPts.length) {
-      focusBoundsStable(L.latLngBounds(allPts));
+      map.fitBounds(L.latLngBounds(allPts), { ...App.getFitPadding(), maxZoom: 15, animate: true });
     }
   };
 

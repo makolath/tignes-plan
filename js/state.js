@@ -187,6 +187,17 @@
       if (state.foodChoices[day.id] && state.foodChoices[day.id] !== DEFAULT_FOOD_CHOICES[day.id]) {
         params.set('food', state.foodChoices[day.id]);
       }
+    } else if (state.activeView === 'all') {
+      PLAN.days.forEach((d) => {
+        d.toggles.forEach((t) => {
+          if (state.toggles[t.id] !== t.default) {
+            params.set(
+              t.id,
+              t.kind === 'boolean' ? (state.toggles[t.id] ? '1' : '0') : String(state.toggles[t.id])
+            );
+          }
+        });
+      });
     }
     try {
       history.replaceState(null, '', '#' + params.toString());
@@ -229,12 +240,9 @@
   /** @param {L.LatLngTuple[]} coords */
   function polylineLengthM(coords) {
     if (!coords || coords.length < 2) return 0;
-    const cosLat = Math.cos((Math.PI * 45.46) / 180);
     let total = 0;
     for (let i = 0; i < coords.length - 1; i++) {
-      const dlat = (coords[i + 1][0] - coords[i][0]) * 111320;
-      const dlon = (coords[i + 1][1] - coords[i][1]) * 111320 * cosLat;
-      total += Math.hypot(dlat, dlon);
+      total += App.distMeters(coords[i], coords[i + 1]);
     }
     return total;
   }
@@ -252,13 +260,10 @@
    * @param {L.LatLngTuple[]} g2
    */
   function minWayDistanceM(g1, g2) {
-    const cosLat = Math.cos((Math.PI * 45.46) / 180);
     let best = Infinity;
     for (let i = 0; i < g1.length; i++) {
       for (let j = 0; j < g2.length; j++) {
-        const dlat = (g1[i][0] - g2[j][0]) * 111320;
-        const dlon = (g1[i][1] - g2[j][1]) * 111320 * cosLat;
-        const d = Math.hypot(dlat, dlon);
+        const d = App.distMeters(g1[i], g2[j]);
         if (d < best) best = d;
       }
     }

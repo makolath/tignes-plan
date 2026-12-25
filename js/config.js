@@ -47,6 +47,13 @@
     return window.innerWidth <= 960;
   };
 
+  const COS_RESORT_LAT = Math.cos((Math.PI * 45.46) / 180);
+  App.distMeters = function (a, b) {
+    const dlat = (b[0] - a[0]) * 111320;
+    const dlon = (b[1] - a[1]) * 111320 * COS_RESORT_LAT;
+    return Math.hypot(dlat, dlon);
+  };
+
   App.normalizeText = function (str) {
     return String(str || '')
       .normalize('NFD')

@@ -1,4 +1,4 @@
-"""Automated verification suite for Tignes & Val d'Isere 6-Day Snowboard Map."""
+"""Automated verification suite for Tignes & Val d'Isere 5+1 Day Snowboard Map."""
 import json
 import os
 import re
@@ -28,15 +28,21 @@ def check_html_and_assets():
         p = ROOT / icon["src"].lstrip("./")
         assert p.exists() and p.stat().st_size > 0, f"Missing manifest icon: {icon['src']}"
 
-    # Verify every CORE_ASSETS entry in sw.js exists
+    # Verify every CORE_ASSETS entry in sw.js exists AND every local index.html asset is precached
     sw = (ROOT / "sw.js").read_text(encoding="utf-8")
     m = re.search(r"CORE_ASSETS\s*=\s*\[([\s\S]*?)\]", sw)
     assert m, "Could not find CORE_ASSETS in sw.js"
-    for entry in re.findall(r"'([^']+)'", m.group(1)):
+    sw_entries = set(re.findall(r"'([^']+)'", m.group(1)))
+    for entry in sw_entries:
         if entry == "./":
             continue
         p = ROOT / entry.lstrip("./")
         assert p.exists() and p.stat().st_size > 0, f"Missing sw.js CORE_ASSETS file: {entry}"
+    for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
+        if ref.startswith(("http://", "https://", "#")):
+            continue
+        norm_ref = "./" + ref.lstrip("./")
+        assert norm_ref in sw_entries, f"Asset in index.html missing from sw.js CORE_ASSETS: {ref}"
 
     # Verify every getElementById('...') in js/*.js exists as id="..." in index.html
     html_ids = set(re.findall(r'\bid="([^"]+)"', html))
