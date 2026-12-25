@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -14,6 +15,7 @@
   <link rel="stylesheet" href="vendor/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="app" id="appRoot" data-sheet="peek">
     <!-- FULL-VIEWPORT MAP (never resizes) -->
@@ -26,12 +28,15 @@
       <div class="mobile-day-strip">
         <div class="day-tabs" id="mobileDayTabs"></div>
       </div>
-      <button class="mobile-icon-btn" id="btnMobileLayers" title="Map Layers &amp; Legend" aria-label="Map Layers &amp; Legend">⚙</button>
+      <button class="mobile-icon-btn" id="btnMobileLayers" title="Map Layers &amp; Legend"
+        aria-label="Map Layers &amp; Legend">⚙</button>
     </header>
 
     <!-- Mobile Top-Left Circular Search Button & Expandable Search Box -->
-    <button class="mobile-search-fab" id="btnMobileSearch" title="Search pistes &amp; lifts" aria-label="Search pistes and lifts">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button class="mobile-search-fab" id="btnMobileSearch" title="Search pistes &amp; lifts"
+      aria-label="Search pistes and lifts">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"></circle>
         <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
       </svg>
@@ -39,7 +44,8 @@
     <div class="mobile-search-box" id="mobileSearchBox" role="search">
       <div class="search-input-row">
         <span class="search-icon" aria-hidden="true">🔍</span>
-        <input type="search" id="mobileSearchInput" placeholder="Search piste or lift..." autocomplete="off" aria-label="Search piste or lift" />
+        <input type="search" id="mobileSearchInput" placeholder="Search piste or lift..." autocomplete="off"
+          aria-label="Search piste or lift" />
         <button type="button" class="search-close-btn" id="btnMobileSearchClose" aria-label="Close search">✕</button>
       </div>
       <div class="search-results" id="mobileSearchResults"></div>
@@ -63,8 +69,10 @@
         </div>
       </div>
       <div class="popover-stack">
-        <button class="tool-btn" data-action="sharePlan" style="width:100%;min-height:40px">🔗 Share Current Day &amp; Options</button>
-        <button class="tool-btn" data-action="precacheTiles" style="width:100%;min-height:40px">⬇ Save Offline Map (IGN + Sat)</button>
+        <button class="tool-btn" data-action="sharePlan" style="width:100%;min-height:40px">🔗 Share Current Day &amp;
+          Options</button>
+        <button class="tool-btn" data-action="precacheTiles" style="width:100%;min-height:40px">⬇ Save Offline Map (IGN
+          + Sat)</button>
       </div>
       <div class="popover-legend-grid">
         <div class="legend-row"><span class="legend-line" style="background:#16a34a"></span> Green</div>
@@ -80,8 +88,10 @@
 
     <!-- Mobile Thumb-Zone Floating Action Buttons -->
     <div class="mobile-fabs">
-      <button class="fab-btn hidden" data-action="recenterGps" title="Center on my GPS location" aria-label="Re-center on GPS">🎯</button>
-      <button class="fab-btn" data-action="toggleGps" title="Toggle live GPS tracking" aria-label="Toggle GPS">📍</button>
+      <button class="fab-btn hidden" data-action="recenterGps" title="Center on my GPS location"
+        aria-label="Re-center on GPS">🎯</button>
+      <button class="fab-btn" data-action="toggleGps" title="Toggle live GPS tracking"
+        aria-label="Toggle GPS">📍</button>
       <button class="fab-btn" data-action="fitDay" title="Fit day route on map" aria-label="Fit Route">⤢</button>
     </div>
 
@@ -99,7 +109,8 @@
             <button class="sheet-tab-btn" id="btnSheetRoute" data-sheet-tab="route">Route List</button>
           </div>
           <div class="sheet-step-mini" id="mobileStepMini">
-            <button class="mode-mini-btn" data-action="toggleStepMode" id="mobileStepModeBtn" title="Switch between full Runs and sub-Steps" aria-label="Toggle Runs or Steps mode">Runs</button>
+            <button class="mode-mini-btn" data-action="toggleStepMode" id="mobileStepModeBtn"
+              title="Switch between full Runs and sub-Steps" aria-label="Toggle Runs or Steps mode">Runs</button>
             <button data-action="stepPrev" aria-label="Previous">◀</button>
             <button class="primary" data-action="stepPlay" aria-label="Play route">▶</button>
             <button data-action="stepNext" aria-label="Next">▶|</button>
@@ -122,19 +133,24 @@
       <div class="desktop-search-wrap" id="desktopSearchWrap" role="search">
         <div class="search-input-row compact">
           <span class="search-icon" aria-hidden="true">🔍</span>
-          <input type="search" id="desktopSearchInput" placeholder="Find piste or lift... (/)" autocomplete="off" aria-label="Search piste or lift" />
-          <button type="button" class="search-close-btn hidden" id="btnDesktopSearchClear" aria-label="Clear search">✕</button>
+          <input type="search" id="desktopSearchInput" placeholder="Find piste or lift... (/)" autocomplete="off"
+            aria-label="Search piste or lift" />
+          <button type="button" class="search-close-btn hidden" id="btnDesktopSearchClear"
+            aria-label="Clear search">✕</button>
         </div>
         <div class="search-results" id="desktopSearchResults"></div>
       </div>
       <div class="panel-body" id="leftBody"></div>
-      <button class="edge-toggle edge-toggle-left" id="btnToggleLeft" title="Hide Days &amp; Alternatives sidebar" aria-label="Toggle left sidebar">&#9664;</button>
+      <button class="edge-toggle edge-toggle-left" id="btnToggleLeft" title="Hide Days &amp; Alternatives sidebar"
+        aria-label="Toggle left sidebar">&#9664;</button>
     </aside>
 
     <div class="desktop-toolbar">
       <div class="toolbar-card">
-        <button class="tool-btn active" data-basemap="ign" title="Static offline-ready French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
-        <button class="tool-btn" data-basemap="sat" title="Static offline-ready French IGN Satellite Imagery">Satellite</button>
+        <button class="tool-btn active" data-basemap="ign"
+          title="Static offline-ready French IGN Alpine Topographical Map with elevation contours">IGN Topo</button>
+        <button class="tool-btn" data-basemap="sat"
+          title="Static offline-ready French IGN Satellite Imagery">Satellite</button>
         <button class="tool-btn" data-basemap="topo" title="Live OpenTopoMap (requires internet)">OpenTopo</button>
       </div>
       <div class="toolbar-card">
@@ -142,7 +158,8 @@
         <button class="tool-btn active" data-action="toggleGhosts">Inactive Alts</button>
         <button class="tool-btn active" data-action="toggleScenic">📷 Photo Spots</button>
         <button class="tool-btn" data-action="fitDay">Fit Route</button>
-        <button class="tool-btn" data-action="sharePlan" title="Copy shareable link for this day &amp; options">🔗 Share</button>
+        <button class="tool-btn" data-action="sharePlan" title="Copy shareable link for this day &amp; options">🔗
+          Share</button>
       </div>
     </div>
 
@@ -151,15 +168,18 @@
       <div class="desktop-bottom-controls">
         <div class="playback-bar" id="playbackBar">
           <div class="mode-toggle" role="group" aria-label="Playback granularity">
-            <button type="button" class="mode-btn active" data-step-mode="runs" title="Step lift by lift and full descent">Runs</button>
-            <button type="button" class="mode-btn" data-step-mode="steps" title="Step piste sub-section by sub-section">Steps</button>
+            <button type="button" class="mode-btn active" data-step-mode="runs"
+              title="Step lift by lift and full descent">Runs</button>
+            <button type="button" class="mode-btn" data-step-mode="steps"
+              title="Step piste sub-section by sub-section">Steps</button>
           </div>
           <button class="pb-btn" data-action="stepPrev">◀ Prev</button>
           <button class="pb-btn primary pb-play-btn" data-action="stepPlay" id="desktopPlayBtn">▶ Play</button>
           <button class="pb-btn" data-action="stepNext">Next ▶</button>
         </div>
         <div class="toolbar-card">
-          <button class="tool-btn" data-action="toggleGps" id="desktopGpsBtn" title="Show live GPS position on the mountain">📍 GPS</button>
+          <button class="tool-btn" data-action="toggleGps" id="desktopGpsBtn"
+            title="Show live GPS position on the mountain">📍 GPS</button>
           <button class="tool-btn hidden" data-action="recenterGps" title="Center map on your GPS position">🎯</button>
         </div>
       </div>
@@ -179,7 +199,8 @@
     <aside class="panel panel-right" id="rightPanel">
       <div class="right-header" id="rightHeader"></div>
       <div class="panel-body" id="rightBody"></div>
-      <button class="edge-toggle edge-toggle-right" id="btnToggleRight" title="Hide Route List sidebar" aria-label="Toggle right sidebar">&#9654;</button>
+      <button class="edge-toggle edge-toggle-right" id="btnToggleRight" title="Hide Route List sidebar"
+        aria-label="Toggle right sidebar">&#9654;</button>
     </aside>
 
     <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
@@ -192,10 +213,13 @@
   <!-- App Modules -->
   <script src="js/config.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/pois.js"></script>
   <script src="js/map.js"></script>
   <script src="js/gps.js"></script>
   <script src="js/search.js"></script>
+  <script src="js/panels.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>
+
 </html>

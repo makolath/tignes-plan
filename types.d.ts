@@ -404,6 +404,7 @@ interface TignesAppNamespace {
   getFitPadding(): { paddingTopLeft: [number, number]; paddingBottomRight: [number, number] };
   syncPopupPadding(): void;
   buildBackgroundLayer(): void;
+  initPoiLayers(): void;
   buildHubMarkers(): void;
   renderFoodMarkers(): void;
   focusFoodStop(stopId: string, panTo?: boolean, dayId?: string): void;
@@ -433,6 +434,7 @@ interface TignesAppNamespace {
   openSheetTab(tab: 'options' | 'route'): void;
   initSheetDrag(): void;
   renderTabs(): void;
+  buildOptionsInto(container: HTMLElement | null): void;
   renderMobileSheetBody(): void;
   renderPanels(): void;
   selectView(viewId: string): void;

@@ -66,12 +66,13 @@ def check_html_and_assets():
             assert tp.exists() and tp.stat().st_size > 0, f"Missing static tile in manifest: {rel}"
             tile_count += 1
 
-    # Guard against placing a <button> inside a <label> (hijacks checkbox/radio clicks in HTML5)
-    ui_code = (ROOT / "js" / "ui.js").read_text(encoding="utf-8")
-    for label_block in re.findall(r"<label\b[^>]*>([\s\S]*?)</label>", ui_code):
-        assert "<button" not in label_block and "stepPillHtml" not in label_block, (
-            "Found <button> inside <label> in js/ui.js — this hijacks checkbox/radio toggling"
-        )
+    # Guard against placing a <button> inside a <label> across all js/*.js (hijacks checkbox/radio clicks in HTML5)
+    for jf in sorted((ROOT / "js").glob("*.js")):
+        code = jf.read_text(encoding="utf-8")
+        for label_block in re.findall(r"<label\b[^>]*>([\s\S]*?)</label>", code):
+            assert "<button" not in label_block and "stepPillHtml" not in label_block, (
+                f"Found <button> inside <label> in {jf.name} — this hijacks checkbox/radio toggling"
+            )
 
     print(f"[OK] HTML structure, local assets, manifest, sw.js precache, DOM IDs, and {tile_count} static tiles verified")
 

@@ -1,4 +1,4 @@
-const APP_CACHE = 'tignes-map-v16';
+const APP_CACHE = 'tignes-map-v17';
 const TILE_CACHE = 'tignes-tiles-v1';
 const NETWORK_TIMEOUT_MS = 2500;
 
@@ -10,9 +10,11 @@ const CORE_ASSETS = [
   './tiles_manifest.json',
   './js/config.js',
   './js/state.js',
+  './js/pois.js',
   './js/map.js',
   './js/gps.js',
   './js/search.js',
+  './js/panels.js',
   './js/ui.js',
   './js/main.js',
   './vendor/leaflet.css',

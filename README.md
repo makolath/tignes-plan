@@ -14,7 +14,7 @@ Interactive ski-route map for a 6-day snowboarding trip (5 planned days + 1 full
 2. Open the **`⚙` Layers** menu on mobile and tap **Save Offline Map (IGN + Sat)** to pre-cache all 916 static IGN Topo & Satellite tiles before heading up the lift.
 
 ## Project Files
-- `index.html`, `styles.css`, `js/` — Mobile-first interactive map app (`js/config.js`, `js/state.js`, `js/map.js`, `js/gps.js`, `js/search.js`, `js/ui.js`, `js/main.js`) with a peekable bottom sheet on phones, dual collapsible sidebars on desktop, and installable PWA support.
+- `index.html`, `styles.css`, `js/` — Mobile-first interactive map app (`js/config.js`, `js/state.js`, `js/pois.js`, `js/map.js`, `js/gps.js`, `js/search.js`, `js/panels.js`, `js/ui.js`, `js/main.js`) with a peekable bottom sheet on phones, dual collapsible sidebars on desktop, and installable PWA support.
 - `vendor/` — Locally bundled Leaflet CSS/JS (no CDN required offline).
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` — Offline PWA service worker (persistent tile cache + 2.5s network timeout fallback) & app icons.
 - `plan.json` — Structured 5+1 day itinerary, toggle definitions, curated `foodStops`, and `scenicSpots`.
