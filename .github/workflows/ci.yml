@@ -23,4 +23,4 @@ jobs:
         run: npx --yes -p typescript@5 tsc --noEmit -p jsconfig.json
 
       - name: Run route, asset, DOM & runtime verification suite
-        run: python verify.py
+        run: python scripts/verify.py

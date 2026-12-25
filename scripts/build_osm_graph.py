@@ -5,7 +5,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 OSM_WAYS_PATH = DATA_DIR / "osm_ways.json"
 ELEV_PATH = DATA_DIR / "elevations.json"

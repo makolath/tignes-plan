@@ -22,9 +22,9 @@ Interactive ski-route map for a 6-day snowboarding trip (5 planned days + 1 full
 - `map_data.js` — Bundled data loaded by `index.html`.
 - `tiles/` & `tiles_manifest.json` — 916 static WebP resort map tiles (zoom levels 11–15) and tile manifest for one-tap offline pre-caching.
 - `types.d.ts` & `jsconfig.json` — TypeScript definitions enabling `// @ts-check` validation across `js/*.js` with zero build step.
-- `build_all.py` & `verify.py` — One-command rebuild and automated verification suite:
+- `scripts/` — Offline Python data pipeline (`build_osm_graph.py`, `route_plan_osm.py`, `build_map_data.py`, `build_all.py`) and automated verification suite (`verify.py`):
   ```bash
-  python build_all.py
+  python scripts/build_all.py
   npx --yes -p typescript@5 tsc --noEmit -p jsconfig.json
   ```
 

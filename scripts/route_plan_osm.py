@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Callable, Literal, Optional, Union
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 GRAPH_PATH = ROOT / "data" / "osm_graph.json"
 PLAN_PATH = ROOT / "plan.json"
 

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 
 def check_html_and_assets():
     html = (ROOT / "index.html").read_text(encoding="utf-8")

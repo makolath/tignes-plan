@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 ROUTED_PATH = DATA_DIR / "routed_plan.json"
 OSM_WAYS_PATH = DATA_DIR / "osm_ways.json"
