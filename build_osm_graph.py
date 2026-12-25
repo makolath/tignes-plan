@@ -1,4 +1,3 @@
-import csv
 import json
 import math
 import re
@@ -10,7 +9,6 @@ ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
 OSM_WAYS_PATH = DATA_DIR / "osm_ways.json"
 ELEV_PATH = DATA_DIR / "elevations.json"
-CSV_PATH = ROOT / "Tignes pistes + lifts list - Pistes.csv"
 OUT_GRAPH = DATA_DIR / "osm_graph.json"
 
 def norm(s):
@@ -52,29 +50,9 @@ HUBS = {
     "hub:Fornet": {"name": "Le Fornet (1930m)", "point": [45.4504, 7.0116], "radius": 220},
 }
 
-def load_video_lookup():
-    """Load YouTube timestamped links from the CSV purely as a video reference lookup."""
-    by_norm = defaultdict(list)
-    if not CSV_PATH.exists():
-        return by_norm
-    with open(CSV_PATH, encoding="utf-8-sig") as f:
-        reader = csv.reader(f)
-        next(reader, None)
-        for row in reader:
-            if len(row) < 4:
-                continue
-            name, ntype, area, link = row[0].strip(), row[1].strip().lower(), row[2].strip(), row[3].strip()
-            if not link.startswith("http"):
-                continue
-            base = re.sub(r"\s*-\s*(lift|bar|button|gondola|e|w)\s*$", "", name, flags=re.I).strip()
-            is_lift = ntype in ("chairlift", "gondola", "funicular")
-            by_norm[(norm(base), is_lift)].append({"csvName": name, "area": area, "url": link})
-    return by_norm
-
 def main():
     ways = json.loads(OSM_WAYS_PATH.read_text(encoding="utf-8"))
     elevs = json.loads(ELEV_PATH.read_text(encoding="utf-8"))
-    video_lookup = load_video_lookup()
 
     def get_elev(lat, lon):
         k = pt_key(lat, lon)

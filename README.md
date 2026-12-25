@@ -1,6 +1,11 @@
-# Tignes & Val d'Isère — 6-Day Snowboard Route Planner
+# Tignes & Val d'Isère — 5+1 Day Snowboard Route Planner
 
-Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac (2100m)**, avoiding drag lifts (T-bars / button lifts) with toggleable black-run alternatives, bonus laps, return-to-base options, lift-to-lift descent highlighting, selectable mountain lunch stops (with ratings & Google Maps links), iconic photo spots, piste/lift search, a **Full** resort A–Z piste directory, timestamped YouTube previews, and live GPS tracking.
+Interactive ski-route map for a 6-day snowboarding trip (5 planned days + 1 full free exploration / weather buffer day) based in **Tignes Le Lac (2100m)**, avoiding drag lifts (T-bars / button lifts) with:
+- Toggleable black-run alternatives, bonus laps, and return-to-base options (with clickable `#step` impact badges)
+- Lift-to-lift **Descent Blocks**, dual-layer descent/sub-section map highlighting, and **Runs | Steps** playback mode
+- Live **expected completion times** for every section, run, lift, and full day (active & with lunch)
+- Live **All** resort coverage dashboard (distance, descent/ascent, piste/lift coverage %, difficulty mix)
+- Selectable mountain lunch & après-ski stops (with Google ratings & Google Maps links), iconic photo spots, piste/lift search, a **Full** resort A–Z piste directory, timestamped YouTube previews, and live GPS tracking.
 
 **Live map:** https://makolath.github.io/tignes-plan/
 
@@ -12,7 +17,7 @@ Interactive ski-route map for a 6-day snowboarding trip based in **Tignes Le Lac
 - `index.html`, `styles.css`, `js/` — Mobile-first interactive map app (`js/config.js`, `js/state.js`, `js/map.js`, `js/gps.js`, `js/search.js`, `js/ui.js`, `js/main.js`) with a peekable bottom sheet on phones, dual collapsible sidebars on desktop, and installable PWA support.
 - `vendor/` — Locally bundled Leaflet CSS/JS (no CDN required offline).
 - `sw.js`, `manifest.webmanifest`, `icon-*.png` — Offline PWA service worker (persistent tile cache + 2.5s network timeout fallback) & app icons.
-- `plan.json` — Structured 6-day itinerary, toggle definitions, curated `foodStops`, and `scenicSpots`.
+- `plan.json` — Structured 5+1 day itinerary, toggle definitions, curated `foodStops`, and `scenicSpots`.
 - `data/` — Single-source OSM ways (`osm_ways.json`), IGN RGE ALTI elevations (`elevations.json`), deterministic directed ski graph (`osm_graph.json`), and routed plan (`routed_plan.json`).
 - `map_data.js` — Bundled data loaded by `index.html`.
 - `tiles/` & `tiles_manifest.json` — 916 static WebP resort map tiles (zoom levels 11–15) and tile manifest for one-tap offline pre-caching.

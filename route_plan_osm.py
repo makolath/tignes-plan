@@ -1,4 +1,3 @@
-import csv
 import heapq
 import itertools
 import json
@@ -12,7 +11,6 @@ from typing import Callable, Literal, Optional, Union
 ROOT = Path(__file__).parent
 GRAPH_PATH = ROOT / "data" / "osm_graph.json"
 PLAN_PATH = ROOT / "plan.json"
-CSV_PATH = ROOT / "Tignes pistes + lifts list - Pistes.csv"
 
 def norm(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii")
