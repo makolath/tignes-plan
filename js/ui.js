@@ -643,8 +643,9 @@
 
   /** @param {IndexedRoutedStep} st */
   function buildStepMetaHtml(st) {
+    const timeStr = App.formatDuration(st.estMinutes);
     if (st.kind === 'shuttle') {
-      return `<span>${App.formatDist(st.length_m)} · Free bus (~5–10 min)</span>`;
+      return `<span>${App.formatDist(st.length_m)} · Free bus</span><span class="step-time" title="Est. wait + bus ride">⏱ ${timeStr}</span>`;
     }
     const parts = [];
     if (st.is_partial && st.full_length_m > 0) {
@@ -659,11 +660,16 @@
       const grade = st.avg_grade_pct ? ` · ${st.avg_grade_pct}%` : '';
       parts.push(`${st.elev_start}→${st.elev_end}m (${sign}${st.elev_delta}m${grade})`);
     }
+    const timeTip =
+      st.kind === 'lift' || st.kind === 'lift_download'
+        ? 'Est. lift ride + mid-Jan queue/boarding'
+        : 'Est. riding time (intermediate snowboarder pace)';
+    const timeHtml = timeStr ? `<span class="step-time" title="${timeTip}">⏱ ${timeStr}</span>` : '';
     let pills = '';
     if (st.kind === 'piste' && st.avg_grade_pct != null && st.avg_grade_pct < 7.0 && st.length_m >= 250) {
       pills += '<span class="mini-pill mini-flat" title="Gentle/flat section — keep snowboard speed up!">flat</span>';
     }
-    return `<span>${parts.join(' · ')}</span>${pills}`;
+    return `<span>${parts.join(' · ')}</span>${timeHtml}${pills}`;
   }
 
   /** @param {HTMLElement | null} container */
@@ -752,6 +758,7 @@
             <span class="meta-pill">🚠 ${res.stats.lifts} lifts</span>
             <span class="meta-pill">🏂 ${res.stats.skiKm} km</span>
             <span class="meta-pill">↓ ${res.stats.vertDrop.toLocaleString()}m</span>
+            <span class="meta-pill" title="Active skiing &amp; lifts (${App.formatDuration(res.stats.estWithLunchMin)} incl. lunch)">⏱ ${App.formatDuration(res.stats.estActiveMin)}</span>
           </div>
         `;
         card.onclick = () => App.selectView(d.id);
@@ -836,7 +843,9 @@
       const grp = document.createElement('div');
       grp.className = 'seg-group';
       const tagHtml = seg.tag !== 'core' ? `<span class="tag-badge tag-${seg.tag}">${seg.tag}</span>` : '';
-      grp.innerHTML = `<div class="seg-header"><span>${esc(seg.label)}</span>${tagHtml}</div>`;
+      const segTimeStr = App.formatDuration(seg.estMinutes);
+      const segTimeHtml = segTimeStr ? `<span class="seg-time" title="Est. time for this section (riding + lifts)">${segTimeStr}</span>` : '';
+      grp.innerHTML = `<div class="seg-header"><span>${esc(seg.label)}</span><span class="seg-header-right">${segTimeHtml}${tagHtml}</span></div>`;
 
       let idx = 0;
       while (idx < seg.steps.length) {
@@ -888,7 +897,8 @@
             .map((diff) => `<span class="dot" style="background:${App.TYPE_COLOR[diff] || '#2563eb'}" title="${esc(diff)}"></span>`)
             .join('');
           const pisteCountLabel = descent.steps.length === 1 ? '1 piste' : `${descent.steps.length} pistes`;
-          const statsLabel = `${App.formatDist(descent.length_m)}${descent.vertDrop > 0 ? ` · ↓${descent.vertDrop}m` : ''}`;
+          const runTime = App.formatDuration(descent.estMinutes);
+          const statsLabel = `${App.formatDist(descent.length_m)}${descent.vertDrop > 0 ? ` · ↓${descent.vertDrop}m` : ''}${runTime ? ` · ${runTime}` : ''}`;
           bar.innerHTML = `
             <span class="descent-bar-left">
               <span class="descent-bar-title">⛷ ${esc(descent.fromLabel)} → ${esc(descent.toLabel)}</span>
@@ -1002,7 +1012,8 @@
     if (focusedDescent) {
       const distStr = App.formatDist(focusedDescent.length_m);
       const elevStr = focusedDescent.vertDrop > 0 ? ` · ↓${focusedDescent.vertDrop}m` : '';
-      const pillText = `${distStr}${elevStr}`;
+      const timeStr = App.formatDuration(focusedDescent.estMinutes);
+      const pillText = `${distStr}${elevStr}${timeStr ? ` · ${timeStr}` : ''}`;
       if (sheetHeading) sheetHeading.textContent = `⛷ ${focusedDescent.fromLabel} → ${focusedDescent.toLabel}`;
       if (sheetStats) {
         sheetStats.textContent = pillText;
@@ -1029,7 +1040,8 @@
         const arrow = focused.elev_delta > 0 ? '↑' : focused.elev_delta < 0 ? '↓' : '→';
         elevStr = ` · ${arrow}${Math.abs(focused.elev_delta)}m`;
       }
-      const pillText = `${distStr}${elevStr}`;
+      const timeStr = App.formatDuration(focused.estMinutes);
+      const pillText = `${distStr}${elevStr}${timeStr ? ` · ${timeStr}` : ''}`;
       if (sheetHeading) sheetHeading.textContent = `#${focused.index + 1} ${focused.name}`;
       if (sheetStats) {
         sheetStats.textContent = pillText;
@@ -1043,10 +1055,13 @@
     }
 
     const resolved = App.resolveDay(day);
-    const { lifts, skiKm, vertDrop } = resolved.stats;
+    const { lifts, skiKm, estActiveMin, estWithLunchMin } = resolved.stats;
+    const activeStr = App.formatDuration(estActiveMin);
+    const lunchStr = App.formatDuration(estWithLunchMin);
     if (sheetHeading) sheetHeading.textContent = `D${day.dayNumber}: ${day.title}`;
     if (sheetStats) {
-      sheetStats.textContent = `${skiKm}km · ↓${vertDrop.toLocaleString()}m · 🚠${lifts}`;
+      sheetStats.textContent = `${skiKm}km · ${activeStr} · 🚠${lifts}`;
+      sheetStats.title = `Active skiing & lifts: ${activeStr} (${lunchStr} incl. lunch)`;
       sheetStats.classList.remove('is-focused');
     }
     if (rightPill) {
@@ -1121,7 +1136,9 @@
       const day = App.PLAN.days.find((d) => d.id === App.state.activeView) || App.PLAN.days[0];
       if (!day) return;
       const resolved = App.resolveDay(day);
-      const { lifts, counts, skiKm, vertDrop } = resolved.stats;
+      const { lifts, counts, skiKm, vertDrop, estActiveMin, estWithLunchMin } = resolved.stats;
+      const activeDur = App.formatDuration(estActiveMin);
+      const lunchDur = App.formatDuration(estWithLunchMin);
       if (rightHeader) {
         rightHeader.innerHTML = `
           <div class="right-header-top">
@@ -1129,6 +1146,7 @@
             <span class="meta-pill" data-right-pill="1">🚠 ${lifts} · 🏂 ${skiKm} km</span>
           </div>
           <div class="diff-bar">
+            <span class="diff-chip diff-time" title="Active skiing &amp; lifts (~${estActiveMin} min) · With ~70 min mountain lunch: ${lunchDur}">⏱ ${activeDur} <span class="diff-time-sub">(${lunchDur} w/ lunch)</span></span>
             <span class="diff-chip">↓ ${vertDrop.toLocaleString()}m</span>
             <span class="diff-chip"><span class="dot" style="background:#16a34a"></span>${counts.green}G</span>
             <span class="diff-chip"><span class="dot" style="background:#2563eb"></span>${counts.blue}B</span>

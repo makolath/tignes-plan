@@ -149,13 +149,15 @@ for (const day of PLAN.days) {
     if (!res.steps.length) throw new Error(`Empty route on ${day.id} for ${App.getComboKey(day)}`);
     if (!res.descents || !res.descents.length) throw new Error(`No descent groups on ${day.id}`);
     if (!res.flowItems || !res.flowItems.length) throw new Error(`No flowItems on ${day.id}`);
+    if (!res.stats.estActiveMin || res.stats.estActiveMin <= 0) throw new Error(`Missing day duration on ${day.id}`);
     for (const dsc of res.descents) {
-      if (!dsc.steps.length || dsc.length_m <= 0) throw new Error(`Invalid descent group on ${day.id}`);
+      if (!dsc.steps.length || dsc.length_m <= 0 || !dsc.estMinutes || dsc.estMinutes <= 0) throw new Error(`Invalid descent group on ${day.id}`);
     }
     for (const st of res.steps) {
       totalSteps++;
       if (!st.coords || st.coords.length < 2) throw new Error(`Missing coords on ${day.id}: ${st.name}`);
       if (st.elev_start == null || st.elev_end == null) throw new Error(`Missing elevation on ${day.id}: ${st.name}`);
+      if (!st.estMinutes || st.estMinutes <= 0) throw new Error(`Missing step duration on ${day.id}: ${st.name}`);
       if (DRAG_TYPES.has(String(st.type || '').toLowerCase())) throw new Error(`Drag lift found on ${day.id}: ${st.name}`);
       if (st.name === '(connector)') throw new Error(`Raw unnamed connector left on ${day.id}`);
       if (st.kind === 'piste' && st.elev_delta != null && st.elev_delta > 15) {

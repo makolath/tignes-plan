@@ -62,6 +62,16 @@
     return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
   };
 
+  App.formatDuration = function (minutes) {
+    if (minutes == null || Number.isNaN(minutes) || minutes <= 0) return '';
+    if (minutes < 0.75) return '<1m';
+    const rounded = Math.round(minutes);
+    if (rounded < 60) return `~${rounded}m`;
+    const h = Math.floor(rounded / 60);
+    const m = rounded % 60;
+    return m > 0 ? `~${h}h ${m}m` : `~${h}h`;
+  };
+
   App.formatYtTime = function (url) {
     if (!url) return '';
     const m = url.match(/[?&]t=(\d+)/);

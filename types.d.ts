@@ -147,6 +147,7 @@ interface IndexedRoutedStep extends RoutedStep {
   segmentLabel: string;
   segmentTag: string;
   descentId: number;
+  estMinutes: number;
 }
 
 interface DescentGroup {
@@ -160,6 +161,7 @@ interface DescentGroup {
   elev_start: number | null;
   elev_end: number | null;
   difficulties: string[];
+  estMinutes: number;
 }
 
 interface RoutedSegment {
@@ -172,6 +174,7 @@ interface IndexedRoutedSegment {
   label: string;
   tag: string;
   steps: IndexedRoutedStep[];
+  estMinutes: number;
 }
 
 interface FoodStop {
@@ -286,6 +289,8 @@ interface DayStats {
   counts: { green: number; blue: number; red: number; black: number };
   skiKm: string;
   vertDrop: number;
+  estActiveMin: number;
+  estWithLunchMin: number;
 }
 
 type FlowItem =
@@ -375,6 +380,7 @@ interface TignesAppNamespace {
   isMobile(): boolean;
   normalizeText(str: string): string;
   formatDist(m: number | null | undefined): string;
+  formatDuration(minutes: number | null | undefined): string;
   formatYtTime(url: string | null | undefined): string;
   escapeHtml(str: unknown): string;
   showToast(msg: string, ms?: number): void;

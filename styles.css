@@ -137,6 +137,15 @@ body {
   align-items: center;
   gap: 4px;
 }
+.diff-time {
+  color: #0f172a;
+  font-weight: 800;
+}
+.diff-time-sub {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 10.5px;
+}
 
 .dot {
   width: 8px;
@@ -456,6 +465,21 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+.seg-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.seg-time {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  background: #e2e8f0;
+  border-radius: 4px;
+  padding: 1.5px 5px;
+  white-space: nowrap;
 }
 
 /* Lift-to-Lift Descent Block inside each Goal */
@@ -873,6 +897,11 @@ body {
 .step-meta strong {
   color: #334155;
   font-weight: 700;
+}
+.step-time {
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
 }
 
 .mini-pill {

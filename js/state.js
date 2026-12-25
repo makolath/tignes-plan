@@ -459,6 +459,46 @@
   };
 
   /**
+   * Estimate expected minutes for an individual piste section, lift ride (incl. mid-Jan queue/boarding),
+   * or shuttle transfer for a group of 4 intermediate snowboarders.
+   * @param {RoutedStep} st
+   * @returns {number}
+   */
+  function estimateStepMinutes(st) {
+    if (st.kind === 'shuttle') return 12;
+    const lenM = st.length_m || 0;
+    if (st.kind === 'lift' || st.kind === 'lift_download') {
+      const nameL = String(st.name || '').toLowerCase();
+      let speedMps = 4.5;
+      let waitMin = 3.5;
+      if (nameL.includes('funiculaire') || nameL.includes('funival')) {
+        speedMps = 10.0;
+        waitMin = 7.0;
+      } else if (nameL.includes('grande motte')) {
+        speedMps = 9.0;
+        waitMin = 9.0;
+      } else if (st.type === 'gondola') {
+        speedMps = 5.5;
+        waitMin = 5.0;
+      } else if (
+        nameL.includes('col des v') ||
+        nameL.includes('panoramic') ||
+        nameL.includes('céma') ||
+        nameL.includes('cema') ||
+        nameL.includes('cugna')
+      ) {
+        speedMps = 2.5;
+        waitMin = 2.5;
+      }
+      return lenM / speedMps / 60 + waitMin;
+    }
+    /** @type {Record<string, number>} */
+    const speedByDiff = { green: 16, blue: 20, red: 18, black: 14 };
+    const speedKmh = speedByDiff[st.type] || 18;
+    return Math.max(0.35, ((lenM / 1000) / speedKmh) * 60);
+  }
+
+  /**
    * Resolve active & inactive segments for a day, with safe fallback to default toggles
    * if a stored combination key is ever missing after future plan edits.
    * @param {DayPlan} day
@@ -472,7 +512,15 @@
         steps: [],
         descents: [],
         flowItems: [],
-        stats: { lifts: 0, totalPistes: 0, counts: { green: 0, blue: 0, red: 0, black: 0 }, skiKm: '0.0', vertDrop: 0 },
+        stats: {
+          lifts: 0,
+          totalPistes: 0,
+          counts: { green: 0, blue: 0, red: 0, black: 0 },
+          skiKm: '0.0',
+          vertDrop: 0,
+          estActiveMin: 0,
+          estWithLunchMin: 0,
+        },
       };
     }
 
@@ -502,6 +550,7 @@
     let lifts = 0;
     let skiMeters = 0;
     let vertDrop = 0;
+    let totalStepMin = 0;
     const counts = { green: 0, blue: 0, red: 0, black: 0 };
 
     segIds.forEach((sid) => {
@@ -509,7 +558,9 @@
       if (!seg) return;
       /** @type {IndexedRoutedStep[]} */
       const segSteps = [];
+      let segMin = 0;
       seg.steps.forEach((rawStep) => {
+        const estMinutes = estimateStepMinutes(rawStep);
         /** @type {IndexedRoutedStep} */
         const stepObj = {
           ...rawStep,
@@ -517,9 +568,12 @@
           segmentLabel: seg.label,
           segmentTag: seg.tag,
           descentId: -1,
+          estMinutes,
         };
         steps.push(stepObj);
         segSteps.push(stepObj);
+        totalStepMin += estMinutes;
+        segMin += estMinutes;
 
         if (rawStep.kind === 'lift' || rawStep.kind === 'lift_download') {
           lifts++;
@@ -534,7 +588,7 @@
         }
       });
       if (segSteps.length) {
-        activeSegments.push({ label: seg.label, tag: seg.tag, steps: segSteps });
+        activeSegments.push({ label: seg.label, tag: seg.tag, steps: segSteps, estMinutes: segMin });
       }
     });
 
@@ -543,6 +597,7 @@
     const descents = [];
     /** @type {FlowItem[]} */
     const flowItems = [];
+    const STRAP_REGROUP_MIN = 2.0;
     let i = 0;
     while (i < steps.length) {
       if (steps[i].kind !== 'piste') {
@@ -559,9 +614,11 @@
       const diffs = [];
       let dLen = 0;
       let dDrop = 0;
+      let dMin = 0;
       dSteps.forEach((st) => {
         st.descentId = id;
         dLen += st.length_m || 0;
+        dMin += st.estMinutes || 0;
         if (st.elev_delta != null && st.elev_delta < 0) dDrop += Math.abs(st.elev_delta);
         if (st.type && !diffs.includes(st.type)) diffs.push(st.type);
       });
@@ -584,11 +641,25 @@
         elev_start: dSteps[0].elev_start,
         elev_end: dSteps[dSteps.length - 1].elev_end,
         difficulties: diffs,
+        estMinutes: dMin + STRAP_REGROUP_MIN,
       });
       flowItems.push({ kind: 'descent', descentId: id });
     }
 
+    // Add strap-in/regroup overhead to the segment where each descent starts so section times sum to full day
+    /** @type {Set<number>} */
+    const attributedDescents = new Set();
+    activeSegments.forEach((seg) => {
+      seg.steps.forEach((st) => {
+        if (st.kind === 'piste' && st.descentId >= 0 && !attributedDescents.has(st.descentId)) {
+          attributedDescents.add(st.descentId);
+          seg.estMinutes += STRAP_REGROUP_MIN;
+        }
+      });
+    });
+
     const totalPistes = counts.green + counts.blue + counts.red + counts.black;
+    const estActiveMin = Math.round(totalStepMin + descents.length * STRAP_REGROUP_MIN);
     return {
       activeSegments,
       inactiveSegments,
@@ -601,6 +672,8 @@
         counts,
         skiKm: (skiMeters / 1000).toFixed(1),
         vertDrop: Math.round(vertDrop),
+        estActiveMin,
+        estWithLunchMin: estActiveMin + 70,
       },
     };
   };

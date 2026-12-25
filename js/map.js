@@ -881,6 +881,10 @@
         st.elev_start != null && st.elev_end != null && st.elev_delta != null
           ? `<strong>Elevation:</strong> ${st.elev_start}m → ${st.elev_end}m (${st.elev_delta > 0 ? '+' : ''}${st.elev_delta}m${st.avg_grade_pct ? ` · ${st.avg_grade_pct}% avg` : ''})`
           : '';
+      const timeNote = isLift ? ' (incl. queue/boarding)' : isShuttle ? ' (wait + bus)' : '';
+      const timeLine = st.estMinutes
+        ? `<strong>Est. time:</strong> ${App.formatDuration(st.estMinutes)}${timeNote}`
+        : '';
 
       const occ = occurrencesByKey.get(`${st.kind}|${st.name}`) || [idx];
       const otherOcc = occ.filter((i) => i !== idx);
@@ -894,7 +898,7 @@
           <strong>Step #${idx + 1}</strong> · ${esc(st.type)} · ${esc(st.segmentLabel)}
         </div>
         <div style="margin-top:4px;font-size:11.5px;color:#0f172a;line-height:1.45">
-          ${lenLine}${elevLine ? '<br/>' + elevLine : ''}
+          ${lenLine}${elevLine ? '<br/>' + elevLine : ''}${timeLine ? '<br/>' + timeLine : ''}
         </div>
         ${alsoLine}
         ${videoLine}
